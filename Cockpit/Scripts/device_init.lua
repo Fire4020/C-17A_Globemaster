@@ -60,10 +60,6 @@ creators[devices.FCS_ACTR]       = {"avLuaDevice", LockOn_Options.script_path ..
 creators[devices.OBIGGS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/obiggs.lua"}
 creators[devices.PRESSURIZATION] = {"avLuaDevice", LockOn_Options.script_path .. "Systems/pressurization.lua"}
 creators[devices.LIGHTS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/lights.lua"}
-local CREW_SYNC_DEVICE = true
-if CREW_SYNC_DEVICE then
-	creators[devices.CREW_SYNC]  = {"C17CrewSync", ""}
-end
 local USE_ED_MLWS = true
 if USE_ED_MLWS then
 	creators[devices.MLWS_ED]    = {"avMLWS", LockOn_Options.script_path .. "Systems/mlws_ed.lua"}
@@ -84,6 +80,15 @@ creators[devices.MFD_4]       = {"avLuaDevice", LockOn_Options.script_path .. "S
 
 -- Kneeboard (ED's standard one)
 dofile(LockOn_Options.common_script_path .. "KNEEBOARD/declare_kneeboard_device.lua")
+
+-- Multicrew sync (needs the EFM DLL; false = plain Lua devices)
+local CREW_SYNC_ON = true
+local CREW_SYNC_SKIP = {[devices.PAPER] = true, [devices.SOUNDS] = true}
+if CREW_SYNC_ON then
+	for id, c in pairs(creators) do
+		if c[1] == "avLuaDevice" and not CREW_SYNC_SKIP[id] then c[1] = "C17SyncLuaDevice" end
+	end
+end
 
 indicators = {}
 if CUSTOM_COCKPIT and DISPLAY_ON.MFD then
