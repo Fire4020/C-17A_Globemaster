@@ -1,0 +1,602 @@
+-- DUMMY ARGUMENTS
+dofile(LockOn_Options.script_path .. "clickable_defs.lua")
+dofile(LockOn_Options.script_path .. "command_defs.lua")
+dofile(LockOn_Options.script_path .. "devices.lua")
+
+local _ = function(p) return p end
+
+elements = {}
+
+-- Overhead: APU / electrical (examples - wire up the rest the same way)
+elements["IP_Switch_Batt"] = default_2_position_tumb(_("Battery Switch"),   devices.ELEC_SYSTEM, device_commands.Button_1, 100)
+
+elements["IP_Switch_APU_Starter"] = latched_momentary_3pos(_("APU Power Switch - ON/OFF/RESET"), devices.ELEC_SYSTEM,
+	device_commands.Button_2, 1, device_commands.Button_4, -1, 101, true)
+
+elements["IP_Switch_Start_Control"] = latched_momentary_3pos(_("APU Start Control - OFF/RUN/START"), devices.ELEC_SYSTEM,
+	device_commands.Button_6, -1, device_commands.Button_5, 1, 102, false)
+
+elements["IP_Switch_Emerg_XFER"] = default_2_position_tumb(_("XFER BUSES Switch - OFF/NORM"), devices.ELEC_SYSTEM, device_commands.Button_11, 103)
+
+-- Electrical panel: BUS TIE 1 / 2 (left generator tie bus)
+elements["IP_GEN_LEFT_TIE_BUS_1"] = default_button(_("BUS TIE 1 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_12, 1180)
+elements["IP_GEN_LEFT_TIE_BUS_2"] = default_button(_("BUS TIE 2 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_13, 1181)
+elements["IP_GEN_RIGHT_TIE_BUS_2"] = push_toggle(_("BUS TIE 3 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_31, 169)
+elements["IP_GEN_RIGHT_TIE_BUS_3"] = push_toggle(_("BUS TIE 4 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_32, 162)
+elements["IP_Switch_EXT_POWER"] = default_2_position_tumb(_("EXT PWR Switch - ON / OFF"), devices.ELEC_SYSTEM, device_commands.Button_30, 220)
+
+-- Electrical panel: generators + DC ties
+do
+	local gens = {{"IP_GEN_LEFT_ENGINE_1", "GEN L1 (ENG 1)", 164}, {"IP_GEN_LEFT_ENGINE_2", "GEN L2 (ENG 2)", 165},
+	              {"IP_GEN_RIGHT_ENGINE_1", "GEN R1 (ENG 3)", 166}, {"IP_GEN_RIGHT_ENGINE_2", "GEN R2 (ENG 4)", 167}}
+	for n, g in ipairs(gens) do
+		elements[g[1]] = push_toggle(_(g[2] .. " - ON / OFF"), devices.ELEC_SYSTEM, device_commands["Button_" .. (13 + n)], g[3])
+	end
+end
+elements["IP_GEN_LEFT_DC_TIE"]  = push_toggle(_("DC TIE L - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_18, 163)
+elements["IP_GEN_RIGHT_DC_TIE"] = push_toggle(_("DC TIE R - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_19, 168)
+
+-- Fuel panel: tank boost pumps (1-4 TANK, FWD / AFT)
+for tank = 1, 4 do
+	for k, side in ipairs({"FWD", "AFT"}) do
+		local i = (tank - 1) * 2 + (k - 1)
+		elements["IP_Button_Tank_" .. tank .. "_" .. side] = push_toggle(
+			_("Tank " .. tank .. " " .. side .. " Boost Pump - ON / OFF"), devices.ELEC_SYSTEM,
+			device_commands["Button_" .. (20 + i)], 170 + i)
+	end
+end
+
+-- Fuel panel: E/R transfer pump switchlights (2 / 3, FWD / AFT)
+for i, e in ipairs({{"2_FWD", "2 FWD"}, {"3_FWD", "3 FWD"}, {"2_AFT", "2 AFT"}, {"3_AFT", "3 AFT"}}) do
+	elements["IP_Button_ER_Pump_" .. e[1]] = push_toggle(
+		_("E/R Transfer Pump " .. e[2] .. " - ON / OFF"), devices.FUEL_SYSTEM,
+		device_commands["Button_" .. (39 + i)], 181 + i)
+end
+
+-- Fuel panel: manifold switchlights
+for n = 1, 4 do
+	elements["IP_Button_Fuel_Tank_" .. n .. "_XFEED"] = push_toggle(
+		_("Tank " .. n .. " Crossfeed Valve - OPEN / CLOSE"), devices.FUEL_SYSTEM,
+		device_commands["Button_" .. (43 + n)], 185 + n)
+	elements["IP_Button_Fuel_Tank_" .. n .. "_Fill"] = push_toggle(
+		_("Tank " .. n .. " Fill Valve - OPEN / CLOSE"), devices.FUEL_SYSTEM,
+		device_commands["Button_" .. (47 + n)], 188 + 2 * n)
+	elements["IP_Button_Fuel_Tank_" .. n .. "_XFER"] = push_toggle(
+		_("Tank " .. n .. " Transfer Pump - ON / OFF"), devices.FUEL_SYSTEM,
+		device_commands["Button_" .. (51 + n)], 189 + 2 * n)
+end
+elements["IP_Button_Fuel_Seperation"] = push_toggle(
+	_("Fuel Separation Valve - OPEN / CLOSE"), devices.FUEL_SYSTEM, device_commands.Button_56, 198)
+elements["IP_Button_Fuel_L_MASTER"] = push_toggle(
+	_("A/R L Master Valve - OPEN / CLOSE"), devices.FUEL_SYSTEM, device_commands.Button_57, 208)
+elements["IP_Button_Fuel_R_MASTER"] = push_toggle(
+	_("A/R R Master Valve - OPEN / CLOSE"), devices.FUEL_SYSTEM, device_commands.Button_58, 209)
+elements["IP_Button_Fuel_ARR_Ready"] = default_button(
+	_("A/R READY - Press to reset (disconnects if latched)"), devices.FUEL_SYSTEM, device_commands.Button_59, 199)
+elements["IP_Button_Fuel_SCAV"] = push_toggle(
+	_("A/R Scavenge Pump - ON / OFF"), devices.FUEL_SYSTEM, device_commands.Button_60, 210)
+elements["IP_Fuel_Dump_Button_Cover"] = push_toggle(
+	_("Fuel Dump Guard - OPEN / CLOSE"), devices.FUEL_SYSTEM, device_commands.Button_61, 211)
+elements["IP_Button_Fuel_Dump"] = push_toggle(
+	_("L / R Fuel Dump Valves - OPEN / CLOSE"), devices.FUEL_SYSTEM, device_commands.Button_62, 212)
+elements["IP_Button_Fuel_MGT"] = push_toggle(
+	_("FUEL MGT - AUTO / MAN"), devices.FUEL_SYSTEM, device_commands.Button_63, 213)
+
+elements["IP_Knob_Engine_Ignition_Selector"] = {
+	class = {class_type.TUMB, class_type.TUMB}, hint = _("ENGINE IGNITION - A / OFF / B / A & B (right: clockwise, left: back)"),
+	device = devices.ENGINE_CONTROLS, action = {device_commands.Button_122, device_commands.Button_122}, arg = {214, 214},
+	arg_value = {-1 / 3, 1 / 3}, arg_lim = {{0, 1}, {0, 1}}, cycle = false, updatable = true, use_OBB = true,
+	animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
+}
+
+-- Fire / smoke detection panel
+local fire = devices.FIRE_DETECTION
+for i = 1, 10 do
+	elements["IP_Button_Fire_Det_" .. i] = default_button(_("Fire Detector " .. i .. " - ON/OFF"), fire,
+		device_commands["Button_" .. (79 + i)], 1169 + i)
+end
+elements["SMOKE_DET_ARM"]  = default_2_position_tumb(_("Smoke Detector - ARM/OFF"), fire, device_commands.Button_90, 1157)
+elements["SMOKE_DET_TEST"] = default_button(_("Smoke Detector - TEST"), fire, device_commands.Button_91, 1158)
+
+-- ENG SHUTOFF knobs 1-4 (fuel panel): OFF / ON, args 178-181
+for n = 1, 4 do
+	local e = default_2_position_tumb(_("ENG " .. n .. " SHUTOFF - ON / OFF"), devices.FUEL_SYSTEM,
+		device_commands["Button_" .. (29 + n)], 177 + n)
+	elements["IP_Knob_Engine_" .. n .. "_Shutoff"] = e
+	elements["Knob_Engine_" .. n .. "_Shutoff"]    = e
+end
+
+-- ENGINE START buttons 1-4: push in, held until 51 % N2
+for n = 1, 4 do
+	local e = default_button(_("ENGINE " .. n .. " START - push in (click again to pull out / stop)"), devices.ENGINE_CONTROLS,
+		device_commands["Button_" .. (33 + n)], 1129 + n)
+	elements["IP_Switch_Engine_Start_" .. n]   = e
+	elements["IP_Switch_Engine_Starter_" .. n] = e
+end
+
+elements["IP_BUTTON_APU_BLEED_AIR"] = default_button(_("APU BLEED AIR - ON / OFF"), devices.ENGINE_CONTROLS,
+	device_commands.Button_38, 1134)
+
+-- ENG 1-4 BLEED AIR + BLEED AIR ISOL switchlights
+for n = 1, 4 do
+	elements["IP_BUTTON_ENGINE_" .. n .. "_BLEED_AIR"] = default_button(_("ENG " .. n .. " BLEED AIR - ON / OFF"),
+		devices.AIR_SYSTEM, device_commands["Button_" .. n], 1134 + n)
+end
+elements["IP_BUTTON_BLEED_AIR._ISOL"] = default_button(_("BLEED AIR ISOL - ISOLATE / OPEN"),
+	devices.AIR_SYSTEM, device_commands.Button_5, 1139)
+elements["IP_Button_AIR_LPACK"]  = default_button(_("L PACK - ON / OFF"), devices.AIR_SYSTEM, device_commands.Button_6, 1109)
+elements["IP_Button_AIR_RPACK"]  = default_button(_("R PACK - ON / OFF"), devices.AIR_SYSTEM, device_commands.Button_7, 1109)
+elements["IP_AIR_HI_FLOW"] = default_button(_("HI FLOW - ON / OFF"), devices.AIR_SYSTEM, device_commands.Button_8, 1109)
+elements["IP_Button_AIR_REMOTE_TEMP_CONTR"] = default_button(_("REMOTE TEMP CONTR - ON / OFF"), devices.AIR_SYSTEM, device_commands.Button_9, 1109)
+elements["IP_Button_AIR_AV_COL_ORIDE"] = default_button(_("AV COOL ORIDE - OPEN / AUTO"), devices.AIR_SYSTEM, device_commands.Button_11, 1109)
+elements["IP_Button_AIR_TRIM_AIR"] = push_toggle(_("TRIM AIR - OFF / ON"), devices.AIR_SYSTEM, device_commands.Button_10, 226)
+elements["IP_AIR_COVER_COMPT_AIR_FLOW"] = push_toggle(_("COMPT AIR FLOW Guard - OPEN / CLOSE"), devices.AIR_SYSTEM, device_commands.Button_12, 227)
+elements["IP_Button_AIR_COMPT_AIR_FLOW"] = push_toggle(_("COMPT AIR FLOW - OFF / ON"), devices.AIR_SYSTEM, device_commands.Button_13, 228)
+elements["IP_Knob_AIR_RAM_AIR"] = {
+	class = {class_type.BTN, class_type.BTN},
+	hint = _("RAM AIR - CLOSED (left, hold) / OPENED (right, hold)"),
+	device = devices.AIR_SYSTEM,
+	action = {device_commands.Button_14, device_commands.Button_14},
+	stop_action = {device_commands.Button_14, device_commands.Button_14},
+	arg = {225, 225},
+	arg_value = {-1, 1},
+	arg_lim = {{-1, 0}, {0, 1}},
+	use_release_message = {true, true},
+	use_OBB = true,
+	updatable = true,
+}
+
+for n = 1, 4 do
+	elements["IP_Button_HYD_Sys_" .. n .. "_PRI"] = push_toggle(_("HYD " .. n .. " PRI pump - ON / OFF"), devices.HYD_SYSTEM, device_commands["Button_" .. n], 257 + 3 * n)
+	elements["IP_Button_HYD_Sys_" .. n .. "_SEC"] = push_toggle(_("HYD " .. n .. " SEC pump - AUTO / OFF"), devices.HYD_SYSTEM, device_commands["Button_" .. (4 + n)], 258 + 3 * n)
+	if n == 1 or n == 4 then
+		elements["IP_Button_HYD_Sys_" .. n .. "_AUX"] = push_toggle(_("HYD " .. n .. " AUX pump - AUTO / OFF"), devices.HYD_SYSTEM, device_commands["Button_" .. (8 + n)], 259 + 3 * n)
+	else
+		elements["IP_Button_HYD_Sys_" .. n .. "_AUX"] = default_button(_("HYD " .. n .. " AUX pump - AUTO / OFF"), devices.HYD_SYSTEM, device_commands["Button_" .. (8 + n)], 259 + 3 * n)
+	end
+end
+elements["IP_Button_HYD_XFER"]   = push_toggle(_("HYD XFER PUMP - AUTO / OFF"), devices.HYD_SYSTEM, device_commands.Button_13, 272)
+elements["IP_Button_HYD_PREFLT"] = default_button(_("HYD PREFLT test"), devices.HYD_SYSTEM, device_commands.Button_14, 273)
+elements["IP_Cover_HYD_RAT"]     = push_toggle(_("RAT Guard - OPEN / CLOSE"), devices.HYD_SYSTEM, device_commands.Button_16, 275)
+elements["IP_Button_HYD_RAT"]    = push_toggle(_("RAT - EXTEND"), devices.HYD_SYSTEM, device_commands.Button_15, 274)
+
+elements["IP_Button_OBIGGS_LEFT"]       = push_toggle(_("OBIGGS LEFT - OFF / AUTO"), devices.OBIGGS, device_commands.Button_1, 277)
+elements["IP_Button_OBIGGS_RIGHT"]      = push_toggle(_("OBIGGS RIGHT - OFF / AUTO"), devices.OBIGGS, device_commands.Button_2, 276)
+elements["IP_Button_OBIGGS_WING_VENTS"] = push_toggle(_("WING VENTS - OPEN / CLOSE"), devices.OBIGGS, device_commands.Button_3, 278)
+
+-- MFD 1 bezel page buttons
+do
+	local names = {"PFD", "ND", "PPI", "ENG", "CFG"}
+	for i, nm in ipairs(names) do
+		elements["IP_MFD_1_Button_" .. nm] = default_button(_("MFD 1 " .. nm), devices.MFD_1,
+			device_commands["Button_" .. (99 + i)], 1139 + i)
+	end
+end
+elements["IP_Knob_MFD_1_Power"] = default_3_position_tumb(_("MFD 1 POWER - OFF / NIGHT / DAY"),
+	devices.MFD_1, device_commands.Button_105, 120)
+
+-- MFD 2 (pilot inboard): same as MFD 1, Button_106..111
+do
+	local names = {"PFD", "ND", "PPI", "ENG", "CFG"}
+	for i, nm in ipairs(names) do
+		elements["IP_MFD_2_Button_" .. nm] = default_button(_("MFD 2 " .. nm), devices.MFD_2,
+			device_commands["Button_" .. (105 + i)], 1144 + i)
+	end
+end
+elements["IP_Knob_MFD_2_Power"] = default_3_position_tumb(_("MFD 2 POWER - OFF / NIGHT / DAY"),
+	devices.MFD_2, device_commands.Button_111, 121)
+
+for n = 3, 4 do
+	local dev = devices["MFD_" .. n]
+	local base = 100 + 6 * (n - 1)
+	for i, nm in ipairs({"PFD", "ND", "PPI", "ENG", "CFG"}) do
+		elements["IP_MFD_" .. n .. "_Button_" .. nm] = default_button(_("MFD " .. n .. " " .. nm), dev,
+			device_commands["Button_" .. (base + i - 1)], ((n == 3) and 1144 or 1139) + i)
+	end
+	elements["IP_Knob_MFD_" .. n .. "_Power"] = default_3_position_tumb(_("MFD " .. n .. " POWER - OFF / NIGHT / DAY"),
+		dev, device_commands["Button_" .. (base + 5)], 119 + n)
+end
+
+-- MFD BRT / BKGND rockers
+local function rocker2(conn, hint, dev, up, down, arg)
+	elements[conn] = {
+		class = {class_type.BTN, class_type.BTN}, hint = _(hint), device = dev,
+		action = {device_commands["Button_" .. up], device_commands["Button_" .. down]},
+		stop_action = {device_commands["Button_" .. up], device_commands["Button_" .. down]},
+		arg = {arg, arg}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+		use_release_message = {true, true}, use_OBB = true,
+	}
+end
+for n = 1, 4 do
+	local dev, b = devices["MFD_" .. n], 200 + 4 * (n - 1)
+	rocker2("IP_MFD_" .. n .. "_Rocker_BRT", "MFD " .. n .. " BRT (left: brighter, right: dimmer)", dev, b, b + 1, 1100)
+	rocker2("IP_MFD_" .. n .. "_Rocker_BKGND", "MFD " .. n .. " BKGND - radar / TAWS picture (left: brighter, right: dimmer)", dev, b + 2, b + 3, 1101)
+end
+
+-- Engine Standby Display
+elements["IP_Knob_ESD_Power"] = default_3_position_tumb(_("STBY ENG SEL - OFF / N2 / EPR"),
+	devices.ENGINE_CONTROLS, device_commands.Button_112, 124)
+do
+	local names = {"Max", "Int", "Mct", "Drt", "Man"}
+	for i, nm in ipairs(names) do
+		elements["IP_Button_ESD_" .. nm] = default_button(_("STBY ENG MODE " .. nm:upper()),
+			devices.ENGINE_CONTROLS, device_commands["Button_" .. (112 + i)], 1149 + i)
+	end
+end
+
+elements["IP_Knob_ESD_EPR_Rating"] = default_endless_knob(_("STBY ENG EPR RTG (MAN SET)"),
+	devices.ENGINE_CONTROLS, device_commands.Button_121, 125)
+
+for n = 1, 4 do
+	elements["IP_Knob_IRU_" .. n] = default_2_position_tumb(_("IRU " .. n .. " OFF / ON"),
+		devices.IRS, device_commands["Button_" .. n], 125 + n)
+end
+
+-- MCK keyboards: pilot MCK 1 IP_MCK_L
+do
+	local keys = {"INIT_REF", "RTE", "DEP_ARR", "ATC", "VNAV", "FIX", "LEGS", "HOLD", "FMC_COMM", "PROG",
+	              "EXEC", "MENU", "NAV_RAD", "PREV_PAGE", "NEXT_PAGE"}
+	for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):gmatch(".") do keys[#keys + 1] = c end
+	for _i, k in ipairs({"DOT", "PLUS_MINUS", "SP", "DEL", "SLASH", "CLR"}) do keys[#keys + 1] = k end
+	for n, k in ipairs(keys) do
+		local conn = (k == "PLUS_MINUS") and "PLUSMINUS" or k
+		elements["IP_MCK_L_" .. conn] = default_button(_("MCK " .. k:gsub("_", " ")), devices.MCD_1,
+			device_commands["Button_" .. (29 + n)], 1109)
+		elements["IP_MCK_R_" .. conn] = default_button(_("MCK 2 " .. k:gsub("_", " ")), devices.MCD_1,
+			device_commands["Button_" .. (299 + n)], 1109)
+	end
+end
+elements["IP_MCK_L_FWDAFT"] = default_button(_("MCK FWD/AFT (keyboard to the top / bottom MCD)"), devices.MCD_1, device_commands.Button_90, 1109)
+elements["IP_MCK_R_FWDAFT"] = default_button(_("MCK 2 FWD/AFT (keyboard to the top / bottom MCD)"), devices.MCD_1, device_commands.Button_91, 1109)
+
+-- MCD 1 (pilot lower) bezel keys
+do
+	local keys = {}
+	for i = 1, 6 do keys[#keys + 1] = {"MCD_1_L" .. i, "MCD 1 LSK L" .. i} end
+	for i = 1, 6 do keys[#keys + 1] = {"MCD_1_R" .. i, "MCD 1 LSK R" .. i} end
+	for _i, k in ipairs({"COMM", "MSN", "SKE", "UP", "DOWN", "IDX"}) do
+		keys[#keys + 1] = {"MCD_1_" .. k, "MCD 1 " .. k}
+	end
+	for i, k in ipairs(keys) do
+		elements[k[1]] = default_button(_(k[2]), devices.MCD_1, device_commands["Button_" .. i], 1109 + i)
+	end
+end
+for n = 2, 4 do
+	local base = ({[2] = 100, [3] = 120, [4] = 140})[n]
+	local keys = {}
+	for i = 1, 6 do keys[#keys + 1] = {"MCD_" .. n .. "_L" .. i, "MCD " .. n .. " LSK L" .. i} end
+	for i = 1, 6 do keys[#keys + 1] = {"MCD_" .. n .. "_R" .. i, "MCD " .. n .. " LSK R" .. i} end
+	for _i, k in ipairs({"COMM", "MSN", "SKE", "UP", "DOWN", "IDX"}) do
+		keys[#keys + 1] = {"MCD_" .. n .. "_" .. k, "MCD " .. n .. " " .. k}
+	end
+	for i, k in ipairs(keys) do
+		elements[k[1]] = default_button(_(k[2]), devices.MCD_1, device_commands["Button_" .. (base + i)], 1109)
+	end
+end
+for n = 1, 4 do
+	local e = default_axis(_("MCD " .. n .. " OFF / BRT"), devices.MCD_1,
+		device_commands["Button_" .. (91 + n)], 115 + n, 0.05)
+	e.updatable = false
+	elements["IP_MCD_" .. n .. "_BRT"] = e
+end
+
+-- WACS panel
+elements["IP_Button_WACS_Test"] = default_button(_("WACS Test (hold)"), devices.WACS, device_commands.Button_92, 149)
+
+elements["IP_Button_Master_Caution"] = default_button(_("MASTER CAUTION - reset"), devices.WACS, device_commands.Button_93, 1155)
+elements["IP_Button_Master_Warning"] = default_button(_("MASTER WARNING - reset"), devices.WACS, device_commands.Button_94, 1156)
+elements["IP_Button_Master_Caution_CP"] = default_button(_("MASTER CAUTION (copilot) - reset"), devices.WACS, device_commands.Button_93, 1112)
+elements["IP_Button_Master_Warning_CP"] = default_button(_("MASTER WARNING (copilot) - reset"), devices.WACS, device_commands.Button_94, 1113)
+local function hud_master(hint, cmd, arg)
+	return {
+		class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = devices.HUD,
+		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {1 / 3, -1 / 3}, arg_lim = {{0, 1}, {0, 1}},
+		cycle = false, updatable = true, use_OBB = true,
+		animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
+	}
+end
+elements["IP_HUD_Power"]    = hud_master(_("HUD MASTER - OFF / NIGHT / AUTO / DAY"), device_commands.Button_1, 106)
+elements["IP_HUD_CP_Power"] = hud_master(_("HUD MASTER (copilot) - OFF / NIGHT / AUTO / DAY"), device_commands.Button_2, 107)
+elements["IP_LG_HANDLE"] = {
+	class = {class_type.BTN, class_type.BTN}, hint = _("Landing gear handle - UP (left) / DOWN (right)"),
+	device = devices.FLAP_CONTROL, action = {device_commands.Button_3, device_commands.Button_4},
+	stop_action = {device_commands.Button_3, device_commands.Button_4},
+	arg = {1107, 1107}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+	updatable = true, use_OBB = true,
+}
+elements["IP_Button_WAP_Queue"]     = default_button(_("WAP CUE RESET bar"), devices.WACS, device_commands.Button_97, 1161)
+elements["IP_Button_AURAL_SILENCE"] = default_button(_("AURAL SILENCE"), devices.WACS, device_commands.Button_98, 1162)
+
+-- MFD bezel buttons (example: MFD 1, buttons 1-2)
+
+-- Pilot CNC
+local cnc = devices.CNC_LEFT
+local CNC_KEYS = {
+	{"CNC_L_L1", "CNC LSK COM (COM1 / COM2)", 41, 1108},
+	{"CNC_L_L2", "CNC LSK UHF", 42, 1108},
+	{"CNC_L_L3", "CNC LSK VHF", 43, 1108},
+	{"CNC_L_L4", "CNC LSK HF (HF1 / HF2)", 44, 1108},
+	{"CNC_L_L5", "CNC LSK left 5", 45, 1108},
+	{"CNC_L_R1", "CNC LSK NAV (NAV1 / NAV2)", 46, 1108},
+	{"CNC_L_R2", "CNC LSK TAC", 47, 1108},
+	{"CNC_L_R3", "CNC LSK ADF", 48, 1108},
+	{"CNC_L_R4", "CNC LSK IFF", 49, 1108},
+	{"CNC_L_R5", "CNC LSK right 5", 50, 1108},
+	{"CNC_L_XFER", "CNC XFER", 51, 1108},
+	{"CNC_L_IDENT", "CNC IDENT", 52, 1108},
+}
+for i = 1, 6 do                                   -- Mode Select Keys 1-6 (Button_55..60)
+	CNC_KEYS[#CNC_KEYS + 1] = {"CNC_L_B_" .. i, "CNC Mode Select Key " .. i, 54 + i, 1108}
+end
+for i = 1, 7 do
+	CNC_KEYS[#CNC_KEYS + 1] = {"CNC_L_SKE_" .. i, "CNC SKE key " .. i, 63 + i, 1170 + i}
+end
+for _i, k in ipairs(CNC_KEYS) do
+	elements[k[1]] = default_button(_(k[2]), cnc, device_commands["Button_" .. k[3]], k[4])
+end
+elements["CNC_L_FREQ_Knob_Bottom"]   = default_endless_knob(_("CNC FREQ outer (MHz / channel / code)"), cnc, device_commands.Button_53, 1159)
+elements["CNC_L_FREQ_Knob_Top.001"]  = default_endless_knob(_("CNC FREQ inner (kHz / X-Y / code)"),    cnc, device_commands.Button_54, 1160)
+elements["CNC_L_CRS_Knob_Bottom"]    = default_endless_knob(_("CNC CRS outer (10 deg)"), cnc, device_commands.Button_62, 1163)
+elements["CNC_L_CRS_Knob_Top"]       = default_endless_knob(_("CNC CRS inner (1 deg)"),  cnc, device_commands.Button_63, 1164)
+elements["CNC_L_BRT"] = {
+	class = {class_type.BTN, class_type.BTN}, hint = _("CNC OFF/BRT (left: up / on, right: down, hold = off)"),
+	device = cnc, action = {device_commands.Button_71, device_commands.Button_72},
+	stop_action = {device_commands.Button_71, device_commands.Button_72},
+	arg = {1165, 1165}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+	use_release_message = {true, true}, use_OBB = true,
+}
+
+-- Multifunction Control panel
+do
+	local mfcp = devices.MFCP_1
+	local keys = {
+		{"CRS_1", "CRS 1 (VOR 1 course)", 1}, {"CRS_2", "CRS 2 (VOR 2 course)", 2},
+		{"PFP", "PFP (predicted flight path)", 3}, {"GRP", "GRP (ground reference points / obstructions)", 4},
+		{"PFP_TAC_CRS", "TAC CRS (TACAN course)", 5}, {"FLTPLN", "FLT PLN (primary / provisional)", 6},
+		{"PPIPLN", "PPI + PLN (flight plan on PPI)", 7}, {"FLSECPLN", "SEC PLN (secondary flight plan)", 8},
+		{"DCLT", "DCLT (declutter)", 9}, {"TACT", "TACT (tactical avoidance zones)", 10},
+		{"RZTAC", "RZ TAC (rendezvous TACAN)", 11}, {"BCN", "BCN (TCAS / beacon)", 12},
+		{"TEST", "TEST (hold: display test)", 13}, {"RDR", "RDR (weather radar / TAWS)", 14},
+		{"ARPT", "ARPT (airports)", 15}, {"NVAD", "NVAD (navaids)", 16},
+		{"DATA", "DATA", 17}, {"CDI", "CDI", 18},
+	}
+	for _i, k in ipairs(keys) do
+		elements["IP_MFCP_L_" .. k[1]] = default_button(_("MFC " .. k[2]), mfcp, device_commands["Button_" .. k[3]], 1166)
+	end
+	local function rocker(conn, hint, up, down, arg)
+		elements[conn] = {
+			class = {class_type.BTN, class_type.BTN}, hint = _(hint), device = mfcp,
+			action = {device_commands["Button_" .. up], device_commands["Button_" .. down]},
+			stop_action = {device_commands["Button_" .. up], device_commands["Button_" .. down]},
+			arg = {arg, arg}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+			use_release_message = {true, true}, use_OBB = true,
+		}
+	end
+	rocker("IP_MFCP_L_UP_DOWN_AIRCRAFT_REF_SYM_POS", "MFC MAP aircraft symbol position (left: up, right: down)", 19, 20, 1167)
+	rocker("IP_MFCP_L_UP_DOWN_SKE_SYM_REF", "MFC SKE / TCAS aircraft symbol position (left: up, right: down)", 21, 22, 1168)
+	mfcp = devices.MFCP_2
+	for _i, k in ipairs(keys) do
+		elements["IP_MFCP_R_" .. k[1]] = default_button(_("MFC 2 " .. k[2]), mfcp, device_commands["Button_" .. k[3]], 1166)
+	end
+	rocker("IP_MFCP_R_UP_DOWN_AIRCRAFT_REF_SYM_POS", "MFC 2 MAP aircraft symbol position (left: up, right: down)", 19, 20, 1167)
+	rocker("IP_MFCP_R_UP_DOWN_SKE_SYM_REF", "MFC 2 SKE / TCAS aircraft symbol position (left: up, right: down)", 21, 22, 1168)
+end
+
+-- Copilot CNC
+do
+	local function rcmd(n) return device_commands["Button_" .. (n + 120)] end
+	for _i, k in ipairs(CNC_KEYS) do
+		local conn = k[1]:gsub("^CNC_L_", "CNC_R_")
+		elements[conn] = default_button(_((k[2]:gsub("^CNC ", "CNC 2 "))), cnc, rcmd(k[3]), k[4])
+	end
+	elements["CNC_R_FREQ_Knob_Bottom"] = default_endless_knob(_("CNC 2 FREQ outer (MHz / channel / code)"), cnc, rcmd(53), 1159)
+	elements["CNC_R_FREQ_Knob_Top"]    = default_endless_knob(_("CNC 2 FREQ inner (kHz / X-Y / code)"),    cnc, rcmd(54), 1160)
+	elements["CNC_R_CRS_Knob_Bottom"]  = default_endless_knob(_("CNC 2 CRS outer (10 deg)"), cnc, rcmd(62), 1163)
+	elements["CNC_R_CRS_Knob_Top"]     = default_endless_knob(_("CNC 2 CRS inner (1 deg)"),  cnc, rcmd(63), 1164)
+	elements["CNC_R_BRT"] = {
+		class = {class_type.BTN, class_type.BTN}, hint = _("CNC 2 OFF/BRT (left: up / on, right: down, hold = off)"),
+		device = cnc, action = {rcmd(71), rcmd(72)}, stop_action = {rcmd(71), rcmd(72)},
+		arg = {1165, 1165}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+		use_release_message = {true, true}, use_OBB = true,
+	}
+end
+elements["CNC_L_FREQ_Knob_Top"] = elements["CNC_L_FREQ_Knob_Top.001"]
+
+-- Rotary selectors with detents (multi-position knobs)
+local function detent_knob(hint, dev, cmd, arg, n)
+	local st = 1 / (n - 1)
+	return {
+		class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = dev,
+		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {st, -st}, arg_lim = {{0, 1}, {0, 1}},
+		cycle = false, updatable = true, use_OBB = true,
+		animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
+	}
+end
+
+local function step_knob(hint, dev, left, right, arg)
+	return {
+		class = {class_type.BTN, class_type.BTN}, hint = hint, device = dev,
+		action = {left, right}, stop_action = {left, right},
+		arg = {arg, arg}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}},
+		use_release_message = {true, true}, use_OBB = true,
+	}
+end
+
+-- MFC MAP/RDR RNG and SKE/TCAS RING INTVL knobs
+for n, side in ipairs({"L", "R"}) do
+	local mfcp = devices["MFCP_" .. n]
+	local who = (n == 1) and "MFC" or "MFC 2"
+	elements["IP_Knob_" .. side .. "_RDR_RING"] = detent_knob(_(who .. " MAP/RDR RNG (5 - 320 NM)"), mfcp,
+		device_commands.Button_27, (n == 1) and 201 or 203, 7)
+	elements["IP_Knob_" .. side .. "_SKE_RING_INTVL"] = detent_knob(_(who .. " SKE/TCAS RING INTVL (1,000 - 16,000 ft)"), mfcp,
+		device_commands.Button_28, (n == 1) and 200 or 202, 5)
+end
+elements["IP_Knob_L_RDR_SKE_HDG_REF_SEL"] = step_knob(_("MFC HDG REF SEL - M / T / G (right: next, left: back)"),
+	devices.MFCP_1, device_commands.Button_30, device_commands.Button_29, 1102)
+
+-- Radar control panel
+elements["IP_Knob_RDR_MODE"] = {
+	class = {class_type.TUMB, class_type.TUMB}, hint = _("RDR MODE - OFF / TEST / WX / MAP 1 / MAP 2 / SKIN L / C / R (right: clockwise, left: back)"),
+	device = devices.WXR, action = {device_commands.Button_14, device_commands.Button_14}, arg = {206, 206},
+	arg_value = {-1 / 7, 1 / 7}, arg_lim = {{0, 1}, {0, 1}}, cycle = false, updatable = true, use_OBB = true,
+	animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
+}
+elements["IP_Knob_RDR_Tilt"] = {
+	class = {class_type.LEV}, hint = _("RDR TILT (-15 .. +15 deg)"), device = devices.WXR,
+	action = {device_commands.Button_15}, arg = {207}, arg_value = {1}, arg_lim = {{-1, 1}},
+	updatable = true, use_OBB = true, gain = {0.5 / 15}, relative = {false}, cycle = false,
+}
+
+-- AFCS control panel
+local afcs = devices.AFCSCP
+local function acmd(n) return device_commands["Button_" .. n] end
+local AFCS_BTNS = {
+	{"IP_Button_AP_FD",         "F/D - flight director on / off",                 1, 280},
+	{"IP_Button_AP_CAGE",       "CAGE - ghost flight path vector",                2, 281},
+	{"IP_Button_AP_APPR",       "APPR - approach display (both pilots)",          3, 282},
+	{"IP_Button_AP_RABA",       "RA/BA - radar / baro altitude",                  4, 283},
+	{"IP_Button_AP_DCLT",       "DCLT - HUD declutter",                           5, 284},
+	{"IP_Button_AP_AD",         "A/D - airdrop display (both pilots)",            6, 285},
+	{"IP_Button_AP_CP_FD",      "F/D (copilot) - flight director on / off",       7, 286},
+	{"IP_Button_AP_CP_CAGE",    "CAGE (copilot)",                                 8, 287},
+	{"IP_Button_AP_CP_RABA",    "RA/BA (copilot)",                                9, 288},
+	{"IP_Button_AP_CP_DCLT",    "DCLT (copilot)",                                10, 289},
+	{"IP_Button_AP_EPR",        "EPR",                                           11, 290},
+	{"IP_Button_AP_SPDHOLD",    "SPD HOLD",                                      12, 291},
+	{"IP_Button_AP_SPDNAV",     "SPD NAV",                                       13, 292},
+	{"IP_Button_AP_HDGHOLD",    "HDG HOLD",                                      14, 293},
+	{"IP_Button_AP_LNAV",       "LNAV",                                          15, 294},
+	{"IP_Button_AP_ALTHOLD",    "ALT HOLD",                                      16, 295},
+	{"IP_Button_AP_VNAV",       "VNAV",                                          17, 296},
+	{"IP_Button_AP_TURB",       "TURB",                                          18, 297},
+	{"IP_Button_AP_SPLITAXIS",  "SPLIT AXIS",                                    19, 298},
+	{"IP_Button_AP_ALERTRESET", "ALERT RESET",                                   20, 1104},
+	{"IP_Button_AP_MACHIAS",    "MACH/IAS - speed window in Mach / knots",       21, 1105},
+	{"IP_Button_AP_THRPITCH",   "THR/PITCH - speed on throttles / pitch",        22, 1106},
+}
+for _i, b in ipairs(AFCS_BTNS) do
+	elements[b[1]] = default_button(_(b[2]), afcs, acmd(b[3]), b[4])
+end
+local function nav_knob(hint, cmd, arg)
+	return {
+		class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = afcs,
+		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {-0.2, 0.2}, arg_lim = {{0, 1}, {0, 1}},
+		cycle = false, updatable = true, use_OBB = true,
+		animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
+	}
+end
+elements["IP_Knob_AP_L_NAV_SELECT"] = nav_knob(_("NAV SELECT - TAC / ETAC / SKE / MSN / 1 / 2 (left: left, right: right)"), acmd(23), 299)
+elements["IP_Knob_AP_R_NAV_SELECT"] = nav_knob(_("NAV SELECT (copilot) - TAC / ETAC / SKE / MSN / 1 / 2 (left: left, right: right)"), acmd(24), 300)
+local function afcs_endless(hint, cmd, arg)
+	return default_endless_knob(hint, afcs, cmd, arg, 0.05)
+end
+elements["IP_Knob_AP_IAS_SEL"]      = afcs_endless(_("MACH/IAS SEL (1 kt / 0.01 M)"), acmd(25), 301)
+elements["IP_Knob_AP_ALT_SEL"]      = afcs_endless(_("ALT SEL (100 ft)"),            acmd(26), 302)
+elements["IP_Knob_AP_HDG_SEL"]      = afcs_endless(_("HDG SEL (1 deg)"),             acmd(27), 303)
+elements["IP_Knob_AP_APPRPATH_SEL"] = afcs_endless(_("APPR PATH SEL (0.1 deg)"),     acmd(28), 304)
+elements["IP_Knob_AP_VERTSPD_SEL"]  = afcs_endless(_("VERT SPD wheel (100 ft/min)"), acmd(30), 306)
+elements["IP_Switch_AP_Power"]      = default_2_position_tumb(_("AP - ON / OFF"), afcs, acmd(29), 305)
+elements["IP_Switch_AP_ATS"]        = default_2_position_tumb(_("ATS - ON / OFF"), afcs, acmd(37), 307)
+
+-- Missile Warning System control indicator: PWR switch OFF / ON / TEST
+elements["IP_Knob_RWR_Power"] = {
+	class = {class_type.BTN, class_type.TUMB}, hint = _("MWS PWR - OFF / ON / TEST (left: on, then hold for TEST; right: off)"),
+	device = devices.MWS, action = {device_commands.Button_2, device_commands.Button_1},
+	stop_action = {device_commands.Button_2, 0},
+	arg = {1128, 320}, arg_value = {1, -0.5}, arg_lim = {{0, 1}, {0, 1}},
+	use_release_message = {true, false}, cycle = false, updatable = true, use_OBB = true,
+	animated = {false, true}, animation_speed = {0, anim_speed_default},
+}
+
+-- CMDS Control Display Unit, args 400-409
+do
+	local cmds, bc = devices.CMDS, device_commands
+	elements["IP_Knob_CMDS_Mode"]     = detent_knob(_("CMDS MODE - OFF / STBY / MAN / SEMI / AUTO / BYP"), cmds, bc.Button_10, 400, 6)
+	elements["IP_Knob_CMDS_PROG"]     = detent_knob(_("CMDS PRGM - BIT / 1 / 2 / 3 / 4"), cmds, bc.Button_11, 401, 5)
+	elements["IP_Switch_CMDS_01"]     = default_2_position_tumb(_("CMDS O1 (OTHER 1) - ON / OFF"), cmds, bc.Button_12, 405)
+	elements["IP_Switch_CMDS_02"]     = default_2_position_tumb(_("CMDS O2 (OTHER 2) - ON / OFF"), cmds, bc.Button_13, 404)
+	elements["IP_Switch_CMDS_FL.001"] = default_2_position_tumb(_("CMDS CH (CHAFF) - ON / OFF"), cmds, bc.Button_14, 403)
+	elements["IP_Switch_CMDS_FL"]     = default_2_position_tumb(_("CMDS FL (FLARE) - ON / OFF"), cmds, bc.Button_15, 402)
+	elements["IP_Switch_CMDS_MWS"]    = default_2_position_tumb(_("CMDS MWS (automatic dispensing) - ON / OFF"), cmds, bc.Button_16, 408)
+	elements["IP_Switch_CMDS_RWR"]    = default_2_position_tumb(_("CMDS RWR - ON / OFF (not used on the C-17)"), cmds, bc.Button_17, 406)
+	elements["IP_Switch_CMDS_JMR"]    = default_2_position_tumb(_("CMDS JMR - ON / OFF (not used on the C-17)"), cmds, bc.Button_18, 407)
+	elements["IP_Switch_CMDS_JETT"]   = default_2_position_tumb(_("CMDS JETT - JETTISON / OFF"), cmds, bc.Button_19, 409)
+end
+
+-- FCS Actuator panel: knobs on their real args 250-254
+do
+	local function fcs_knob(hint, n, arg, three)
+		local step = three and 0.5 or 1
+		return {
+			class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = devices.FCS_ACTR,
+			action = {device_commands["Button_" .. n], device_commands["Button_" .. n]},
+			arg = {arg, arg}, arg_value = {step, -step}, arg_lim = {{0, 1}, {0, 1}},
+			cycle = false, updatable = true, use_OBB = true,
+			animated = {true, true}, animation_speed = {4, 4},
+		}
+	end
+	elements["IP_Knob_FCS_Pitch_Trim"] = fcs_knob(_("FCS PITCH TRIM - EFCS / MECH"), 1, 250, false)
+	elements["IP_Knob_FCS_Pitch"]      = fcs_knob(_("FCS PITCH - EFCS / MECH PART / MECH FULL"), 2, 251, true)
+	elements["IP_Knob_FCS_Flaps"]      = fcs_knob(_("FCS FLAPS - EFCS / OFF"), 3, 252, false)
+	elements["IP_Knob_FCS_Roll"]       = fcs_knob(_("FCS ROLL - EFCS / MECH PART / MECH FULL"), 4, 253, true)
+	elements["IP_Knob_FCS_YAW"]        = fcs_knob(_("FCS YAW - EFCS / MECH"), 5, 254, false)
+	-- EFCS RESET: not animated in the model, dummy arg 1129
+	elements["IP_Button_EFCS_Reset"]   = default_button(_("EFCS RESET"), devices.FCS_ACTR, device_commands.Button_6, 1129)
+end
+
+-- Pilot's overhead light controls
+do
+	local function knob(hint, cmd, arg)
+		local e = default_axis(_(hint), devices.LIGHTS, cmd, arg, 0.05)
+		e.updatable = false
+		return e
+	end
+	elements["IP_Knob_Overhead_PNL"]      = knob("OVERHEAD PANEL LIGHTS (PNL) - OFF / BRT", device_commands.Button_1, 352)
+	elements["IP_Knob_Overhead_FLOWLINE"] = knob("OVERHEAD FLOW LINE LIGHTS - OFF / BRT", device_commands.Button_2, 351)
+	elements["IP_Knob_Overhead_DIGIT"]    = knob("OVERHEAD DIGIT LIGHTS - OFF / BRT", device_commands.Button_3, 354)
+	elements["IP_Knob_Overhead_Flood"]    = knob("OVERHEAD FLOOD LIGHTS - OFF / BRT", device_commands.Button_4, 353)
+	elements["IP_Knob_Overhead_Dome"]         = knob("DOME LIGHT - OFF / BRT", device_commands.Button_7, 355)
+	elements["IP_Switch_Overhead_FlowLine_Power"] = default_2_position_tumb(_("FLOW LINE PWR - NORM / ALTN"), devices.LIGHTS,
+		device_commands.Button_6, 356)
+	elements["IP_Switch_Overhead_EPC_Flood"] = default_2_position_tumb(_("EPC FLOOD - OFF / ON"), devices.LIGHTS,
+		device_commands.Button_8, 357)
+	elements["IP_Switch_Landing_Light_LWING"] = default_2_position_tumb(_("L WING LANDING LIGHT - OFF / LAND"), devices.LIGHTS,
+		device_commands.Button_9, 358)
+	elements["IP_Switch_Landing_Light_RWING"] = default_2_position_tumb(_("R WING LANDING LIGHT - OFF / LAND"), devices.LIGHTS,
+		device_commands.Button_10, 359)
+	elements["IP_Switch_Landing_Light_NOSE_LEFT"] = default_3_position_tumb(_("L NOSE LANDING LIGHT - OFF / TAXI / LAND"), devices.LIGHTS,
+		device_commands.Button_11, 360)
+	elements["IP_Switch_Landing_Light_NOSE_RIGHT"] = default_3_position_tumb(_("R NOSE LANDING LIGHT - OFF / TAXI / LAND"), devices.LIGHTS,
+		device_commands.Button_12, 361)
+	-- pilot's glareshield end panel (Fig 1-102)
+	elements["IP_Knob_Glareshield_Pilot_Panel"] = knob("PILOT PANEL LIGHTS - OFF / BRT", device_commands.Button_13, 376)
+	elements["IP_Knob_Glareshield_Pilot_Flood"] = knob("PILOT INSTRUMENT FLOOD LIGHTS - OFF / BRT", device_commands.Button_14, 375)
+	elements["IP_Knob_Glareshield_CoPilot_Panel.001"] = knob("COPILOT PANEL LIGHTS - OFF / BRT", device_commands.Button_15, 378)
+	elements["IP_Knob_Glareshield_CoPilot_Flood"]     = knob("COPILOT INSTRUMENT FLOOD LIGHTS - OFF / BRT", device_commands.Button_16, 377)
+	-- centre glareshield light control panel (Fig 1-102 sheet 2)
+	elements["IP_Knob_Center_Glareshield_Panel"] = knob("GLARESHIELD PANEL LIGHTS (AFCS / CNC) - OFF / BRT", device_commands.Button_17, 379)
+	elements["IP_Knob_Center_Glareshield_Digit"] = knob("GLARESHIELD DIGIT LIGHTS (AFCS LCD) - OFF / BRT", device_commands.Button_18, 380)
+	elements["IP_Knob_Center_Glareshield_Flood"] = knob("GLARESHIELD FLOOD LIGHTS - OFF / BRT", device_commands.Button_19, 381)
+	elements["IP_Switch_Overhead_NVG_TSTORM"] = default_3_position_tumb(_("NVG / NORM / T STORM"), devices.LIGHTS,
+		device_commands.Button_5, 350)
+	elements["IP_Knob_Overhead_NAV"]     = knob("NAV LIGHTS - OFF / BRT", device_commands.Button_20, 382)
+	elements["IP_Knob_Overhead_ANTI_COLL"] = detent_knob(_("ANTI-COLLISION - OFF / FSLG LOWER / FSLG / FSLG WING"), devices.LIGHTS,
+		device_commands.Button_21, 383, 4)
+	elements["IP_Knob_Overhead_TRAIL"]   = knob("FORMATION TRAIL LIGHTS - OFF / BRT", device_commands.Button_22, 384)
+	elements["IP_Knob_Overhead_SIDE"]    = knob("FORMATION SIDE LIGHTS - OFF / BRT", device_commands.Button_23, 385)
+	elements["IP_Knob_Overhead_SPILWAY"] = knob("AIR REFUELING SLIPWAY LIGHTS - OFF / BRT", device_commands.Button_24, 386)
+	elements["IP_Knob_Overhead_ANN"]     = knob("AIR REFUELING ANNUNCIATORS - OFF / BRT", device_commands.Button_25, 387)
+	elements["IP_Knob_Overhead_LDIN"]    = knob("LEAD IN LIGHTS - OFF / BRT", device_commands.Button_26, 388)
+	elements["IP_Knob_Console_PNL"]   = knob("PEDESTAL PANEL LIGHTS (PNL) - OFF / BRT", device_commands.Button_28, 390)
+	elements["IP_Knob_Console_DIGIT"] = knob("PEDESTAL / INSTRUMENT LCD DIGIT LIGHTS - OFF / BRT", device_commands.Button_29, 391)
+	elements["IP_Knob_Overhead_AAR_FLOOD"] = knob("UPPER FUSELAGE FLOOD LIGHT - OFF / BRT", device_commands.Button_27, 389)
+end
+
+local DUMMY_SHIFT = -500
+for _name, e in pairs(elements) do
+	if type(e.arg) == "table" then
+		for i, a in ipairs(e.arg) do
+			if a >= 1100 and a <= 1181 then e.arg[i] = a + DUMMY_SHIFT end
+		end
+	end
+end
