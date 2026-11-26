@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: GPWS "Too low, flaps" (mode 4B) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Flaps_Warning"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

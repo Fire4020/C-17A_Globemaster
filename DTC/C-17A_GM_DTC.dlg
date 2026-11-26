@@ -1,0 +1,7610 @@
+dialog = {
+	["children"] = {
+		["pMain"] = {
+			["children"] = {
+				["btnSendC17"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 24,
+							["w"] = 130,
+							["x"] = 15,
+							["y"] = 842,
+						},
+						["enabled"] = true,
+						["text"] = "SEND TO C-17",
+						["tooltip"] = "Put this cartridge in the C-17A DTC slot (Saved Games\\DCS_C17\\current_export.dtc). DTC LOAD loads it.",
+						["visible"] = true,
+						["zindex"] = 5,
+					},
+					["type"] = "Button",
+				},
+				["coL_UpperMenu"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 20,
+							["w"] = 346,
+							["x"] = 144,
+							["y"] = 5,
+						},
+						["enabled"] = true,
+						["tabOrder"] = 0,
+						["text"] = "Item1",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "comboListSkinNew_",
+						},
+					},
+					["type"] = "ComboList",
+				},
+				["pCOMM"] = {
+					["children"] = {
+						["TGI_COM1"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 4,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = true,
+								["text"] = "COM 1",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_COM2"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 74,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "COM 2",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_HF"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 284,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "HF",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_UHF"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 144,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "UHF",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_VHF"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 214,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "VHF",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["pCOM1"] = {
+							["children"] = {
+								["cbCOM1_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebCOM1_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch1"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch10"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch11"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch12"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch13"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch14"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch15"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch16"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch17"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch18"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch19"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch2"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch20"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch3"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch4"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch5"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch6"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch7"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch8"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_ch9"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM1_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sCOM1_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch10"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 10",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch11"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 11",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch12"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 12",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch13"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 13",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch14"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 14",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch15"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 15",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch16"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 16",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch17"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 17",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch18"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 18",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch19"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 19",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch2"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 2",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch20"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 20",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch3"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 3",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch4"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 4",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch5"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 5",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch6"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 6",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch7"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 7",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch8"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 8",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_ch9"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 9",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_presets"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 130,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PRESET CHANNELS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_range"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 100,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Range 30.000 - 399.975 MHz",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM1_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "COM 1  -  ARC-210 V/UHF",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pCOM2"] = {
+							["children"] = {
+								["cbCOM2_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebCOM2_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch1"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch10"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch11"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch12"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch13"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch14"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch15"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch16"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch17"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch18"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch19"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch2"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch20"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 300,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch3"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch4"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch5"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch6"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch7"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch8"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_ch9"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebCOM2_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sCOM2_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch10"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 10",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch11"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 11",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch12"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 12",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch13"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 13",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch14"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 14",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch15"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 15",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch16"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 16",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch17"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 17",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch18"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 18",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch19"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 19",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch2"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 2",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch20"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 245,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 20",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch3"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 3",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch4"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 4",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch5"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 5",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch6"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 6",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch7"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 7",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch8"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 8",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_ch9"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 9",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_presets"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 130,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PRESET CHANNELS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_range"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 100,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Range 30.000 - 399.975 MHz",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sCOM2_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "COM 2  -  ARC-210 V/UHF",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pHF"] = {
+							["children"] = {
+								["cbHF_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebHF_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch1"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch10"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch2"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch3"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch4"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch5"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch6"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch7"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch8"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_ch9"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebHF_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "2.000 - 29.999 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sHF_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch10"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 10",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch2"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 2",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch3"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 3",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch4"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 4",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch5"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 5",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch6"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 6",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch7"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 7",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch8"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 8",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_ch9"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 9",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_presets"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 130,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PRESET CHANNELS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_range"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 100,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Range 2.000 - 29.999 MHz",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sHF_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "HF",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pUHF"] = {
+							["children"] = {
+								["cbUHF_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebUHF_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch1"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch10"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch2"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch3"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch4"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch5"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch6"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch7"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch8"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_ch9"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebUHF_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "225.000 - 399.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sUHF_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch10"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 10",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch2"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 2",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch3"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 3",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch4"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 4",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch5"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 5",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch6"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 6",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch7"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 7",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch8"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 8",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_ch9"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 9",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_presets"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 130,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PRESET CHANNELS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_range"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 100,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Range 225.000 - 399.975 MHz",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sUHF_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "UHF",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pVHF"] = {
+							["children"] = {
+								["cbVHF_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebVHF_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch1"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch10"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch2"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch3"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch4"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch5"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch6"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch7"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch8"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_ch9"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 70,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVHF_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "30.000 - 87.975 MHz",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sVHF_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 160,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch10"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 412,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 10",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch2"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 188,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 2",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch3"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 216,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 3",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch4"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 244,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 4",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch5"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 272,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 5",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch6"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 300,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 6",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch7"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 328,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 7",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch8"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 356,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 8",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_ch9"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 50,
+											["x"] = 15,
+											["y"] = 384,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "CH 9",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_presets"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 130,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PRESET CHANNELS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_range"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 100,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Range 30.000 - 87.975 MHz",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVHF_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "VHF FM",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+					},
+					["params"] = {
+						["bounds"] = {
+							["h"] = 800,
+							["w"] = 500,
+							["x"] = 0,
+							["y"] = 35,
+						},
+						["enabled"] = true,
+						["layout"] = {
+						},
+						["text"] = "panel0",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 1,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "panelSkin",
+						},
+					},
+					["type"] = "Panel",
+				},
+				["pFPLN"] = {
+					["children"] = {
+						["TGI_ROUTE"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 4,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = true,
+								["text"] = "ROUTE",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_TACT"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 74,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "TACTICAL",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["pROUTE"] = {
+							["children"] = {
+								["btnFPLN_AddMap"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 95,
+											["x"] = 5,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["text"] = "Place on Map",
+										["tooltip"] = "Click the map to add waypoints",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "toggleButtonSkin_ME",
+										},
+									},
+									["type"] = "ToggleButton",
+								},
+								["btnFPLN_Clear"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 85,
+											["x"] = 380,
+											["y"] = 402,
+										},
+										["enabled"] = true,
+										["text"] = "Clear Plan",
+										["tooltip"] = "Delete every waypoint in this plan (click twice)",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["type"] = "Button",
+								},
+								["btnFPLN_Del"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 60,
+											["x"] = 105,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["text"] = "Delete",
+										["tooltip"] = "Delete the selected waypoint",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["type"] = "Button",
+								},
+								["btnFPLN_Down"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 45,
+											["x"] = 220,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["text"] = "Down",
+										["tooltip"] = "Move the selected waypoint down",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["type"] = "Button",
+								},
+								["btnFPLN_Edit"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 60,
+											["x"] = 340,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["text"] = "Edit",
+										["tooltip"] = "Drag waypoints on the map",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "toggleButtonSkin_ME",
+										},
+									},
+									["type"] = "ToggleButton",
+								},
+								["btnFPLN_Pan"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 60,
+											["x"] = 405,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["text"] = "Pan",
+										["tooltip"] = "Move the map",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "toggleButtonSkin_ME",
+										},
+									},
+									["type"] = "ToggleButton",
+								},
+								["btnFPLN_Rev"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 65,
+											["x"] = 270,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["text"] = "Reverse",
+										["tooltip"] = "Fly the plan the other way round",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["type"] = "Button",
+								},
+								["btnFPLN_Up"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 22,
+											["w"] = 45,
+											["x"] = 170,
+											["y"] = 376,
+										},
+										["enabled"] = true,
+										["text"] = "Up",
+										["tooltip"] = "Move the selected waypoint up",
+										["visible"] = true,
+										["zindex"] = 5,
+									},
+									["type"] = "Button",
+								},
+								["cbROUTE_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["coLFPLN_load"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 160,
+											["y"] = 62,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["coLFPLN_plan"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 60,
+											["y"] = 35,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["coLFPLN_type"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 238,
+											["x"] = 232,
+											["y"] = 456,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["ebFPLN_lat"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 150,
+											["x"] = 80,
+											["y"] = 482,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "N 36 14 10  or  36.2362",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebFPLN_lon"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 150,
+											["x"] = 280,
+											["y"] = 482,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "W 115 02 03  or  -115.0343",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebFPLN_name"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 100,
+											["x"] = 80,
+											["y"] = 456,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "up to 8 characters",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebFPLN_planName"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 160,
+											["x"] = 315,
+											["y"] = 35,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "plan name, up to 16 characters",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["gFPLN_wpts"] = {
+									["children"] = {
+										["gFPLN_hElev"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 65,
+													["x"] = 325,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "ALT ft",
+												["visible"] = true,
+												["zindex"] = 4,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+										["gFPLN_hLat"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 115,
+													["x"] = 95,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "Lat",
+												["visible"] = true,
+												["zindex"] = 2,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+										["gFPLN_hLon"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 115,
+													["x"] = 210,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "Lon",
+												["visible"] = true,
+												["zindex"] = 3,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+										["gFPLN_hName"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 70,
+													["x"] = 25,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "Name",
+												["visible"] = true,
+												["zindex"] = 1,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+										["gFPLN_hNum"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 25,
+													["x"] = 0,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "#",
+												["visible"] = true,
+												["zindex"] = 0,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+										["gFPLN_hSpd"] = {
+											["params"] = {
+												["bounds"] = {
+													["h"] = 20,
+													["w"] = 60,
+													["x"] = 390,
+													["y"] = 0,
+												},
+												["draggable"] = false,
+												["enabled"] = true,
+												["text"] = "GS",
+												["visible"] = true,
+												["zindex"] = 5,
+											},
+											["skin"] = {
+												["params"] = {
+													["name"] = "gridHeaderCellSkinNew",
+												},
+											},
+											["type"] = "GridHeaderCell",
+										},
+									},
+									["params"] = {
+										["bounds"] = {
+											["h"] = 260,
+											["w"] = 470,
+											["x"] = 5,
+											["y"] = 110,
+										},
+										["columnMouseResizing"] = false,
+										["enabled"] = true,
+										["fixedColumns"] = 0,
+										["horzScrollBarPageStep"] = 0,
+										["horzScrollBarStep"] = 1,
+										["rows"] = 0,
+										["text"] = "grid0",
+										["tooltip"] = "Waypoints",
+										["vertScrollBarPageStep"] = 0,
+										["vertScrollBarStep"] = 1,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["minSize"] = {
+												["vert"] = 260,
+											},
+											["name"] = "gridSkin_Multiplayer_roleNew",
+											["selectionColor"] = "0x2d8daaff",
+										},
+									},
+									["type"] = "Grid",
+								},
+								["sFPLN_count"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 360,
+											["x"] = 15,
+											["y"] = 402,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_detail"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 428,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "SELECTED WAYPOINT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_elev"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 60,
+											["x"] = 15,
+											["y"] = 508,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ALT ft",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_gnd"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 460,
+											["x"] = 15,
+											["y"] = 534,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_help"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 460,
+											["x"] = 15,
+											["y"] = 590,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Place on Map adds after the selected waypoint (or at the end).",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_lat"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 60,
+											["x"] = 15,
+											["y"] = 482,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "LAT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_leg"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 460,
+											["x"] = 15,
+											["y"] = 558,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_load"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 140,
+											["x"] = 15,
+											["y"] = 62,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "LOAD INTO AIRCRAFT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_lon"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 40,
+											["x"] = 240,
+											["y"] = 482,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "LON",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_name"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 60,
+											["x"] = 15,
+											["y"] = 456,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "NAME",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_plan"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 45,
+											["x"] = 15,
+											["y"] = 35,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PLAN",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_planName"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 45,
+											["x"] = 270,
+											["y"] = 35,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "NAME",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_slot1"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 480,
+											["x"] = 15,
+											["y"] = 88,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Plan 1 is this aircraft's mission route - edit it with the mission editor's route tools.",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_spd"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 40,
+											["x"] = 240,
+											["y"] = 508,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "GS kt",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_type"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 40,
+											["x"] = 190,
+											["y"] = 456,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "TYPE",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sROUTE_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "FLIGHT PLANS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sbFPLN_elev"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 80,
+											["y"] = 508,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 1000,
+										["range"] = {
+											["max"] = 60000,
+											["min"] = -1500,
+										},
+										["step"] = 100,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Planned altitude, feet MSL (0 = none)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_spd"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 280,
+											["y"] = 508,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 100,
+										["range"] = {
+											["max"] = 600,
+											["min"] = 0,
+										},
+										["step"] = 10,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Planned ground speed (0 = none)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pTACT"] = {
+							["children"] = {
+								["sTACT_blank"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 10,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+					},
+					["params"] = {
+						["bounds"] = {
+							["h"] = 800,
+							["w"] = 500,
+							["x"] = 0,
+							["y"] = 35,
+						},
+						["enabled"] = true,
+						["layout"] = {
+						},
+						["text"] = "panel0",
+						["tooltip"] = "",
+						["visible"] = false,
+						["zindex"] = 1,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "panelSkin",
+						},
+					},
+					["type"] = "Panel",
+				},
+				["pIDENT"] = {
+					["children"] = {
+						["TGI_IFF"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 4,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = true,
+								["text"] = "IFF",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["pIFF"] = {
+							["children"] = {
+								["cbIFF_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["cbIFF_standby"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 300,
+											["x"] = 15,
+											["y"] = 110,
+										},
+										["enabled"] = true,
+										["state"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Transponder starts in STANDBY",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebIFF_m3a"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "4 digits 0-7",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebIFF_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "4 digits 0-7",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sIFF_m3a"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "MODE 3/A CODE",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sIFF_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY CODE",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sIFF_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "IFF  -  MODE 3/A",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+					},
+					["params"] = {
+						["bounds"] = {
+							["h"] = 800,
+							["w"] = 500,
+							["x"] = 0,
+							["y"] = 35,
+						},
+						["enabled"] = true,
+						["layout"] = {
+						},
+						["text"] = "panel0",
+						["tooltip"] = "",
+						["visible"] = false,
+						["zindex"] = 1,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "panelSkin",
+						},
+					},
+					["type"] = "Panel",
+				},
+				["pNAV"] = {
+					["children"] = {
+						["TGI_ADF"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 144,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "ADF",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_TACAN"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 74,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "TACAN",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_VORILS"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 4,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = true,
+								["text"] = "VOR/ILS",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["pADF"] = {
+							["children"] = {
+								["cbADF_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebADF_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "190 - 1750",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebADF_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "190 - 1750",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sADF_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (kHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sADF_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (kHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sADF_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ADF",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pTACAN"] = {
+							["children"] = {
+								["cbTACAN_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebTACAN_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "1-126 X or Y, e.g. 71X",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebTACAN_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "1-126 X or Y",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sTACAN_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE CHANNEL",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sTACAN_note"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 400,
+											["x"] = 15,
+											["y"] = 110,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "Enter channel and band, e.g. 71X or 105Y.",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sTACAN_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY CHANNEL",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sTACAN_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "TACAN",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pVORILS"] = {
+							["children"] = {
+								["cbVORILS_skip"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 200,
+											["x"] = 275,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["state"] = false,
+										["tabOrder"] = 0,
+										["text"] = "Do not upload tab data",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "checkBoxSkin",
+										},
+									},
+									["type"] = "CheckBox",
+								},
+								["ebVORILS_act"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "108.00 - 117.95",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVORILS_crs"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 96,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "0 - 359",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["ebVORILS_stby"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["allowLineNumbers"] = false,
+										["allowSyntaxHightlight"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 190,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["hintText"] = "",
+										["multiline"] = false,
+										["numeric"] = false,
+										["password"] = false,
+										["readOnly"] = false,
+										["tabOrder"] = 0,
+										["text"] = "",
+										["textWrapping"] = false,
+										["tooltip"] = "108.00 - 117.95",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "editBoxSkin",
+										},
+									},
+									["type"] = "EditBox",
+								},
+								["sVORILS_act"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 40,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ACTIVE (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVORILS_crs"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 96,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "COURSE (deg)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVORILS_stby"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 170,
+											["x"] = 15,
+											["y"] = 68,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "STANDBY (MHz)",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sVORILS_title"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "NAV 1  -  VOR / ILS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+					},
+					["params"] = {
+						["bounds"] = {
+							["h"] = 800,
+							["w"] = 500,
+							["x"] = 0,
+							["y"] = 35,
+						},
+						["enabled"] = true,
+						["layout"] = {
+						},
+						["text"] = "panel0",
+						["tooltip"] = "",
+						["visible"] = false,
+						["zindex"] = 1,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "panelSkin",
+						},
+					},
+					["type"] = "Panel",
+				},
+				["sSendC17"] = {
+					["params"] = {
+						["angle"] = 0,
+						["bounds"] = {
+							["h"] = 20,
+							["w"] = 330,
+							["x"] = 155,
+							["y"] = 844,
+						},
+						["enabled"] = true,
+						["pivotPoint"] = {
+							["x"] = 0,
+							["y"] = 0,
+						},
+						["text"] = "",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["static0"] = {
+					["params"] = {
+						["angle"] = 0,
+						["bounds"] = {
+							["h"] = 20,
+							["w"] = 100,
+							["x"] = 15,
+							["y"] = 5,
+						},
+						["enabled"] = true,
+						["pivotPoint"] = {
+							["x"] = 0,
+							["y"] = 0,
+						},
+						["text"] = "DTC PARTITION:",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticSkin_DTC_Header",
+						},
+					},
+					["type"] = "Static",
+				},
+			},
+			["params"] = {
+				["bounds"] = {
+					["h"] = 900,
+					["w"] = 1000,
+					["x"] = 10,
+					["y"] = 10,
+				},
+				["enabled"] = true,
+				["layout"] = {
+				},
+				["text"] = "panel0",
+				["tooltip"] = "",
+				["visible"] = true,
+				["zindex"] = 1,
+			},
+			["skin"] = {
+				["params"] = {
+					["name"] = "panelSkin",
+				},
+			},
+			["type"] = "Panel",
+		},
+	},
+	["params"] = {
+		["bounds"] = {
+			["h"] = 877,
+			["w"] = 1000,
+			["x"] = 0,
+			["y"] = 0,
+		},
+		["buddy"] = false,
+		["clipResizeCursor"] = true,
+		["draggable"] = false,
+		["enabled"] = true,
+		["hasCursor"] = true,
+		["layout"] = {
+		},
+		["lockFlow"] = false,
+		["modal"] = false,
+		["offscreen"] = false,
+		["overlay"] = false,
+		["resizable"] = false,
+		["text"] = "New dialog",
+		["zOrder"] = 0,
+	},
+	["skin"] = {
+		["params"] = {
+			["name"] = "windowSkin",
+		},
+	},
+	["type"] = "Window",
+}

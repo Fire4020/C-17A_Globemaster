@@ -1,0 +1,5 @@
+-- WACS warning tone - power-up, then red warnings (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/c17_warning_tone"
+gain         = 0.9
+inner_radius = 1
+outer_radius = 5

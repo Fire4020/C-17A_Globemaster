@@ -1,0 +1,155 @@
+dialog = {
+	["children"] = {
+		["containerPlugin"] = {
+			["children"] = {
+				["nameLabel"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 26,
+							["w"] = 300,
+							["x"] = 50,
+							["y"] = 41,
+						},
+						["enabled"] = true,
+						["text"] = "$PLANENAME",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticOptionsTitleSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["PaperWheelModeLabel"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 200,
+							["x"] = 50,
+							["y"] = 70,
+						},
+						["enabled"] = true,
+						["text"] = "$PAPER_WHEEL_MODE",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticOptionsCaptionSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["PaperWheelModeComboList"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 300,
+							["x"] = 250,
+							["y"] = 70,
+						},
+						["enabled"] = true,
+						["text"] = "",
+						["tooltip"] = "How the Paperweight wheel key works",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "comboListSkin_options",
+						},
+					},
+					["type"] = "ComboList",
+				},
+				["PaperHeadSelectLabel"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 200,
+							["x"] = 50,
+							["y"] = 100,
+						},
+						["enabled"] = true,
+						["text"] = "$PAPER_HEAD",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticOptionsCaptionSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["PaperHeadSelectComboList"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 300,
+							["x"] = 250,
+							["y"] = 100,
+						},
+						["enabled"] = true,
+						["text"] = "",
+						["tooltip"] = "Choose wheel items by looking at them, or with keys only",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "comboListSkin_options",
+						},
+					},
+					["type"] = "ComboList",
+				},
+			},
+			["params"] = {
+				["bounds"] = {
+					["h"] = 600,
+					["w"] = 974,
+					["x"] = 0,
+					["y"] = 20,
+				},
+				["enabled"] = true,
+				["text"] = "",
+				["tooltip"] = "",
+				["visible"] = true,
+				["zindex"] = 2,
+			},
+			["skin"] = {
+				["params"] = {
+					["name"] = "panelSkin",
+				},
+			},
+			["type"] = "Panel",
+		},
+	},
+	["params"] = {
+		["bounds"] = {
+			["h"] = 851,
+			["w"] = 1135,
+			["x"] = 0,
+			["y"] = 0,
+		},
+		["draggable"] = true,
+		["enabled"] = true,
+		["hasCursor"] = true,
+		["lockFlow"] = false,
+		["modal"] = false,
+		["offscreen"] = false,
+		["resizable"] = false,
+		["text"] = "New dialog",
+		["zOrder"] = 0,
+	},
+	["skin"] = {
+		["params"] = {
+			["name"] = "windowSkin",
+		},
+	},
+	["type"] = "Window",
+}

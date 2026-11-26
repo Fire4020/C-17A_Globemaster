@@ -1,0 +1,5 @@
+-- WACS / CAWS voice: Fuel_Tank_Pressure_Warning (DeltaSim C-17, MSFS) - "FUEL TANK PRESSURE" (TO Fig 1-64)
+wave         = "Effects/Aircrafts/C-17A/voice/Fuel_Tank_Pressure_Warning"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

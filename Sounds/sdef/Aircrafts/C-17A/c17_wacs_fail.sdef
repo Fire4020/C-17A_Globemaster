@@ -1,0 +1,5 @@
+-- WACS voice: "WACS fail" (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/c17_wacs_fail"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

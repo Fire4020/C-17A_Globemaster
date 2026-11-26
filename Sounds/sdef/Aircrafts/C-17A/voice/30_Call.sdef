@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: "Thirty" callout (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/30_Call"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

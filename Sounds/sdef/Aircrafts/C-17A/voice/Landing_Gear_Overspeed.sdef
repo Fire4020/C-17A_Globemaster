@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: landing gear overspeed (gear not up above 250 KCAS) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Landing_Gear_Overspeed"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

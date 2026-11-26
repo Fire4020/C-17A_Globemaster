@@ -1,0 +1,5 @@
+-- WACS / CAWS voice: "Autopilot" (AP disconnect) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Autopilot_Warning_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

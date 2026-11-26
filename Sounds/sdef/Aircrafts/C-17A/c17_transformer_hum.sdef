@@ -1,0 +1,8 @@
+-- cockpit electrical hum - loop while the aircraft has power (DeltaSim C-17, MSFS)
+-- position: {forward, up, right} metres from the cockpit origin = Blender {X, Z, -Y}.
+-- At the APU switches (IP_Switch_APU_Starter, Blender 0.144 / -0.350 / 0.291).
+wave         = "Effects/Aircrafts/C-17A/c17_transformer_hum"
+gain         = 0.5
+position     = {0.13, 0.30, 0.35}
+inner_radius = 0.5
+outer_radius = 4

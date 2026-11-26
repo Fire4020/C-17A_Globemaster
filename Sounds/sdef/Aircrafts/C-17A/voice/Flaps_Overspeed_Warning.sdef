@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: flaps overspeed (flaps selected above placard) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Flaps_Overspeed_Warning"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

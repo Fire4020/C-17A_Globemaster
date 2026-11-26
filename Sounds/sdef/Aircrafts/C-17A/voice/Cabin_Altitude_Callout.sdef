@@ -1,0 +1,5 @@
+-- WACS / CAWS voice: Cabin_Altitude_Callout (DeltaSim C-17, MSFS) - "CABIN ALTITUDE" (TO para 1-625)
+wave         = "Effects/Aircrafts/C-17A/voice/Cabin_Altitude_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

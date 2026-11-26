@@ -1,0 +1,5 @@
+-- WACS / CAWS voice: 30_Seconds_Callout (DeltaSim C-17, MSFS) - airdrop alerts
+wave         = "Effects/Aircrafts/C-17A/voice/30_Seconds_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: takeoff config: spoilers up with the levers advanced (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Spoilers_Warning"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

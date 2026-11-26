@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: GPWS "Sink rate" (mode 1) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Sink_Rate"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

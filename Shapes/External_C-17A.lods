@@ -1,0 +1,14 @@
+-- C-17A_GM exterior (see entry.lua). Distances are in metres from the camera: each model is
+-- drawn out to its distance, then the next one takes over.
+--   External_C-17A.edm  our model, up close
+--   c-17a.edm           DCS's own C-17A (Bazar/World/Shapes) as the far LOD. It animates on
+--                       the same standard arguments (gear 0/3/5, flaps 9/10, ailerons 11/12,
+--                       elevators 15/16, rudder 17); our ramp, chocks and covers aren't on it,
+--                       and it shows its own default paint (our liveries are for our model).
+model = {
+	lods = {
+		{"External_C-17A.edm", 2000.0};
+		{"c-17a.edm", 50000.0};
+	};
+	collision_shell = "External_C-17A_Collision.edm";
+}

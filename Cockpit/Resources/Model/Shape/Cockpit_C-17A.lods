@@ -1,0 +1,6 @@
+
+model = {
+	lods = {
+		 {"Cockpit_C-17A.edm", 20000.0},
+	},
+}

@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: "Minimums" callout (DeltaSim C-17, MSFS), at the APPROACH page minimums
+wave         = "Effects/Aircrafts/C-17A/voice/Minimums_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

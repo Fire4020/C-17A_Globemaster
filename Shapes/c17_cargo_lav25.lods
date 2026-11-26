@@ -1,0 +1,8 @@
+-- C-17A: a vehicle as a cargo object (Database/db_C17_Cargos.lua): the vehicle's own model,
+-- standing on the flat collision shell of ED's 463L pallet.
+model = {
+	lods = {
+		{"LAV-25.edm",10000.0},
+	},
+	collision_shell = "463_Pallet_collision.edm",
+}
