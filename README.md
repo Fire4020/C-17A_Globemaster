@@ -20,6 +20,7 @@ Server needs the hooks for TCAS, SKE, IRCM, Cargo.
 * AI Co-Pilot, Loadmaster, Ground Crew (JESTER Inspired)
 * Cargo and Logistics System (DCS Logistics intergrated) 
 * Airdrop/CARP (Limted Functionality)
+* DTC Support (DCS DTC System)
 * SRS Support
 
 
