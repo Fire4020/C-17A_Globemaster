@@ -12,9 +12,9 @@ local axes = {
 	{combos = defaultDeviceAssignmentFor("thrust"), action = iCommandPlaneThrustCommon, name = _('Throttle (all engines)')},
 	{action = iCommandPlaneThrustLeft,  name = _('Throttle engines 1+2')},
 	{action = iCommandPlaneThrustRight, name = _('Throttle engines 3+4')},
-	{combos = defaultDeviceAssignmentFor("left_wheel_brake"),  action = iCommandLeftWheelBrake or 2113,  name = _('Wheel brake left (toe brake)')},
-	{combos = defaultDeviceAssignmentFor("right_wheel_brake"), action = iCommandRightWheelBrake or 2114, name = _('Wheel brake right (toe brake)')},
-	{action = iCommandWheelBrake or 2102, name = _('Wheel brakes (both)')},
+	{combos = defaultDeviceAssignmentFor("left_wheel_brake"),  action = iCommandLeftWheelBrake or 2112,  name = _('Wheel brake left (toe brake)')},
+	{combos = defaultDeviceAssignmentFor("right_wheel_brake"), action = iCommandRightWheelBrake or 2113, name = _('Wheel brake right (toe brake)')},
+	{action = iCommandWheelBrake or 2101, name = _('Wheel brakes (both)')},
 }
 res.axisCommands = res.axisCommands or {}
 res.keyCommands  = res.keyCommands or {}
