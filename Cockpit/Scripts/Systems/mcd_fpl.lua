@@ -127,6 +127,16 @@ local function reload()
 		           x = pnum(p .. "X"), z = pnum(p .. "Z")}
 		local e = get_param_handle(p .. "ELEV"):get()
 		if tonumber(e) and tonumber(e) > -9999 then M.rt[i].elev = tonumber(e) end    -- ground (ft)
+		local s = pstr(p .. "AD")
+		if s ~= "" then
+			local v = {}
+			for f in s:gmatch("[^|]+") do v[#v + 1] = tonumber(f) end
+			local function g(k) local x = v[k]; if x and x >= 0 then return x end return nil end
+			if #v >= 12 and (g(1) or 0) > 0 then
+				M.rt[i].ad = {mode = g(1), load = g(2) or 1, alt = g(3), spd = g(4), crs_true = g(5), ipd = g(6),
+				              run = g(7), esc = g(8), escd = g(9), rt = g(10), pass = g(11), rtw = g(12)}
+			end
+		end
 	end
 	M.active, M.from, M.mod, M.hold, M.past_end = 1, nil, nil, nil, false
 	M.legs_pg, M.sel = 1, 1
@@ -135,6 +145,7 @@ local function reload()
 		local d = dist_crs(la, lo, M.rt[1].lat, M.rt[1].lon)
 		if d < 3 then M.active = 2 end
 	end
+	if M.plan_drops then M.plan_drops() end
 end
 
 -- the route the pages show: MOD while there is one
@@ -451,6 +462,25 @@ function build_drop(m, id, mv)
 	end
 	return pi
 end
+function M.plan_drops()
+	local list = {}
+	for _i, w in ipairs(M.rt) do if w.ad and not w.ad.id and not w.ad.rep then list[#list + 1] = w end end
+	if #list == 0 then return end
+	local mv = magvar()
+	local m = {rt = M.rt, active = M.active, from = M.from}
+	for _i, w in ipairs(list) do
+		local ad = w.ad
+		if ad.crs_true then
+			ad.crs = math.floor((ad.crs_true + mv) % 360 + 0.5)
+			if ad.crs == 0 then ad.crs = 360 end
+			ad.crs_true = nil
+		end
+		drop_n = drop_n + 1; ad.id = drop_n
+		build_drop(m, ad.id, mv)
+	end
+	M.active, M.from = m.active, m.from
+end
+
 local function mod_wpt()
 	local m = start_mod()
 	local w = m.rt[M.sel]
@@ -1356,7 +1386,7 @@ function M.update(out)
 			end
 			out("MCD_AD_ECRS", ad.ecrs or -1)
 			local prev = rt[M.sel - 1]
-			local ok = (ad.mode or 0) == 1 and (prev or ad.crs)
+			local ok = ((ad.mode or 0) == 1 or ((ad.mode or 0) == 2 and (ad.load or 1) ~= 1)) and (prev or ad.crs)
 			out("MCD_AD_SOL", ok and 1 or 0)
 			if ok then
 				local px, pz = lo_xz(w.lat, w.lon)

@@ -508,6 +508,8 @@ function M.from_efm()
 			          lat = n(p .. "LAT"), lon = n(p .. "LON"), x = n(p .. "X"), z = n(p .. "Z"),
 			          alt_ft = n(p .. "ALT"), spd_kt = n(p .. "SPD"),
 			          elev_ft = (n("DTC_FPLN_HAS_GND") > 0.5 and n(p .. "GND") > -9999) and n(p .. "GND") or nil}
+			local ad = get_param(p .. "AD")
+			if type(ad) == "string" and ad ~= "" then pts[i].ad = ad end
 		end
 		cart.waypoints = plan_order(pts)
 		cart.load_route = false
@@ -569,6 +571,7 @@ function M.publish_route(cart)
 		set(p .. "X",   w.x or 0)
 		set(p .. "Z",   w.z or 0)
 		set(p .. "NAME", tostring((w.name and w.name ~= "") and w.name or ("WPT" .. i)))
+		set(p .. "AD", (type(w.ad) == "string") and w.ad or "")
 	end
 	local gen = get_param_handle("DTC_WPT_GEN")
 	gen:set((tonumber(gen:get()) or 0) + 1)

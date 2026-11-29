@@ -5582,6 +5582,94 @@ dialog = {
 									},
 									["type"] = "CheckBox",
 								},
+								["coLFPLN_adEsc"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 150,
+											["x"] = 80,
+											["y"] = 684,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["coLFPLN_adLoad"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 165,
+											["x"] = 308,
+											["y"] = 606,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["coLFPLN_adMode"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 180,
+											["x"] = 80,
+											["y"] = 606,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
+								["coLFPLN_adRt"] = {
+									["params"] = {
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 90,
+											["x"] = 86,
+											["y"] = 710,
+										},
+										["enabled"] = true,
+										["tabOrder"] = 0,
+										["text"] = "Item1",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "comboListSkinNew_",
+										},
+									},
+									["type"] = "ComboList",
+								},
 								["coLFPLN_load"] = {
 									["params"] = {
 										["bounds"] = {
@@ -5932,6 +6020,370 @@ dialog = {
 									},
 									["type"] = "Grid",
 								},
+								["sFPLN_ad"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 250,
+											["x"] = 15,
+											["y"] = 582,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "AIRDROP AT THIS WAYPOINT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin_DTC_Header",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adAlt"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 15,
+											["y"] = 632,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "DROP ALT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adCrs"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 48,
+											["x"] = 318,
+											["y"] = 632,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "DZ CRS",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adEsc"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 15,
+											["y"] = 684,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ESCAPE",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adEscd"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 240,
+											["y"] = 684,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "ESC DIST",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adIpd"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 15,
+											["y"] = 658,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "IP DIST",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adLoad"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 35,
+											["x"] = 270,
+											["y"] = 606,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "LOAD",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adMode"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 60,
+											["x"] = 15,
+											["y"] = 606,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "RELEASE",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adNote"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 460,
+											["x"] = 15,
+											["y"] = 732,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adPass"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 48,
+											["x"] = 186,
+											["y"] = 710,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "PASSES",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adRt"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 68,
+											["x"] = 15,
+											["y"] = 710,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "RACETRACK",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adRtw"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 42,
+											["x"] = 308,
+											["y"] = 710,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "WIDTH",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adRun"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 172,
+											["y"] = 658,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "RUN-OUT",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+								["sFPLN_adSpd"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 62,
+											["x"] = 172,
+											["y"] = 632,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "DROP SPD",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
 								["sFPLN_count"] = {
 									["params"] = {
 										["angle"] = 0,
@@ -6043,7 +6495,7 @@ dialog = {
 											["h"] = 20,
 											["w"] = 460,
 											["x"] = 15,
-											["y"] = 590,
+											["y"] = 750,
 										},
 										["enabled"] = true,
 										["pivotPoint"] = {
@@ -6347,6 +6799,254 @@ dialog = {
 										},
 									},
 									["type"] = "Static",
+								},
+								["sbFPLN_adAlt"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 80,
+											["x"] = 80,
+											["y"] = 632,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 500,
+										["range"] = {
+											["max"] = 35000,
+											["min"] = 0,
+										},
+										["step"] = 50,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Drop height, feet above the ground at the waypoint (0 = not planned)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adCrs"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 70,
+											["x"] = 368,
+											["y"] = 632,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 360,
+											["min"] = 0,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Drop track, degrees TRUE (0 = along the leg from the waypoint before; 360 = north)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adEscd"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 70,
+											["x"] = 304,
+											["y"] = 684,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 30,
+											["min"] = 1,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "The escape point, NM from the end of the run-out",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adIpd"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 80,
+											["x"] = 80,
+											["y"] = 658,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 30,
+											["min"] = 1,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "The initial point, NM before the waypoint on the drop track (not built when the waypoint before is the IP)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adPass"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 60,
+											["x"] = 236,
+											["y"] = 710,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 6,
+											["min"] = 2,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Passes over the waypoint in all",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adRtw"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 70,
+											["x"] = 352,
+											["y"] = 710,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 20,
+											["min"] = 1,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Racetrack width, NM (made wider if the turn needs it)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adRun"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 70,
+											["x"] = 236,
+											["y"] = 658,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 10,
+										["range"] = {
+											["max"] = 20,
+											["min"] = 0,
+										},
+										["step"] = 1,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Straight on past the waypoint before any turn, NM",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
+								},
+								["sbFPLN_adSpd"] = {
+									["params"] = {
+										["acceptDecimalPoint"] = false,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 70,
+											["x"] = 236,
+											["y"] = 632,
+										},
+										["checkRange"] = true,
+										["enabled"] = true,
+										["pageStep"] = 50,
+										["range"] = {
+											["max"] = 250,
+											["min"] = 0,
+										},
+										["step"] = 5,
+										["tabOrder"] = 0,
+										["text"] = "0",
+										["tooltip"] = "Drop speed, KCAS (0 = the load's own: PER 130, HE 150, CDS 145)",
+										["value"] = 0,
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "spinBoxSkin_ME",
+										},
+									},
+									["type"] = "SpinBox",
 								},
 								["sbFPLN_elev"] = {
 									["params"] = {

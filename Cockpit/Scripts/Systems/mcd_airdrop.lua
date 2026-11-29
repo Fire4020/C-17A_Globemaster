@@ -63,6 +63,70 @@ local function live_wind()
 end
 A.live_wind = live_wind
 
+-- CARGO BALLISTICS
+local G = 9.80665
+local NO_CHUTE = {{0, 0, 0}, {1, 7, 69}, {2, 23, 138}, {3, 46, 200}, {4, 81, 269}, {5, 124, 337}, {6, 176, 405},
+	{7, 286, 467}, {8, 438, 511}, {9, 701, 537}, {10, 1057, 574}, {11, 1426, 609}, {12, 1846, 634}, {13, 2179, 647},
+	{14, 2474, 658}, {15, 2782, 669}, {16, 3180, 678}, {17, 3558, 680}, {18, 3908, 678}, {19, 4301, 676}, {19.5, 4546, 675}}
+local WIND_PART = {[0] = 0, [1] = 0.025}
+local CARGO_TYPICAL = {[2] = {kg = 3800, kind = 1, can = 4, delay = 1.0, body = 1},     -- HE
+                       [3] = {kg = 400,  kind = 1, can = 1, delay = 1.0, body = 0}}     -- CDS
+local function density(alt_m) return math.max(0.2, 1 - 2.25577e-5 * alt_m) ^ 4.2559 end
+local function free_fall(body, v0, t, ground, kg)
+	if t <= 0 then return 0, 0, v0, 0, 0 end
+	if body ~= 1 then
+		if 0.5 * G * t * t > ground then t = math.sqrt(2 * ground / G) end
+		return v0 * t, 0.5 * G * t * t, v0, G * t, t
+	end
+	local k = 10 / math.max(100, kg or 3800) ^ 1.2
+	local x, y, vx, vy, at, dt = 0, 0, v0, 0, 0, 0.02
+	while at < t do
+		local h = math.min(dt, t - at)
+		local v = math.sqrt(vx * vx + vy * vy)
+		local ax, ay = -k * v * vx, G - k * v * vy
+		x = x + vx * h + 0.5 * ax * h * h; y = y + vy * h + 0.5 * ay * h * h
+		vx = vx + ax * h; vy = vy + ay * h; at = at + h
+		if y >= ground then return x, ground, vx, vy, at end
+	end
+	return x, y, vx, vy, t
+end
+function A.cargo(ad)
+	local function p(n) return tonumber(get_param_handle(n):get()) or 0 end
+	if p("AD_CARGO_N") > 0.5 and p("AD_CARGO_KG") > 1 then
+		return {kg = p("AD_CARGO_KG"), kind = math.floor(p("AD_CARGO_KIND") + 0.5), can = math.floor(p("AD_CARGO_CAN") + 0.5),
+		        delay = p("AD_CARGO_DELAY"), body = math.floor(p("AD_CARGO_BODY") + 0.5), n = math.floor(p("AD_CARGO_N") + 0.5)}
+	end
+	return CARGO_TYPICAL[ad.load or 3] or CARGO_TYPICAL[3]
+end
+function A.cargo_fall(c, h_m, gs, elev_m)
+	h_m = math.max(0, h_m)
+	if c.kind == 3 or (c.can or 0) < 1 then                       -- no chute: the recorded fall
+		local v0, T = math.max(0, gs - 14), NO_CHUTE
+		for i = 2, #T do
+			if h_m <= T[i][2] then
+				local f = (h_m - T[i - 1][2]) / (T[i][2] - T[i - 1][2])
+				if i <= 7 then
+					f = (math.sqrt(h_m) - math.sqrt(T[i - 1][2])) / (math.sqrt(T[i][2]) - math.sqrt(T[i - 1][2]))
+				end
+				return (T[i - 1][3] + f * (T[i][3] - T[i - 1][3])) * v0 / 67.8, T[i - 1][1] + f * (T[i][1] - T[i - 1][1]), 0, 0
+			end
+		end
+		local n = #T
+		local vs = (T[n][2] - T[n - 2][2]) / (T[n][1] - T[n - 2][1])
+		return T[n][3] * v0 / 67.8, T[n][1] + (h_m - T[n][2]) / vs, 0, 0
+	end
+	local body = (c.body == 1) and 1 or 0
+	local delay = math.max(0, c.delay or 1)
+	local v0 = math.max(0, gs - ((body == 1) and 18 or 14))
+	local x, y, vx, vy, ran = free_fall(body, v0, delay, h_m, c.kg)
+	local h_open = y + 3 + ((body == 1) and 0.72 or 0.62) * vy
+	if ran < delay or h_m <= h_open then return x, math.min(ran + 0.5, delay + 0.5), 0, 0 end   -- on the ground before it is open
+	local fwd = x + ((body == 1) and 0.74 or 0.66) * vx
+	local rate = 8 * math.sqrt(math.max(1, c.kg) / (1135 * math.max(1, math.min(5, c.can)))) / math.sqrt(density(elev_m + (h_m - h_open) / 2))
+	local under = (h_m - h_open) / rate
+	return fwd, delay + 1 + under, under + 0.5, WIND_PART[body]
+end
+
 -- time for the load to reach its exit (s), and the exit's station
 function A.exit_time(ad)
 	local L = A.LOADS[ad.load or 1]
@@ -75,7 +139,8 @@ function A.exit_time(ad)
 end
 
 function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
-	if ad.mode == 2 then return px, pz, 0, 0, 0 end              -- HARP: the waypoint itself
+	local cargo = (ad.load or 1) ~= 1 and not (ad.ftt or ad.vd or ad.tfc or ad.rof)   -- HE / CDS, by the measured fall
+	if ad.mode == 2 and not cargo then return px, pz, 0, 0, 0 end   -- personnel HARP: the waypoint itself
 	local wx, wz, tas = live_wind()
 	if ad.wdir and ad.wspd then                                   -- DZ WIND entered (from, magnetic)
 		local to = (ad.wdir - (mv or 0) + 180) * D2R
@@ -86,6 +151,16 @@ function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
 	if ad.spd then
 		local at = (alt_msl and alt_msl > 0) and alt_msl or (sensor("getBarometricAltitude") or 0) * 3.28084
 		tas = ad.spd / 1.943844 * (1 + 0.02 * math.max(0, at) / 1000)
+	end
+	if cargo then
+		local c = A.cargo(ad)
+		local gs = math.max(0, tas + wx * dirx + wz * dirz)
+		local elev_m = (alt_msl and alt_msl > 0) and math.max(0, alt_msl - a_ft) * 0.3048 or 0
+		local fwd, tof, t_wind, part = A.cargo_fall(c, a_ft * 0.3048, gs, elev_m)
+		local ft = fwd - (EXIT_FS[2] - REF_FS) * 0.0254
+		local drx, drz = wx * t_wind * part, wz * t_wind * part
+		local cx, cz = px - dirx * ft - drx, pz - dirz * ft - drz
+		return cx, cz, ft + (drx * dirx + drz * dirz), drx * dirz - drz * dirx, tof, ft, math.sqrt(drx * drx + drz * drz), 0
 	end
 	local ftt, tfc, vd, rof = A.value(ad, "ftt"), A.value(ad, "tfc"), A.value(ad, "vd"), A.value(ad, "rof")
 	local ttf = tfc + math.max(0, a_ft - vd) / math.max(rof, 1)
@@ -142,7 +217,8 @@ function A.update(out, ctx)
 		dx, dz = dx / dl, dz / dl
 	end
 	local cx, cz, along, lat, ttf = A.solve(ad, px, pz, dx, dz, ctx.mv, PI.alt)
-	out("AD_MAP_ON", (ad.mode == 1) and 1 or 0); out("AD_MAP_X", cx); out("AD_MAP_Z", cz)
+	local per_harp = ad.mode == 2 and ((ad.load or 1) == 1 or ad.ftt or ad.vd or ad.tfc or ad.rof)
+	out("AD_MAP_ON", per_harp and 0 or 1); out("AD_MAP_X", cx); out("AD_MAP_Z", cz)
 	out("AD_PI_ON", 1); out("AD_PI_X", px); out("AD_PI_Z", pz)
 	out("AD_DIR_X", dx); out("AD_DIR_Z", dz); out("AD_RUN", A.rv(ad, "run"))
 	do
@@ -184,7 +260,7 @@ function A.update(out, ctx)
 	local gs = math.max(math.sqrt(vx * vx + vz * vz), 20)
 	local s_ip = (ox - ix) * dx + (oz - iz) * dz                  -- m past the IP
 	local s_c = (ox - cx) * dx + (oz - cz) * dz                   -- m past the release point
-	local lead = (ad.mode == 2) and A.HARP_LEAD or 0              -- green light this long before it
+	local lead = per_harp and A.HARP_LEAD or 0
 	local tgo = -s_c / gs - lead
 	local green_s = A.value(ad, "green")
 

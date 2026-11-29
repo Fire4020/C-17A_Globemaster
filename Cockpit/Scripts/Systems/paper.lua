@@ -53,6 +53,32 @@ local function head_read()
 	head_in.new = false
 	return head_in.y, head_in.p
 end
+local cam_seq, cam_age = -1, 99
+local BANK_SIGN = 1
+local function head_from_efm()
+	cam_age = cam_age + DT
+	local seq = pnum("C17_CAM_SEQ")
+	if seq <= 0 or seq == cam_seq then return end
+	cam_seq, cam_age = seq, 0
+	local B = get_base_data and get_base_data()
+	if not B then return end
+	local function g(f) local ok, v = pcall(function() return B[f](B) end); return (ok and tonumber(v)) or 0 end
+	local h, p, b = 2 * math.pi - g("getHeading"), g("getPitch"), BANK_SIGN * g("getRoll")
+	local ch, sh, cp, sp, cb, sb = math.cos(h), math.sin(h), math.cos(p), math.sin(p), math.cos(b), math.sin(b)
+	local f  = {cp * ch, sp, cp * sh}                -- forward (x north, y up, z east)
+	local r0 = {-sh, 0, ch}                          -- right, wings level
+	local u0 = {-sp * ch, cp, -sp * sh}              -- up, wings level
+	local r = {r0[1] * cb - u0[1] * sb, r0[2] * cb - u0[2] * sb, r0[3] * cb - u0[3] * sb}
+	local u = {u0[1] * cb + r0[1] * sb, u0[2] * cb + r0[2] * sb, u0[3] * cb + r0[3] * sb}
+	local vx, vy, vz = pnum("C17_CAM_X"), pnum("C17_CAM_Y"), pnum("C17_CAM_Z")
+	local fx = vx * f[1] + vy * f[2] + vz * f[3]
+	local fy = vx * u[1] + vy * u[2] + vz * u[3]
+	local fz = vx * r[1] + vy * r[2] + vz * r[3]
+	local atan2 = math.atan2 or math.atan
+	head_in.y = math.deg(atan2(fz, fx))
+	head_in.p = math.deg(atan2(fy, math.sqrt(fx * fx + fz * fz)))
+	head_in.new = true
+end
 local function items() return PAPER_MENU[page].items end
 
 -- what each slot shows
@@ -86,9 +112,9 @@ local function publish()
 	local m = PAPER_SUBTITLES and msg or 0
 	out("PAPER_MSG", m)
 	out("PAPER_MSG_BOX", (m > 0 and PAPER_BAR_BOX) and (PAPER_BAR_BOX(m)) or 0)   -- the bar's box for this line
-	out("PAPER_DEV", devices.PAPER)
+	out("PAPER_DEV", devices.PAPER)        -- this device's number
 	out("PAPER_SET_HOLD", hold_mode and 1 or 0)
-	out("PAPER_HEAD_WANT", (open and head_enabled) and 1 or 0)    -- the hook sends the view while 1
+	out("PAPER_HEAD_WANT", (open and head_enabled) and 1 or 0)
 	out("PAPER_SET_HEAD", head_enabled and 1 or 0)
 end
 local function go_back()
@@ -163,8 +189,7 @@ local function commit()
 end
 
 function SetCommand(command, value)
-	if command == global_commands.PAPER_HEAD_YAW then head_in.y = value * 180; return
-	elseif command == global_commands.PAPER_HEAD_PITCH then head_in.p = value * 90; head_in.new = (head_in.y ~= nil); return end
+	if command == global_commands.PAPER_HEAD_YAW or command == global_commands.PAPER_HEAD_PITCH then return end
 	if command == CMD.HEAD then
 		head_enabled = not head_enabled
 		note("head selection " .. (head_enabled and "on" or "off"))
@@ -245,6 +270,7 @@ function update()
 	end
 	if open and head_enabled then
 		head.age = head.age + DT
+		head_from_efm()
 		local y, p = head_read()
 		if y then
 			head.age = 0

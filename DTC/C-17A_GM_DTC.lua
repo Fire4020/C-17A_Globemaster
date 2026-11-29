@@ -264,10 +264,131 @@ local function from_latlon(wp)
 	if x then wp.x, wp.y = x, y end
 end
 
+-- airdrop at a waypoint
+local AD_MODES = {"OFF", "CARP - computed release point", "HARP - high altitude release"}
+local AD_LOADS = {{text = "PER - personnel", spd = 130}, {text = "HE - heavy equipment", spd = 150},
+                  {text = "CDS - container delivery", spd = 145}}
+local AD_ESC   = {"OFF", "STRAIGHT AHEAD", "LEFT", "RIGHT"}        -- esc 0, 1, 2, 3
+local AD_RT    = {"OFF", "LEFT", "RIGHT"}                          -- rt 0, 2, 3
+local AD_DEF   = {ipd = 6, run = 2, esc = 0, escd = 4, rt = 0, pass = 2, rtw = 2}   -- mcd_airdrop.lua A.ROUTE_DEF
+local MAP_DROP_RGB = {255 / 255, 190 / 255, 60 / 255}
+local AD_WIDGETS = {"sFPLN_ad", "sFPLN_adMode", "coLFPLN_adMode", "sFPLN_adLoad", "coLFPLN_adLoad",
+                    "sFPLN_adAlt", "sbFPLN_adAlt", "sFPLN_adSpd", "sbFPLN_adSpd", "sFPLN_adCrs", "sbFPLN_adCrs",
+                    "sFPLN_adIpd", "sbFPLN_adIpd", "sFPLN_adRun", "sbFPLN_adRun", "sFPLN_adEsc", "coLFPLN_adEsc",
+                    "sFPLN_adEscd", "sbFPLN_adEscd", "sFPLN_adRt", "coLFPLN_adRt", "sFPLN_adPass", "sbFPLN_adPass",
+                    "sFPLN_adRtw", "sbFPLN_adRtw", "sFPLN_adNote"}
+local function ad_get(wp, key)
+	local a = wp and wp.ad
+	if a and a[key] ~= nil then return a[key] end
+	return AD_DEF[key]
+end
+local function ad_on(wp) return wp and wp.ad and (wp.ad.mode or 0) > 0 end
+local function ad_is_ip(wp) return wp and tostring(wp.name or ""):upper():sub(1, 2) == "IP" end
+local function ad_offset(x, y, crs, nm)
+	local r = math.rad(crs)
+	return x + math.cos(r) * nm * 1852, y + math.sin(r) * nm * 1852
+end
+local function ad_route(wps, i)
+	local P = wps[i]
+	if not (ad_on(P) and P.x and P.y) then return nil end
+	local ad, prev = P.ad, wps[i - 1]
+	if prev and not (prev.x and prev.y) then prev = nil end
+	local crs, own_ip = nil, ad_is_ip(prev)
+	if ad.crs then crs = ad.crs % 360
+	elseif prev then
+		local dn, de = P.x - prev.x, P.y - prev.y
+		local d = math.sqrt(dn * dn + de * de) / 1852
+		if d > 0.05 then crs = math.deg(math.atan2(de, dn)) % 360 end
+		if d > 0.05 and d <= ad_get(P, "ipd") + 0.5 then own_ip = true end
+	end
+	if not prev then own_ip = false end
+	crs = crs or 0
+	local r = {crs = crs, own_ip = own_ip, path = {}}
+	if own_ip then r.ip = {x = prev.x, y = prev.y}
+	else
+		local x, y = ad_offset(P.x, P.y, crs + 180, ad_get(P, "ipd"))
+		r.ip = {x = x, y = y}
+	end
+	local function add(pt, name) r.path[#r.path + 1] = {x = pt.x, y = pt.y, name = name} end
+	add(r.ip, (not own_ip) and "IP" or nil)
+	add(P, nil)
+	local run, rtm = ad_get(P, "run"), ad_get(P, "rt")
+	if rtm > 0 then
+		local sd, w = (rtm == 2) and -90 or 90, ad_get(P, "rtw")
+		local alt = (ad.alt and P.gnd) and (P.gnd + ad.alt) or (P.elev or 0)
+		local kt = (ad.spd or AD_LOADS[ad.load or 1].spd) * (1 + 0.02 * math.max(0, alt) / 1000)
+		w = math.max(w, 2.2 * kt * kt / (68625 * math.tan(math.rad(25))))
+		local A, B, C, D = {}, {}, {}, {}
+		A.x, A.y = ad_offset(P.x, P.y, crs, run)
+		B.x, B.y = ad_offset(A.x, A.y, crs + sd, w)
+		D.x, D.y = ad_offset(r.ip.x, r.ip.y, crs + 180, run)
+		C.x, C.y = ad_offset(D.x, D.y, crs + sd, w)
+		r.rt, r.rt_w = {A, B, C, D}, w
+		for _p = 2, math.max(2, ad_get(P, "pass")) do
+			add(A, "RT A"); add(B, "RT B"); add(C, "RT C"); add(D, "RT D"); add(r.ip, nil); add(P, nil)
+		end
+	end
+	local esc = ad_get(P, "esc")
+	if esc > 0 then
+		local dzx, e = {}, {}
+		dzx.x, dzx.y = ad_offset(P.x, P.y, crs, run)
+		local ec = (esc == 1) and crs or (crs + ((esc == 2) and -90 or 90))
+		e.x, e.y = ad_offset(dzx.x, dzx.y, ec, ad_get(P, "escd"))
+		r.dzx, r.esc = dzx, e
+		add(dzx, "DZX"); add(e, "ESC")
+	end
+	return r
+end
+local function leg_ends(wps, i)
+	local a, b = wps[i], wps[i + 1]
+	local ax, ay, bx, by = a.x, a.y, b.x, b.y
+	local ra = ad_route(wps, i)
+	if ra and ra.esc then ax, ay = ra.esc.x, ra.esc.y end
+	local rb = ad_route(wps, i + 1)
+	if rb and not rb.own_ip then bx, by = rb.ip.x, rb.ip.y end
+	return ax, ay, bx, by
+end
+
 -- map drawing
 local function clear_map()
 	for id in pairs(fp_drawn) do call("removeWaypoint", id) end
 	fp_drawn = {}
+end
+
+local function draw_ad()
+	for id in pairs(fp_drawn) do
+		if id:find("^FPLN_%d+_D") then call("removeWaypoint", id); fp_drawn[id] = nil end
+	end
+	if not fp_active or fp_plan == 1 or fp_plan == TACT_PLAN then return end
+	local wps = plan().waypoints
+	for i = 1, #wps do
+		local r = ad_route(wps, i)
+		if r then
+			local base, named = "FPLN_" .. fp_plan .. "_D" .. i .. "_", {}
+			local k = 0
+			for j = 1, #r.path - 1 do
+				local a, b = r.path[j], r.path[j + 1]
+				local again = r.rt and j > 6 and not (b.name == "DZX" or b.name == "ESC")
+				if not again then
+					k = k + 1
+					local lid = base .. "L" .. k
+					call("addWaypoint", lid, {x = a.x, y = a.y, line = {x2 = b.x, y2 = b.y}, color = MAP_DROP_RGB, interactive = false})
+					fp_drawn[lid] = true
+				end
+			end
+			for _j, pt in ipairs(r.path) do
+				if pt.name and not named[pt.name] and not (pt.name == "DZX" and r.rt) then
+					named[pt.name] = true
+					local pid = base .. "P" .. pt.name:gsub(" ", "")
+					local title = pt.name
+					if pt.name == "RT A" and ad_get(wps[i], "pass") > 2 then title = "RT A  x" .. (ad_get(wps[i], "pass") - 1) end
+					call("addWaypoint", pid, {x = pt.x, y = pt.y, icon = MAP_GRP_ICON,
+						texts = {{title = title, offsetX = -17, offsetY = 16}}, interactive = false})
+					fp_drawn[pid] = true
+				end
+			end
+		end
+	end
 end
 
 local function draw_map()
@@ -278,6 +399,7 @@ local function draw_map()
 		if wp.x and wp.y then
 			local id = "FPLN_" .. fp_plan .. "_" .. i
 			local label = (wp.name and wp.name ~= "") and (i .. ":" .. wp.name) or tostring(i)
+			if fp_plan ~= TACT_PLAN and ad_on(wp) then label = label .. ((wp.ad.mode == 2) and " HARP" or " CARP") end
 			local icon = MAP_WPT_ICON
 			if fp_plan == TACT_PLAN then
 				local kd = tact_kind(wp)
@@ -291,12 +413,14 @@ local function draw_map()
 			local nx = (fp_plan ~= TACT_PLAN) and wps[i + 1]
 			if nx and nx.x and nx.y then
 				local lid = "FPLN_" .. fp_plan .. "_L" .. i
-				call("addWaypoint", lid, {x = wp.x, y = wp.y, line = {x2 = nx.x, y2 = nx.y},
+				local ax, ay, bx, by = leg_ends(wps, i)
+				call("addWaypoint", lid, {x = ax, y = ay, line = {x2 = bx, y2 = by},
 					color = MAP_ROUTE_RGB, interactive = false})
 				fp_drawn[lid] = true
 			end
 		end
 	end
+	draw_ad()
 end
 
 local function draw_lines()
@@ -309,10 +433,12 @@ local function draw_lines()
 		local a, b = wps[i], wps[i + 1]
 		if a.x and b.x then
 			local lid = "FPLN_" .. fp_plan .. "_L" .. i
-			call("addWaypoint", lid, {x = a.x, y = a.y, line = {x2 = b.x, y2 = b.y}, color = MAP_ROUTE_RGB, interactive = false})
+			local ax, ay, bx, by = leg_ends(wps, i)
+			call("addWaypoint", lid, {x = ax, y = ay, line = {x2 = bx, y2 = by}, color = MAP_ROUTE_RGB, interactive = false})
 			fp_drawn[lid] = true
 		end
 	end
+	draw_ad()
 end
 
 -- list / detail widgets
@@ -359,6 +485,7 @@ local function refresh_grid()
 	onAction("sFPLN_count", "setText", fp_plan == 1 and "" or ctxt)
 end
 
+local refresh_ad
 local function refresh_detail()
 	local wp = fp_selected and plan().waypoints[fp_selected]
 	local on = wp ~= nil and editable()
@@ -388,6 +515,7 @@ local function refresh_detail()
 	end
 	onAction("sFPLN_gnd", "setText", gtxt)
 	onAction("sFPLN_leg", "setText", ltxt)
+	refresh_ad()
 	if not wp then
 		for _, w in ipairs({"ebFPLN_name", "ebFPLN_lat", "ebFPLN_lon"}) do onAction(w, "setText", "") end
 		onAction("sbFPLN_elev", "setValue", 0)
@@ -400,6 +528,51 @@ local function refresh_detail()
 	onAction("ebFPLN_lon", "setText", lon)
 	onAction("sbFPLN_elev", "setValue", wp.elev or 0)
 	onAction("sbFPLN_spd", "setValue", wp.spd or 0)
+end
+
+function refresh_ad()
+	local route = fp_plan ~= TACT_PLAN and fp_plan ~= 1
+	for _, w in ipairs(AD_WIDGETS) do onAction(w, "setVisible", route) end
+	if not route then return end
+	local wp = fp_selected and plan().waypoints[fp_selected]
+	local can = wp ~= nil and editable()
+	local ad = wp and wp.ad
+	local mode = (ad and ad.mode) or 0
+	local on = can and mode > 0
+	onAction("coLFPLN_adMode", "setEnabled", can)
+	onAction("coLFPLN_adMode", "selectItem", mode + 1)
+	onAction("coLFPLN_adLoad", "setEnabled", on)
+	onAction("coLFPLN_adLoad", "selectItem", (ad and ad.load) or 1)
+	local esc, rt = ad_get(wp, "esc"), ad_get(wp, "rt")
+	onAction("coLFPLN_adEsc", "setEnabled", on)
+	onAction("coLFPLN_adEsc", "selectItem", esc + 1)
+	onAction("coLFPLN_adRt", "setEnabled", on)
+	onAction("coLFPLN_adRt", "selectItem", (rt == 2) and 2 or ((rt == 3) and 3 or 1))
+	onAction("sbFPLN_adAlt", "setEnabled", on);  onAction("sbFPLN_adAlt", "setValue", (ad and ad.alt) or 0)
+	onAction("sbFPLN_adSpd", "setEnabled", on);  onAction("sbFPLN_adSpd", "setValue", (ad and ad.spd) or 0)
+	onAction("sbFPLN_adCrs", "setEnabled", on);  onAction("sbFPLN_adCrs", "setValue", (ad and ad.crs) or 0)
+	onAction("sbFPLN_adIpd", "setEnabled", on);  onAction("sbFPLN_adIpd", "setValue", ad_get(wp, "ipd"))
+	onAction("sbFPLN_adRun", "setEnabled", on);  onAction("sbFPLN_adRun", "setValue", ad_get(wp, "run"))
+	onAction("sbFPLN_adEscd", "setEnabled", on and esc > 0); onAction("sbFPLN_adEscd", "setValue", ad_get(wp, "escd"))
+	onAction("sbFPLN_adPass", "setEnabled", on and rt > 0);  onAction("sbFPLN_adPass", "setValue", ad_get(wp, "pass"))
+	onAction("sbFPLN_adRtw", "setEnabled", on and rt > 0);   onAction("sbFPLN_adRtw", "setValue", ad_get(wp, "rtw"))
+	-- what the drop comes to, in words
+	local note = ""
+	if wp and mode > 0 then
+		local r = ad_route(plan().waypoints, fp_selected)
+		if r then
+			local crs = math.floor(r.crs + 0.5) % 360
+			if crs == 0 then crs = 360 end
+			note = string.format("Drop track %03d T", crs)
+			note = note .. (r.own_ip and ("   IP: waypoint " .. (fp_selected - 1)) or string.format("   IP %d NM before", ad_get(wp, "ipd")))
+			if r.rt then note = note .. string.format("   racetrack %.1f NM wide", r.rt_w) end
+			local spd = (ad and ad.spd) or AD_LOADS[(ad and ad.load) or 1].spd
+			note = note .. "   " .. spd .. " kt"
+		end
+	elseif wp and fp_selected == 1 and can then
+		note = "A drop takes its track from the waypoint before it, or from DZ CRS."
+	end
+	onAction("sFPLN_adNote", "setText", note)
 end
 
 local function set_mode(mode)
@@ -660,6 +833,49 @@ local function on_spin(field, lo, hi)
 	end
 end
 
+local function ad_wp()
+	local wp = selected_wp()
+	if not wp or fp_plan == TACT_PLAN then return nil end
+	return wp
+end
+local function ad_changed()
+	refresh_ad(); draw_map()
+end
+local function on_ad_combo(key, values)
+	return function(self)
+		local wp = ad_wp()
+		local item = self:getSelectedItem()
+		if not (wp and item) then return end
+		local v = values[self:getItemIndex(item) + 1]
+		if v == nil then return end
+		if not wp.ad then
+			if key ~= "mode" or v == 0 then return end
+			wp.ad = {mode = 0, load = 3}
+		end
+		local now = wp.ad[key]
+		if now == nil then now = AD_DEF[key] end
+		if now == v then return end
+		wp.ad[key] = v
+		ad_changed()
+	end
+end
+-- a number: none (nil) at or below 'none', else lo .. hi
+local function on_ad_spin(key, lo, hi, none)
+	return function(self)
+		local wp = ad_wp()
+		if not (wp and wp.ad) then return end
+		local v = tonumber(self:getValue())
+		if not v then return end
+		v = math.floor(v)
+		if none and v <= none then v = nil else v = math.max(lo, math.min(hi, v)) end
+		local now = wp.ad[key]
+		if now == nil then now = AD_DEF[key] end
+		if now == v then return end
+		wp.ad[key] = v
+		ad_changed()
+	end
+end
+
 local function on_send()
 	local msg
 	if SAVER then
@@ -693,6 +909,28 @@ local function fpln_bind()
 	onAction("sbFPLN_elev", "add_callback", {"onChange", on_spin("elev", -1500, 60000)})
 	onAction("sbFPLN_spd", "setRange", {0, 600}); onAction("sbFPLN_spd", "setStep", 10)
 	onAction("sbFPLN_spd", "add_callback", {"onChange", on_spin("spd", 0, 600)})
+	-- the AIRDROP block
+	local function items(list) local t = {}; for i, v in ipairs(list) do t[i] = {text = (type(v) == "table") and v.text or v, id = i} end; return t end
+	onAction("coLFPLN_adMode", "clear"); onAction("coLFPLN_adMode", "add", items(AD_MODES))
+	onAction("coLFPLN_adLoad", "clear"); onAction("coLFPLN_adLoad", "add", items(AD_LOADS))
+	onAction("coLFPLN_adEsc", "clear");  onAction("coLFPLN_adEsc", "add", items(AD_ESC))
+	onAction("coLFPLN_adRt", "clear");   onAction("coLFPLN_adRt", "add", items(AD_RT))
+	onAction("coLFPLN_adMode", "add_callback", {"onChange", on_ad_combo("mode", {0, 1, 2})})
+	onAction("coLFPLN_adLoad", "add_callback", {"onChange", on_ad_combo("load", {1, 2, 3})})
+	onAction("coLFPLN_adEsc", "add_callback", {"onChange", on_ad_combo("esc", {0, 1, 2, 3})})
+	onAction("coLFPLN_adRt", "add_callback", {"onChange", on_ad_combo("rt", {0, 2, 3})})
+	local function spin(w, key, lo, hi, step, none)
+		onAction(w, "setRange", {none or lo, hi}); onAction(w, "setStep", step)
+		onAction(w, "add_callback", {"onChange", on_ad_spin(key, lo, hi, none)})
+	end
+	spin("sbFPLN_adAlt", "alt", 100, 35000, 50, 0)
+	spin("sbFPLN_adSpd", "spd", 100, 250, 5, 0)
+	spin("sbFPLN_adCrs", "crs", 1, 360, 1, 0)
+	spin("sbFPLN_adIpd", "ipd", 1, 30, 1)
+	spin("sbFPLN_adRun", "run", 0, 20, 1)
+	spin("sbFPLN_adEscd", "escd", 1, 30, 1)
+	spin("sbFPLN_adPass", "pass", 2, 6, 1)
+	spin("sbFPLN_adRtw", "rtw", 1, 20, 1)
 end
 
 local function fpln_show(on)
@@ -705,6 +943,23 @@ local function fpln_show(on)
 		call("setupDescriptorCallbacks", nil, nil, nil, nil, nil)
 		call("setPanMapState")
 	end
+end
+
+local function ad_clean(a)
+	local function int(v, lo, hi)
+		v = tonumber(v)
+		if not v then return nil end
+		v = math.floor(v + 0.5)
+		if v < lo or v > hi then return nil end
+		return v
+	end
+	local mode = int(a.mode, 0, 2)
+	if not mode then return nil end
+	local rt = int(a.rt, 0, 3)
+	if rt == 1 then rt = 0 end
+	return {mode = mode, load = int(a.load, 1, 3) or 3, alt = int(a.alt, 100, 35000), spd = int(a.spd, 100, 250),
+	        crs = int(a.crs, 1, 360), ipd = int(a.ipd, 1, 30), run = int(a.run, 0, 20), esc = int(a.esc, 0, 3),
+	        escd = int(a.escd, 1, 30), rt = rt, pass = int(a.pass, 2, 6), rtw = int(a.rtw, 1, 20)}
 end
 
 function fpln_set_data(src)
@@ -736,6 +991,7 @@ function fpln_set_data(src)
 						            kind = (i == TACT_PLAN and type(w.kind) == "string" and TACT_INDEX[w.kind]) and w.kind or nil,
 						            spd = math.floor(tonumber(w.spd) or 0)}
 						if not (wp.x and wp.y) then from_latlon(wp) end
+						if i ~= TACT_PLAN and type(w.ad) == "table" then wp.ad = ad_clean(w.ad) end
 						dp.waypoints[#dp.waypoints + 1] = wp
 					end
 				end
