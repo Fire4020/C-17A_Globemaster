@@ -60,6 +60,7 @@ creators[devices.FCS_ACTR]       = {"avLuaDevice", LockOn_Options.script_path ..
 creators[devices.OBIGGS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/obiggs.lua"}
 creators[devices.PRESSURIZATION] = {"avLuaDevice", LockOn_Options.script_path .. "Systems/pressurization.lua"}
 creators[devices.LIGHTS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/lights.lua"}
+creators[devices.NVG]            = {"avNightVisionGoggles"}
 local USE_ED_MLWS = true
 if USE_ED_MLWS then
 	creators[devices.MLWS_ED]    = {"avMLWS", LockOn_Options.script_path .. "Systems/mlws_ed.lua"}

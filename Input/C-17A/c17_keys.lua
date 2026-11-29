@@ -156,6 +156,15 @@ for i = 1, 8 do add({down = gc['PAPER_ITEM_' .. i], name = _('Paperweight wheel 
 add({down = gc.PAPER_HEAD,   name = _('Paperweight wheel head selection on/off'), category = _('Paper')})
 add({down = gc.PAPER_RELOAD, name = _('Paperweight reload brain (scripts)'),      category = _('Paper')})
 
+-- night vision goggles
+if E.nvg then
+	add({kb = key('H', {'RShift'}), down = E.nvg, once = true, name = _('Night vision goggles on / off'), category = _('Night Vision')})
+end
+if E.nvg_up and E.nvg_down then
+	add({kb = key('H', {'RShift', 'RCtrl'}), pressed = E.nvg_up,   once = true, name = _('Night vision goggles gain up'),   category = _('Night Vision')})
+	add({kb = key('H', {'RShift', 'RAlt'}),  pressed = E.nvg_down, once = true, name = _('Night vision goggles gain down'), category = _('Night Vision')})
+end
+
 -- crew seats
 for n, nm in ipairs({'Pilot', 'Copilot', 'Navigator', 'Loadmaster', 'AFCS Panel View'}) do
 	add({kb = key(tostring(n)), down = E.seat, value_down = n, name = _('Occupy ' .. nm .. ' Seat'), category = _('Crew Control')})
