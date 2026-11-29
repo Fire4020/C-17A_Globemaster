@@ -318,7 +318,7 @@ do
 	                    {"LIGHT_INST_PNL_L", 1206}, {"LIGHT_INST_FLOOD_L", 1207},
 	                    {"LIGHT_INST_PNL_R", 1208}, {"LIGHT_INST_FLOOD_R", 1209},
 	                    {"LIGHT_GLARE_PNL", 1210}, {"LIGHT_GLARE_FLOOD", 1211},
-	                    {"LIGHT_PED_PNL", 1212}}) do
+	                    {"LIGHT_PED_PNL", 1212}, {"LIGHT_AR_ANN", 1213}}) do
 		local g          = CreateGauge("parameter")
 		g.parameter_name = l[1]
 		g.arg_number     = l[2]
