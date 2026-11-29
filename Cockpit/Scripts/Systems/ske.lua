@@ -39,7 +39,7 @@ local spc_t = {0, 0, 0, 0}
 local silence = false
 local master_missing, clock = 0, 0
 
--- the hook's file
+-- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)

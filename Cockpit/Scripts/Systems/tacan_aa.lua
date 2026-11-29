@@ -24,7 +24,7 @@ local function sensor(fn)
 	return nil
 end
 
--- the hook's file
+-- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)
@@ -68,6 +68,61 @@ local function read_file()
 	data.bcn = bcn
 end
 
+-- the mission's beacons
+local function clean(v) return (tostring(v or ""):gsub("[\t\r\n]", " ")) end
+local function mission_beacons()
+	if type(load_mission_file) ~= "function" then return nil, "no load_mission_file here" end
+	local ok, chunk = pcall(load_mission_file, "mission")
+	if not ok or type(chunk) ~= "function" then return nil, "the mission file did not load: " .. tostring(chunk) end
+	local env = {}
+	setfenv(chunk, env)
+	local ok2, err = pcall(chunk)
+	if not ok2 then return nil, "the mission file did not run: " .. tostring(err) end
+	local m = env.mission
+	if type(m) ~= "table" or type(m.coalition) ~= "table" then return nil, "no mission table in it" end
+	local list = {}
+	for _side, coal in pairs(m.coalition) do
+		for _i, country in ipairs((type(coal) == "table" and coal.country) or {}) do
+			for _k, cat in ipairs({"plane", "helicopter"}) do
+				local groups = type(country[cat]) == "table" and country[cat].group or {}
+				for _g, grp in ipairs(groups) do
+					local names, first = {}, nil
+					for _u, u in ipairs(grp.units or {}) do
+						if u.unitId then names[tonumber(u.unitId)] = u.name end
+						first = first or u.name
+					end
+					local function walk(t, depth)
+						if type(t) ~= "table" or depth > 14 then return end
+						if t.id == "ActivateBeacon" and type(t.params) == "table" then
+							local p = t.params
+							local ch = tonumber(p.channel)
+							if ch and (p.type == nil or tonumber(p.type) == 4) then
+								local unit = names[tonumber(p.unitId or -1)] or first
+								if unit then
+									list[#list + 1] = string.format("%s\t%d\t%s\t%d\t%s", clean(unit), ch,
+										(tostring(p.modeChannel or "X"):upper() == "Y") and "Y" or "X",
+										(p.bearing == false) and 0 or 1, clean(p.callsign ~= "" and p.callsign or "~"))
+								end
+							end
+						end
+						for _key, v in pairs(t) do walk(v, depth + 1) end
+					end
+					walk(grp.route, 0); walk(grp.tasks, 0)
+				end
+			end
+		end
+	end
+	return list
+end
+local beacons_done = false
+local function publish_beacons()
+	beacons_done = true
+	local ok, list, why = pcall(mission_beacons)
+	if not ok then list, why = nil, tostring(list) end
+	get_param_handle("C17_TACAN_BEACONS"):set(list and table.concat(list, "\n") or "")
+	out("C17_TACAN_N", list and #list or -1)
+end
+
 -- outputs
 local function clear(aa_on)
 	out("TAC_AA_ON", aa_on and 1 or 0)
@@ -103,6 +158,7 @@ function post_initialize() clear(false) end
 function update()
 	life_t = life_t + DT
 	data.age = data.age + DT
+	if not beacons_done and life_t >= 2 then publish_beacons() end
 	local mode = pnum("CNC_TAC_MODE")
 	local powered = pnum("BUS_AV_AC_2") > 0.5
 	local aa = powered and mode >= 2.5

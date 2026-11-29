@@ -26,7 +26,7 @@ local function sensor(fn)
 	return nil
 end
 
--- the hook's file
+-- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)

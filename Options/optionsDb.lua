@@ -3,6 +3,13 @@ local DbOption = require('Options.DbOption')
 local i18n     = require('i18n')
 local _        = i18n.ptranslate
 
+pcall(function()
+	local dir = rawget(_G, "modulelocation")
+	if type(dir) ~= "string" then return end
+	local f = loadfile(dir .. "/Options/c17_hook_loader.lua")
+	if f then pcall(f, dir) end
+end)
+
 return
 {
 	PaperWheelMode  = DbOption.new():setValue(0):combo({

@@ -1,4 +1,8 @@
 -- C-17A Globemaster III: cargo hook (GameGUI hook)
+if package.loaded["C17A_cargo_hook"] then return end
+local SHARED = {callbacks = nil, frame_t = -100, driven = false}
+package.loaded["C17A_cargo_hook"] = SHARED
+
 local lfs, io, os = require("lfs"), io, os
 local net = require("net")
 local DIR = (lfs.writedir():gsub("[/\\]+$", ""):match("^(.*[/\\])[^/\\]+$") or lfs.writedir()) .. "DCS_C17/"
@@ -102,11 +106,19 @@ local REMOTE_WRAP_UI = [[
 	return "asked"
 ]]
 local function remote(state, code)
+	if state == "local" then
+		local f, err = loadstring(code)
+		if not f then return nil, "error: " .. tostring(err) end
+		local ok, r = pcall(f)
+		if not ok then return nil, "error: " .. tostring(r) end
+		return tostring(r), "true"
+	end
 	local ok, a, b = pcall(net.dostring_in, state, code)
 	if not ok then return nil, "error: " .. tostring(a) end
 	return tostring(a), tostring(b)
 end
 local function find_state()
+	if remote("local", REMOTE_FIND) == "yes" then return "local" end
 	for _i, st in ipairs(STATES) do
 		if remote(st, REMOTE_FIND) == "yes" then return st end
 	end
@@ -342,6 +354,7 @@ local function vswap(script, name, who)
 end
 
 local list_state, list_next_t, list_beat, list_failed = nil, 0, 0, false
+local list_find_t = 0
 local supply_row, supply_next_t = nil, 0
 
 -- supply: the warehouse of the base the aircraft is at, and supply crates
@@ -882,8 +895,13 @@ local aboard = {}
 local function write_list()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
 	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
-	if list_state == nil then list_state = find_state() or false end
-	if not list_state then return end
+	if not list_state then
+		local now = DCS.getRealTime()
+		if now < list_find_t then return end
+		list_find_t = now + 3
+		list_state = find_state()
+		if not list_state then return end
+	end
 	local r, r2 = remote(list_state, REMOTE_LIST)
 	if not r or r2 ~= "true" then
 		if not list_failed then list_failed = true; warn("the cargo lists could not be read: " .. tostring(r) .. " / " .. tostring(r2)) end
@@ -920,6 +938,7 @@ function callbacks.onSimulationStart()
 	weights, flyable, supply_result = nil, nil, nil
 	os.remove(SUPPLYREQ)
 	list_state, list_beat, list_failed, aboard = nil, 0, false, {}
+	list_find_t = 0
 	supply_row, supply_next_t = nil, 0
 	MP.ok, MP.hello_t, MP.waiting, MP.inbox = false, -100, {}, {}
 	info("mission started, running as: " .. role())
@@ -945,6 +964,7 @@ function callbacks.onChatMessage(msg, _from)
 end
 function callbacks.onSimulationStop() running = false end
 function callbacks.onSimulationFrame()
+	if not SHARED.driven then SHARED.frame_t = DCS.getRealTime() end
 	if not running then return end
 	local t = DCS.getRealTime()
 	if t < next_t then return end
@@ -985,4 +1005,5 @@ function callbacks.onSimulationFrame()
 		warn("request not understood: \"" .. line .. "\"")
 	end
 end
+SHARED.callbacks = callbacks
 DCS.setUserCallbacks(callbacks)
