@@ -74,7 +74,8 @@ local R2D  = 180 / math.pi
 local P_FD = {}
 for _, n in ipairs({"AFCS_FD_LAT", "AFCS_FD_ROLL", "AFCS_FD_VERT", "AFCS_FD_FPA", "FMS_DTK", "FMS_XTK",
                     "FMS_XTK_OK", "FMS_VDEV", "FMS_VDEV_OK", "FMS_VNAV_MODE", "SKE_GUIDE", "AFCS_SPD_TGT",
-                    "AFCS_FMA_PR", "AFCS_APPR", "ILS_OK", "ILS_LOC_DEV", "ILS_GS_OK", "ILS_GS_DEV", "AFCS_NAV_L"}) do
+                    "AFCS_FMA_PR", "AFCS_APPR", "ILS_OK", "ILS_LOC_DEV", "ILS_GS_OK", "ILS_GS_DEV", "AFCS_NAV_L",
+                    "AFCS_FD_L", "AFCS_FD_R"}) do
 	P_FD[n] = get_param_handle(n)
 end
 local function fd(n) return tonumber(P_FD[n]:get()) or 0 end
@@ -248,6 +249,13 @@ function update()
 	local dclt = tonumber(get_param_handle("AFCS_DCLT_L"):get()) or 0
 	out("HUD_DCLT", dclt); out("HUD_TAPES_ON", (dclt < 0.5) and 1 or 0)
 	out("HUD_GFPV", tonumber(get_param_handle("AFCS_CAGE_L"):get()) or 0)
+	do
+		local raba_r = (tonumber(get_param_handle("AFCS_RABA_R"):get()) or 0) > 0.5
+		out("HUD_CP_ALT_PRI", raba_r and ra_ft or alt); out("HUD_CP_RABA", raba_r and 1 or 0)
+		local dclt_r = tonumber(get_param_handle("AFCS_DCLT_R"):get()) or 0
+		out("HUD_CP_DCLT", dclt_r); out("HUD_CP_TAPES_ON", (dclt_r < 0.5) and 1 or 0)
+		out("HUD_CP_GFPV", tonumber(get_param_handle("AFCS_CAGE_R"):get()) or 0)
+	end
 	out("HUD_VS", math.floor(vs / 10 + 0.5) * 10)
 	out("HUD_MACH100", mach * 100)
 	out("HUD_MACH1000", math.floor(mach * 1000 + 0.5))
@@ -324,7 +332,9 @@ function update()
 		local lat, vert = fd("AFCS_FD_LAT") > 0.5, fd("AFCS_FD_VERT") > 0.5
 		local roll_deg = roll * R2D * ROLL_SIGN
 		local fpa = (ias > 40) and (pitch - aoa) or pitch
-		out("HUD_FD_LAT", lat and 1 or 0); out("HUD_FD_VERT", vert and 1 or 0)
+		local fd_l, fd_r = fd("AFCS_FD_L") > 0.5, fd("AFCS_FD_R") > 0.5
+		out("HUD_FD_LAT", (lat and fd_l) and 1 or 0); out("HUD_FD_VERT", (vert and fd_l) and 1 or 0)
+		out("HUD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("HUD_CP_FD_VERT", (vert and fd_r) and 1 or 0)
 		out("HUD_FD_ROLL", clamp((fd("AFCS_FD_ROLL") - roll_deg) * 0.12, -3, 3))
 		out("HUD_FD_PITCH", clamp(fd("AFCS_FD_FPA") - fpa, -5, 5))
 		local acc = (ias - (ias_prev or ias)) / DT
@@ -332,10 +342,11 @@ function update()
 		ias_acc = ias_acc + (acc - ias_acc) * math.min(1, DT / 1.5)
 		local tgt = fd("AFCS_SPD_TGT")
 		local won = (lat or vert) and tgt > 60 and ias >= 60
-		out("HUD_WORM_ON", won and 1 or 0)
+		out("HUD_WORM_ON", (won and fd_l) and 1 or 0); out("HUD_CP_WORM_ON", (won and fd_r) and 1 or 0)
 		out("HUD_WORM", won and clamp((ias - tgt) / 20 + ias_acc / 2, -1, 1) or 0)
 		out("HUD_WORM_SIDE", (won and ias < BACKSIDE_KT) and 1 or 0)
-		out("PFD_FD_LAT", lat and 1 or 0); out("PFD_FD_VERT", vert and 1 or 0)
+		out("PFD_FD_LAT", (lat and fd_l) and 1 or 0); out("PFD_FD_VERT", (vert and fd_l) and 1 or 0)
+		out("PFD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("PFD_CP_FD_VERT", (vert and fd_r) and 1 or 0)
 		out("PFD_FD_X", clamp((fd("AFCS_FD_ROLL") - roll_deg) * 0.006, -0.18, 0.18))
 		out("PFD_FD_Y", clamp((fd("AFCS_FD_FPA") - fpa) * 0.029, -0.20, 0.20))
 		local dtk = ((fd("FMS_DTK") - hdg + 540) % 360) - 180

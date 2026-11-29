@@ -45,7 +45,8 @@ local S = {
 	nav_l = 4, nav_r = 4, ap = 0, ats = 0,          -- NAV SELECT: MSN
 }
 local TOG = {[2] = "CAGE_L", [4] = "RABA_L", [6] = "AD", [8] = "CAGE_R", [9] = "RABA_R", [39] = "API"}
-local B = {DCLT_L = 0, DCLT_R = 0, TURB = 0, APPR = 0}
+local B = {DCLT_L = 0, DCLT_R = 0, TURB = 0, APPR = 0, FD_L = 1, FD_R = 1}
+local fd_pending, fd_click_t = false, 0
 for _n, name in pairs(TOG) do B[name] = 0 end
 
 -- the AFCS
@@ -200,8 +201,10 @@ local function press(n)
 	local guide = A.ap or pnum("FD_ON") > 0.5
 	if TOG[n] then                                           -- CAGE / RA/BA / A/D: on / off
 		B[TOG[n]] = 1 - B[TOG[n]]
-	elseif n == 1 or n == 7 then                                 -- F/D
-		pcall(function() GetDevice(devices.MCD_1):performClickableAction(device_commands.Button_96, 1, false) end)
+	elseif n == 1 or n == 7 then                                 -- F/D: this side's director display
+		local k = (n == 1) and "FD_L" or "FD_R"
+		B[k] = 1 - B[k]
+		fd_pending = true
 	elseif n == 5 then B.DCLT_L = (B.DCLT_L + 1) % 3
 	elseif n == 10 then B.DCLT_R = (B.DCLT_R + 1) % 3
 	elseif n == 18 then B.TURB = 1 - B.TURB
@@ -575,6 +578,19 @@ function update()
 	if A.toga_pending and not A.toga_t then A.toga_t = t_now end
 	if not A.toga_pending then A.toga_t = nil end
 	local fd_on = pnum("FD_ON") > 0.5
+	do
+		local want = (B.FD_L + B.FD_R) > 0.5
+		if fd_on == want then fd_pending = false
+		elseif fd_pending then
+			if t_now >= fd_click_t then
+				fd_click_t = t_now + 0.5
+				pcall(function() GetDevice(devices.MCD_1):performClickableAction(device_commands.Button_96, 1, false) end)
+			end
+		else
+			B.FD_L, B.FD_R = fd_on and 1 or 0, fd_on and 1 or 0
+		end
+		out("AFCS_FD_L", B.FD_L); out("AFCS_FD_R", B.FD_R)
+	end
 
 	if A.ap and (pnum("AP_OVR") > 0.5 or F.wow) then ap_off(true) end
 	if A.ats and (pnum("ATS_OVR") > 0.5 or F.wow) then ats_off(true) end

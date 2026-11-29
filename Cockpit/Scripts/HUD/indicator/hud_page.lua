@@ -26,6 +26,9 @@ local FONT = "hud_stroke"
 local CP    = (HUD_SIDE == "CP")
 local P_PWR = CP and "HUD_CP_POWER" or "HUD_POWER"
 local P_BRT = CP and "HUD_CP_BRT" or "HUD_BRT"
+local function side(n) return (CP and "HUD_CP_" or "HUD_") .. n end
+local P_GFPV, P_TAPES_ON, P_RABA, P_ALT_PRI = side("GFPV"), side("TAPES_ON"), side("RABA"), side("ALT_PRI")
+local P_FD_VERT, P_FD_LAT, P_WORM_ON, P_DCLT = side("FD_VERT"), side("FD_LAT"), side("WORM_ON"), side("DCLT")
 
 -- helpers
 local uid = 0
@@ -312,7 +315,7 @@ circle(FPM, 0, 0, 0.4 * S)
 lines(FPM, {{-1.2 * S, 0, -0.4 * S, 0}, {0.4 * S, 0, 1.2 * S, 0}, {0, 0.4 * S, 0, 0.9 * S}})
 do
 	local thr = math.max(2, 1.75 * 2.4 * S)
-	local G = group("hud_gfpv", ROOT, 0, 0, {"HUD_FPM_Y", "HUD_FPV_ON", "HUD_HDG_OK", "HUD_GFPV"},
+	local G = group("hud_gfpv", ROOT, 0, 0, {"HUD_FPM_Y", "HUD_FPV_ON", "HUD_HDG_OK", P_GFPV},
 		{{"move_up_down_using_parameter", 0, D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5},
 		 {"parameter_in_range", 2, 0.5, 1.5}, {"parameter_in_range", 3, 0.5, 1.5}})
 	for _i, r in ipairs({{-99, -thr}, {thr, 99}}) do
@@ -374,10 +377,10 @@ local function vtape(name, x0, y0, params, vertical, sign, kmin, kmax, unit, nmi
 	end
 end
 
-vtape("hud_spd", SPD_X, TAPE_Y, "HUD_SPD", true, -1, -3, 3, 1.25, 5, -1, -0.55, "RightCenter", "%.0f", {0, 2000}, "HUD_TAPES_ON")
-vtape("hud_alt", ALT_X, TAPE_Y, "HUD_ALT", true, 1, -3, 3, 1.25, 5, 1, 0.55, "LeftCenter", "%.0f", {-2000, 99999}, "HUD_TAPES_ON")
+vtape("hud_spd", SPD_X, TAPE_Y, "HUD_SPD", true, -1, -3, 3, 1.25, 5, -1, -0.55, "RightCenter", "%.0f", {0, 2000}, P_TAPES_ON)
+vtape("hud_alt", ALT_X, TAPE_Y, "HUD_ALT", true, 1, -3, 3, 1.25, 5, 1, 0.55, "LeftCenter", "%.0f", {-2000, 99999}, P_TAPES_ON)
 do
-	local ptr = group("hud_tape_ptrs", ROOT, 0, 0, {"HUD_TAPES_ON"}, {{"parameter_in_range", 0, 0.5, 1.5}})
+	local ptr = group("hud_tape_ptrs", ROOT, 0, 0, {P_TAPES_ON}, {{"parameter_in_range", 0, 0.5, 1.5}})
 	circle(ptr, SPD_X + 0.35, TAPE_Y, 0.25)                      -- pointers
 	circle(ptr, ALT_X - 0.35, TAPE_Y, 0.25)
 end
@@ -393,8 +396,8 @@ end
 -- digital readouts
 text(ROOT, -1.6, -0.6, nil, 0.42, "RightCenter", DL, {"HUD_IAS", "%.0f"})
 for _i, m in ipairs({{-0.5, 0.5, "%.0f"}, {0.5, 1.5, "%.0fR"}}) do
-	local g = group(nm("hud_alt_pri"), ROOT, 0, 0, {"HUD_RABA"}, {{"parameter_in_range", 0, m[1], m[2]}})
-	text(g, 1.25, -0.6, nil, 0.42, "LeftCenter", DL, {"HUD_ALT_PRI", m[3]})
+	local g = group(nm("hud_alt_pri"), ROOT, 0, 0, {P_RABA}, {{"parameter_in_range", 0, m[1], m[2]}})
+	text(g, 1.25, -0.6, nil, 0.42, "LeftCenter", DL, {P_ALT_PRI, m[3]})
 end
 text(ROOT, 0, 2.15, "APPR", 0.36, "CenterCenter", DL, nil, nil, {"AFCS_APPR", 1})
 text(ROOT, 0, 2.15, "A/D", 0.36, "CenterCenter", DL, nil, nil, {"AFCS_AD", 1})
@@ -446,15 +449,15 @@ do
 		{{"move_left_right_using_parameter", 0, D * MOVE}, {"move_up_down_using_parameter", 1, D * MOVE},
 		 {"parameter_in_range", 2, 0.5, 1.5}})
 	local L = 1.7 * S
-	local pb = group("hud_fd_p", F, 0, 0, {"HUD_FD_PITCH", "HUD_FD_VERT"},
+	local pb = group("hud_fd_p", F, 0, 0, {"HUD_FD_PITCH", P_FD_VERT},
 		{{"move_up_down_using_parameter", 0, D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5}})
 	lines(pb, {{-L, 0, L, 0}})
-	local rb = group("hud_fd_r", F, 0, 0, {"HUD_FD_ROLL", "HUD_FD_LAT"},
+	local rb = group("hud_fd_r", F, 0, 0, {"HUD_FD_ROLL", P_FD_LAT},
 		{{"move_left_right_using_parameter", 0, D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5}})
 	lines(rb, {{0, -L, 0, L}})
 	local WMAX, N = 1.0, 8
 	local st = WMAX / N
-	local wo = group("hud_worm", F, 0, 0, {"HUD_WORM_ON"}, {{"parameter_in_range", 0, 0.5, 1.5}})
+	local wo = group("hud_worm", F, 0, 0, {P_WORM_ON}, {{"parameter_in_range", 0, 0.5, 1.5}})
 	for side, x0 in ipairs({-0.8 * S, 0.8 * S}) do
 		local sg = group(nm("hud_worm_s"), wo, 0, 0, {"HUD_WORM_SIDE"}, {{"parameter_in_range", 0, side - 1.5, side - 0.5}})
 		for k = 1, N do
@@ -475,6 +478,6 @@ do
 	lines(B, {{0, 0.1, -r, 0.1 + r}, {-r, 0.1 + r, 0, 0.1 + 2 * r}, {0, 0.1 + 2 * r, r, 0.1 + r}, {r, 0.1 + r, 0, 0.1}}, TL)
 end
 do
-	local g = group("hud_dtg", ROOT, 0, 0, {"HUD_DCLT"}, {{"parameter_in_range", 0, -0.5, 1.5}})
+	local g = group("hud_dtg", ROOT, 0, 0, {P_DCLT}, {{"parameter_in_range", 0, -0.5, 1.5}})
 	text(g, 5.6, HDG_Y + 0.85, nil, 0.32, "CenterCenter", DL, {"FMS_DTG", "%.1f NM"}, {0.01, 99999})
 end

@@ -426,7 +426,7 @@ do
 		controllers = {FPV_MV, {"move_up_down_using_parameter", 1, PPD * SC},
 		               {"parameter_in_range", 2, 0.5, 1.5}}}).name
 	local WLEN, NW = 0.06, 5
-	local wo = mfd_group(0, 0, {parent_element = fdg, element_params = {"HUD_WORM_ON"},
+	local wo = mfd_group(0, 0, {parent_element = fdg, element_params = {PILOT and "HUD_WORM_ON" or "HUD_CP_WORM_ON"},
 		controllers = {{"parameter_in_range", 0, 0.5, 1.5}}}).name
 	for side, x0 in ipairs({-0.033, 0.033}) do
 		local sg = mfd_group(0, 0, {parent_element = wo, element_params = {"HUD_WORM_SIDE"},
@@ -453,8 +453,8 @@ do
 		if horiz then mfd_line(-0.16, 0, 0.16, 0, 0.010, MG, clip(L_ADI, {parent_element = g}))
 		else mfd_line(0, -0.14, 0, 0.14, 0.010, MG, clip(L_ADI, {parent_element = g})) end
 	end
-	bar("PFD_FD_X", "PFD_FD_LAT", false)
-	bar("PFD_FD_Y", "PFD_FD_VERT", true)
+	bar("PFD_FD_X", PILOT and "PFD_FD_LAT" or "PFD_CP_FD_LAT", false)
+	bar("PFD_FD_Y", PILOT and "PFD_FD_VERT" or "PFD_CP_FD_VERT", true)
 	local function dia(x, y, param, ok, horiz)
 		local ctl = horiz and "move_left_right_using_parameter" or "move_up_down_using_parameter"
 		local d = mfd_group(x, y, {element_params = {param, ok},
