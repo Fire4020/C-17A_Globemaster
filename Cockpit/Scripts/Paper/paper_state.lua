@@ -34,6 +34,7 @@ PAPER_STATE = {
 	{"NAV_SEL_L", param = "AFCS_NAV_L_POS"}, {"NAV_SEL_R", param = "AFCS_NAV_R_POS"},
 	-- configuration
 	{"WOW",      param = "WOW"},
+	{"CREW",     param = "C17_CREW_PEERS"},
 	{"GEAR",     param = "GEAR_POS"},          -- 0 up .. 1 down
 	{"FLAPS",    param = "FLAPS_POS"},
 	{"SLATS",    param = "SLATS_EXT"},

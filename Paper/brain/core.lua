@@ -19,6 +19,7 @@ function engines_running()
 	return n
 end
 function phase() return pw.phase() end
+function crewed() return on("CREW") end
 function now() return Brain.time end
 function log(...)
 	local t = {}
@@ -143,7 +144,7 @@ local function start(rule)
 	if not fn then return nil end
 	local job = type(rule.run) == "string" and rule.run or nil
 	if job and running(job) then log(rule.name .. ": '" .. job .. "' is already running"); return nil end
-	local t = {name = rule.name, job = job, priority = rule.priority or 5, co = coroutine.create(fn), rule = rule}
+	local t = {name = rule.name, job = job, priority = rule.priority or 5, co = coroutine.create(fn), rule = rule, his = not rule.crew}
 	Brain.tasks[#Brain.tasks + 1] = t
 	log("start: " .. rule.name)
 	return t
@@ -164,8 +165,15 @@ if not pw.slot then
 	log("this Paper.dll can't change the wheel's slots - rebuild it")
 	pw.slot = function() end
 end
+local function his_page(pg) return not pg or not pg.header or pg.header == "PAPERWEIGHT" end
+local function his_item(it, pg)
+	if not his_page(pg) or it.back then return false end
+	if it.page then return his_page(PAPER_MENU[it.page]) end
+	return true
+end
 local show_warned = {}
-local function visible(it)
+local function visible(it, pg)
+	if crewed() and his_item(it, pg) then return false end
 	local c = it.show
 	if type(c) == "string" then return on(c) end
 	if type(c) == "function" then
@@ -180,7 +188,7 @@ local function show_update()
 		for s, slot in ipairs(pg.items) do
 			local n = -1
 			for k, it in ipairs(slot_items(slot)) do
-				if visible(it) then n = k; break end
+				if visible(it, pg) then n = k; break end
 			end
 			local key = p .. "_" .. s
 			if Brain.slots[key] ~= n then Brain.slots[key] = n; pw.slot(p, s, n) end
@@ -202,6 +210,10 @@ local function default_reply(pg)
 end
 function brain_wheel(act)
 	local it, pg = item_by_act(act)
+	if it and crewed() and his_item(it, pg) then
+		log("wheel: " .. it[1] .. " - not with a player in the crew")
+		return SILENT
+	end
 	local fn = it and job_fn(it.select)
 	if not fn then
 		log("wheel: " .. (it and it[1] or ("act " .. act)) .. " - nothing to do")
@@ -212,7 +224,7 @@ function brain_wheel(act)
 		log("wheel: " .. it[1] .. " - '" .. job .. "' is already running")
 		return (default_reply(pg) == SILENT) and SILENT or (PHRASES.already_on_it or PHRASES.copy)
 	end
-	local t = {name = "wheel: " .. it[1], job = job, priority = 6, co = coroutine.create(fn)}
+	local t = {name = "wheel: " .. it[1], job = job, priority = 6, co = coroutine.create(fn), his = his_page(pg)}
 	Brain.last_said = nil
 	current = t
 	local ok, r = coroutine.resume(t.co)
@@ -249,8 +261,21 @@ function brain_tick(dt)
 	Brain.show_t = Brain.show_t + dt
 	if Brain.show_t >= Brain.SHOW_DT then Brain.show_t = 0; show_update() end
 	if not sig_checked and Brain.time > 1.0 then sig_check() end
+	local crew = crewed()
+	if crew then
+		for k = #Brain.tasks, 1, -1 do
+			local t = Brain.tasks[k]
+			if t.his then
+				if Brain.hands == t then Brain.hands = nil end
+				if t.rule then t.rule.task = nil end
+				log("dropped (a player is in the crew): " .. t.name)
+				table.remove(Brain.tasks, k)
+			end
+		end
+	end
 	for _i, r in ipairs(Brain.rules) do
-		if r.armed and not r.task then
+		if crew and not r.crew then
+		elseif r.armed and not r.task then
 			local ok, yes = pcall(r.when)
 			if not ok then trouble("rule '" .. r.name .. "' when", yes)
 			elseif yes then r.armed = false; r.task = start(r) end
