@@ -183,6 +183,7 @@ C_17A_GM = {
 		role = "observer",
 		role_display_name = "Observer (AFCS panel view)"
 	} },
+	crew_stations = "Hybrid",
 
 	-- sensors / radio / nav
 	detection_range_max  = 0,
