@@ -3,6 +3,7 @@ dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
 make_default_activity(0.05)
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 local P = get_param_handle
 local C = device_commands
 
@@ -70,6 +71,7 @@ local function ext(name, v)
 end
 
 function SetCommand(command, value)
+	crew.touch()
 	if command == CMD.PNL then s.pnl = clamp(value)
 	elseif command == CMD.FLOW then s.flow = clamp(value)
 	elseif command == CMD.DIGIT then s.digit = clamp(value)
@@ -97,6 +99,27 @@ function SetCommand(command, value)
 	end
 end
 
+local SHARE = {pnl = "PNL", flow = "FLOW", digit = "DIGIT", flood = "FLOOD", dome = "DOME", mode = "MODE", altn = "FLOW_PWR",
+               epc = "EPC", pnl_l = "PNL_L", flood_l = "FLOOD_L", pnl_r = "PNL_R", flood_r = "FLOOD_R",
+               g_pnl = "G_PNL", g_digit = "G_DIGIT", g_flood = "G_FLOOD", wing_l = "WING_L", wing_r = "WING_R",
+               nose_l = "NOSE_L", nose_r = "NOSE_R", acol = "ACOL", ped_pnl = "PED_PNL", ped_digit = "PED_DIGIT",
+               nav = "NAV", trail = "TRAIL", side = "SIDE", slipway = "SLIPWAY", ar_ann = "AR_ANN",
+               leadin = "LEADIN", ar_flood = "AR_FLOOD"}
+crew.channel(7,
+	function() return s end,
+	function(t, fresh)
+		if not fresh then return end
+		for k, name in pairs(SHARE) do
+			local v = t[k]
+			if v ~= nil and type(v) == type(s[k]) and v ~= s[k] then
+				s[k] = v
+				local pos = v
+				if type(v) == "boolean" then pos = v and 1 or 0 elseif k == "acol" then pos = v / 3 end
+				crew.move(dev, CMD[name], pos)
+			end
+		end
+	end)
+
 function post_initialize()
 	s.pnl, s.flow, s.digit, s.flood, s.mode, s.altn, s.dome = LIGHT_START, FLOW_START, DIGIT_START, LIGHT_START, 0, false, 0
 	-- put the model's knobs where the lights are
@@ -123,6 +146,7 @@ function post_initialize()
 end
 
 function update()
+	crew.update()
 	local tstorm = (s.mode == 1)
 	local pnl = 0
 	if p_ac4:get() > 0.5 then pnl = tstorm and 1 or s.pnl end
