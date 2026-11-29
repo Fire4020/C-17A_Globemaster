@@ -271,6 +271,14 @@ local bridge_ok, bridge_err = G.pcall(function()
 		for i = 1, G.math.min(#near, 16) do
 			rows[#rows + 1] = "near|" .. i .. "|" .. name_of(near[i])
 			G.pcall(function()
+				local id = G.tonumber(near[i]:getObjectID())
+				if not id or id <= 0 then return end
+				local kg = 0
+				G.pcall(function() kg = G.tonumber(near[i]:getCargoWeight()) or 0 end)
+				if kg <= 0 then G.pcall(function() kg = G.tonumber(near[i]:getDesc().mass) or 0 end) end
+				rows[#rows + 1] = G.string.format("nid|%d|%.0f|%.1f", i, id, kg)
+			end)
+			G.pcall(function()
 				local b = near[i]:getDesc().box
 				rows[#rows + 1] = G.string.format("box|%d|%.3f|%.3f|%.3f|%.3f", i, b.min.x, b.max.x, b.min.z, b.max.z)
 			end)
