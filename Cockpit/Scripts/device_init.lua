@@ -81,7 +81,6 @@ creators[devices.MFD_4]       = {"avLuaDevice", LockOn_Options.script_path .. "S
 -- Kneeboard (ED's standard one)
 dofile(LockOn_Options.common_script_path .. "KNEEBOARD/declare_kneeboard_device.lua")
 
--- Multicrew sync (needs the EFM DLL; false = plain Lua devices)
 local CREW_SYNC_ON = true
 local CREW_SYNC_SKIP = {[devices.PAPER] = true, [devices.SOUNDS] = true}
 if CREW_SYNC_ON then

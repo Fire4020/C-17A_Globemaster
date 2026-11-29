@@ -5,6 +5,7 @@ dofile(LockOn_Options.script_path .. "command_defs.lua")
 local dev = GetSelf()
 local DT  = 0.1
 make_default_activity(DT)
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
 local VALVE_TIME = 1.5     -- s for the bleed valve to travel
 
@@ -193,6 +194,7 @@ local p_ign = P("ENG_IGN_SEL")
 local ign_snap = true
 
 function SetCommand(command, value)
+	crew.touch()
 	if command == CMD_IGN then
 		local best, d = ign, 10
 		for i, a in ipairs(IGN_ARG) do
@@ -236,6 +238,35 @@ function SetCommand(command, value)
 	end
 end
 
+crew.channel(3,
+	function()
+		return {eng = engaged, bleed = bleed_on, valve = valve_open, ign = ign,
+		        knob = esd_knob, mode = esd_mode, man = RATING[5], rev = rev_cmd}
+	end,
+	function(t)
+		if type(t.eng) == "table" then
+			for n = 1, 4 do
+				local e = t.eng[n] and true or false
+				if e ~= engaged[n] then engaged[n] = e; p_sw_out[n]:set(e and 1 or 0) end
+			end
+		end
+		if type(t.bleed) == "boolean" and type(t.valve) == "boolean" then
+			bleed_on, valve_open = t.bleed, t.valve
+			if valve_open == bleed_on then valve_t = 0 elseif valve_t == 0 then valve_t = VALVE_TIME end
+		end
+		if type(t.ign) == "number" and IGN_ARG[t.ign] and t.ign ~= ign then
+			ign = t.ign
+			crew.move(dev, CMD_IGN, IGN_ARG[ign])
+		end
+		if type(t.knob) == "number" and t.knob ~= esd_knob then
+			esd_knob = math.max(-1, math.min(1, math.floor(t.knob + 0.5)))
+			crew.move(dev, CMD_ESD_KNOB, esd_knob)
+		end
+		if type(t.mode) == "number" and CMD_MODE and t.mode >= 1 and t.mode <= 5 then esd_mode = t.mode end
+		if type(t.man) == "number" then RATING[5] = math.max(MAN_MIN, math.min(MAN_MAX, t.man)) end
+		if type(t.rev) == "boolean" and t.rev ~= rev_cmd then rev_cmd = t.rev; p_rev_cmd:set(rev_cmd and 1 or 0) end
+	end)
+
 function post_initialize()
 	bleed_on = false
 	valve_open = false
@@ -251,6 +282,7 @@ function post_initialize()
 end
 
 function update()
+	crew.update()
 	if not esd_synced then
 		esd_synced = true
 		dev:performClickableAction(CMD_ESD_KNOB, esd_knob, false)

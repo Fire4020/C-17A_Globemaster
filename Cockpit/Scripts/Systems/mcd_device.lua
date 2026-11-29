@@ -9,6 +9,7 @@ local SKEP = dofile(LockOn_Options.script_path .. "Systems/mcd_ske.lua")
 
 local dev = GetSelf()
 local DT  = 0.1
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 make_default_activity(DT)
 
 local CMD = {}                                      -- command -> {head, key}
@@ -284,6 +285,7 @@ end
 
 local clr_hold = {}                                     -- keyboard side -> {t held (s), head}
 function SetCommand(command, value)
+	crew.touch()
 	if BRT[command] then
 		knob[BRT[command]] = math.max(0, math.min(1, value))
 		return
@@ -377,6 +379,53 @@ local function update_live()
 	end
 end
 
+local FPL_KEYS  = {"rt", "active", "from", "mod", "legs_pg", "sel", "fd_on", "crz_alt", "des_angle", "hold", "hold_in",
+                   "fix", "da", "opt", "reserve", "mins", "sec", "sec_pg", "ils_sel", "past_end"}
+local TOLD_KEYS = {"act", "antiskid", "gwt", "hdg_man", "len_man", "oat", "pa", "rating", "rcr", "rev", "rwy_hdg",
+                   "rwy_len", "sel", "slope", "slope_man", "slots", "wind_dir", "wind_kt"}
+local WB_KEYS   = {"oper", "pay", "ldg_fuel", "show_ldg"}
+local COMM_KEYS = {"pre_pg", "radio"}
+crew.channel(6,
+	function()
+		return {H = H, kbd = kbd, knob = knob, tcas = {tcas_sel, tcas_alt_act, tcas_zone}, ovht = ovht,
+		        fpl = crew.pick(FPL, FPL_KEYS), told = crew.pick(TOLD, TOLD_KEYS), wb = crew.pick(WB, WB_KEYS),
+		        comm = crew.pick(COMM, COMM_KEYS), ske = SKEP.last}
+	end,
+	function(t)
+		if type(t.H) == "table" then
+			for h = 1, 4 do
+				local s = t.H[h]
+				if type(s) == "table" and type(s.page) == "number" then
+					H[h].page, H[h].mode, H[h].back = s.page, s.mode or H[h].mode, s.back or s.page
+					H[h].scratch, H[h].msg = (type(s.scratch) == "string") and s.scratch or "", (type(s.msg) == "string") and s.msg or nil
+					out("MCD_" .. h .. "_PAGE", H[h].page)
+				end
+			end
+		end
+		if type(t.kbd) == "table" then
+			if t.kbd[1] == 1 or t.kbd[1] == 2 then kbd[1] = t.kbd[1] end
+			if t.kbd[2] == 3 or t.kbd[2] == 4 then kbd[2] = t.kbd[2] end
+		end
+		if type(t.knob) == "table" then
+			for h = 1, 4 do
+				local v = t.knob[h]
+				if type(v) == "number" and math.abs(v - knob[h]) > 0.001 then
+					knob[h] = math.max(0, math.min(1, v))
+					crew.move(dev, device_commands["Button_" .. (91 + h)], knob[h])
+				end
+			end
+		end
+		if type(t.tcas) == "table" then
+			tcas_sel, tcas_alt_act, tcas_zone = t.tcas[1] or tcas_sel, t.tcas[2] or tcas_alt_act, t.tcas[3] or tcas_zone
+		end
+		if type(t.ovht) == "boolean" then ovht = t.ovht end
+		crew.take(FPL, t.fpl, FPL_KEYS)
+		crew.take(TOLD, t.told, TOLD_KEYS)
+		crew.take(WB, t.wb, WB_KEYS)
+		crew.take(COMM, t.comm, COMM_KEYS)
+		if type(t.ske) == "number" then SKEP.last = t.ske end
+	end)
+
 function post_initialize()
 	page, mode, back = INDEX, "MSN", INDEX
 	for h = 1, 4 do
@@ -387,6 +436,7 @@ function post_initialize()
 end
 
 function update()
+	crew.update()
 	for side, c in pairs(clr_hold) do               -- CLR held 1 s: the whole scratchpad
 		c.t = c.t + DT
 		if c.t >= 1.0 and not c.done then

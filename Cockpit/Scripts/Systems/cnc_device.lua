@@ -6,6 +6,7 @@ dofile(LockOn_Options.script_path .. "Systems/mcd_charset.lua")      -- mcd_chr:
 local dev = GetSelf()
 local DT  = 0.05
 make_default_activity(DT)
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
 local CMD = {}                                         -- command -> {n (41 .. 72), panel}
 for i = 41, 72 do
@@ -559,6 +560,7 @@ local function panel_command(pan, n, value)
 end
 
 function SetCommand(command, value)
+	crew.touch()
 	if MCD_CMD[command] then mcd_radio(MCD_CMD[command], value); refresh(); return end
 	local c = CMD[command]
 	if not c then return end
@@ -659,8 +661,35 @@ local function update_panel(pan)
 	out(P_ .. "TEST_COLS", math.floor(pan.test_fill) % 11)
 end
 
+crew.channel(4,
+	function()
+		local pans = {}
+		for i, pan in ipairs(PANELS) do pans[i] = {sel = pan.sel, on = pan.switched_on, brt = pan.brt} end
+		return {R = R, pan = pans, ident = ident_time > 0}
+	end,
+	function(t, fresh)
+		if not fresh or type(t.R) ~= "table" then return end
+		for key, r in pairs(R) do
+			if type(t.R[key]) == "table" and t.R[key].kind == r.kind then crew.assign(r, t.R[key]) end
+		end
+		if type(t.pan) == "table" then
+			for i, pan in ipairs(PANELS) do
+				local p = t.pan[i]
+				if type(p) == "table" then
+					if type(p.sel) == "string" and R[p.sel] then pan.sel = p.sel end
+					pan.switched_on = p.on and true or false
+					if type(p.brt) == "number" then pan.brt = p.brt end
+				end
+			end
+		end
+		if t.ident and ident_time <= 0 then ident_time = 20 elseif not t.ident then ident_time = 0 end
+		presets_dirty = true
+		refresh()
+	end)
+
 local tuned_seen = nil
 function update()
+	crew.update()
 	check_efm_dtc()
 	check_mission_dtc()
 	readback_timer = readback_timer + DT

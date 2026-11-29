@@ -9,6 +9,7 @@ dofile(LockOn_Options.script_path .. "command_defs.lua")
 local dev = GetSelf()
 local DT  = 0.05
 make_default_activity(DT)
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
 local CMD = {}
 for n = 1, 39 do
@@ -317,6 +318,7 @@ end
 function SetCommand(command, value)
 	local n = CMD[command]
 	if not n then return end
+	crew.touch()
 	read_flight(false)
 	if n <= 22 or n == 39 then
 		if value > 0 then press(n) end
@@ -500,6 +502,28 @@ local function alt_alert()
 	AL.prev_d = d
 end
 
+crew.channel(1,
+	function()
+		return {S = S, B = B, A = crew.without(A, {toga_t = true}),
+		        AL = {armed = AL.armed, state = AL.state, tone = AL.tone}}
+	end,
+	function(t)
+		if type(t.S) ~= "table" or type(t.B) ~= "table" or type(t.A) ~= "table" then return end
+		local ap0, ats0, nl0, nr0 = S.ap, S.ats, S.nav_l, S.nav_r
+		crew.merge(S, t.S)
+		crew.merge(B, t.B)
+		crew.assign(A, t.A, {toga_t = true})
+		if type(t.AL) == "table" then
+			AL.armed, AL.state = t.AL.armed and true or false, t.AL.state
+			if type(t.AL.tone) == "number" then AL.tone = t.AL.tone end
+		end
+		if S.ap ~= ap0 then crew.move(dev, device_commands.Button_29, S.ap) end
+		if S.ats ~= ats0 then crew.move(dev, device_commands.Button_37, S.ats) end
+		if S.nav_l ~= nl0 then crew.move(dev, device_commands.Button_23, (S.nav_l - 1) / (NAV_POS - 1)) end
+		if S.nav_r ~= nr0 then crew.move(dev, device_commands.Button_24, (S.nav_r - 1) / (NAV_POS - 1)) end
+		drop_switch, drop_ats, switch_to, ats_switch_to = false, false, nil, nil
+	end)
+
 local started = false
 function post_initialize()
 	publish_panel()
@@ -570,6 +594,7 @@ function update()
 	end
 	local lever, ias_tgt = thrust()
 	alt_alert()
+	crew.update()
 	out("ALT_ALERT_TONE", AL.tone)
 	out("ALT_ALERT_DEV", (AL.state == "dev") and 1 or 0)
 

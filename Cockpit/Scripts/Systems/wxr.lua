@@ -3,6 +3,7 @@ dofile(LockOn_Options.script_path .. "command_defs.lua")
 local dev = GetSelf()
 local DT  = 0.05
 make_default_activity(DT)
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
 local CMD = {}
 for n = 1, 16 do
@@ -81,6 +82,7 @@ local function move_tilt_knob() pcall(function() dev:performClickableAction(devi
 function SetCommand(command, value)
 	local n = CMD[command]
 	if not n then return end
+	crew.touch()
 	-- the knobs: the value is where the knob is now
 	if n == 14 then
 		local v, best, bd = value or 0, 0, 9
@@ -325,7 +327,19 @@ local SIDE = {
 	{sfx = "R", mfcp = "MFCP_2_", mfds = {3, 4}, seq = 0, clear_id = 0, mode_prev = "", taws_az = -180},
 }
 
+crew.channel(2,
+	function() return {S = S, warm = math.floor(warm)} end,
+	function(t)
+		if type(t.S) ~= "table" then return end
+		local knob0, tilt0 = S.knob, S.tilt
+		crew.merge(S, t.S)
+		if type(t.warm) == "number" and math.abs(t.warm - warm) > 2 then warm = t.warm end
+		if S.knob ~= knob0 then crew.move(dev, device_commands.Button_14, KNOB_ARG[S.knob]) end
+		if S.tilt ~= tilt0 then crew.move(dev, device_commands.Button_15, S.tilt / 15) end
+	end)
+
 function update()
+	crew.update()
 	local powered = pnum("BUS_AV_AC_2") > 0.5
 	if powered and S.func >= 1 then warm = math.min(WARM_T, warm + DT) else warm = math.max(0, warm - DT) end
 	local warmed = warm >= WARM_T
