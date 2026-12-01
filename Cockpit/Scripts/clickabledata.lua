@@ -406,8 +406,9 @@ end
 elements["CNC_L_FREQ_Knob_Top"] = elements["CNC_L_FREQ_Knob_Top.001"]
 
 -- Rotary selectors with detents (multi-position knobs)
-local function detent_knob(hint, dev, cmd, arg, n)
+local function detent_knob(hint, dev, cmd, arg, n, flip)
 	local st = 1 / (n - 1)
+	if flip then st = -st end
 	return {
 		class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = dev,
 		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {st, -st}, arg_lim = {{0, 1}, {0, 1}},
@@ -430,7 +431,7 @@ for n, side in ipairs({"L", "R"}) do
 	local mfcp = devices["MFCP_" .. n]
 	local who = (n == 1) and "MFC" or "MFC 2"
 	elements["IP_Knob_" .. side .. "_RDR_RING"] = detent_knob(_(who .. " MAP/RDR RNG (5 - 320 NM)"), mfcp,
-		device_commands.Button_27, (n == 1) and 201 or 203, 7)
+		device_commands.Button_27, (n == 1) and 201 or 203, 7, true)      -- left: shorter range, right: longer
 	elements["IP_Knob_" .. side .. "_SKE_RING_INTVL"] = detent_knob(_(who .. " SKE/TCAS RING INTVL (1,000 - 16,000 ft)"), mfcp,
 		device_commands.Button_28, (n == 1) and 200 or 202, 5)
 end
