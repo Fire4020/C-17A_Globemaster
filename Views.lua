@@ -11,13 +11,14 @@ local SEATS = {
 	[5] = {pos = {-0.4274,  0.0,    0.5320 }, az = 0,     side = false},
 }
 
+local Y_DOWN, Y_UP = 0.10, 0.05
 local function dof(s)
 	local p = s.pos
 	if s.side then
-		return {x = {p[1] - 0.25, p[1] + 0.25}, y = {p[2] - 0.3, p[2] + 0.065},
+		return {x = {p[1] - 0.25, p[1] + 0.25}, y = {p[2] - Y_DOWN, p[2] + Y_UP},
 		        z = {p[3] - 0.25, p[3] + 0.25}, roll = 90.0}
 	end
-	return {x = {p[1] - 0.26, p[1] + 0.17}, y = {p[2] - 0.29, p[2] + 0.073},
+	return {x = {p[1] - 0.26, p[1] + 0.17}, y = {p[2] - Y_DOWN, p[2] + Y_UP},
 	        z = {p[3] - 0.18, p[3] + 0.18}, roll = 90.0}
 end
 
