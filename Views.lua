@@ -21,6 +21,8 @@ local function dof(s)
 	        z = {p[3] - 0.18, p[3] + 0.18}, roll = 90.0}
 end
 
+local YAW_MAX = 170
+
 local function seat(s)
 	return {
 		CameraViewAngleLimits    = {20.0, 140.0},
@@ -28,7 +30,7 @@ local function seat(s)
 		CockpitLocalPointAzimuth = s.az,
 		CameraAngleRestriction   = {false, 90.0, 0.5},
 		-- navigator / loadmaster: 90 deg left and right of the seat facing
-		CameraAngleLimits        = s.side and {math.min(200, s.az + 90), -90.0, 90.0} or {200, -90.0, 90.0},
+		CameraAngleLimits        = {s.side and math.min(YAW_MAX, s.az + 90) or YAW_MAX, -90.0, 90.0},
 		EyePoint                 = {0.0, 0.0, 0.0},
 		ShoulderSize             = 0.25,
 		Allow360rotation         = false,
