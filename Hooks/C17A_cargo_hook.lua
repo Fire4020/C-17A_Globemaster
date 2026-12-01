@@ -359,7 +359,7 @@ local supply_row, supply_next_t = nil, 0
 
 -- supply: the warehouse of the base the aircraft is at, and supply crates
 local SUPPLY_LIB = [==[
-C17A_SUPPLY = {crates = {}, n = 0, version = 1}
+C17A_SUPPLY = {crates = (C17A_SUPPLY and C17A_SUPPLY.crates) or {}, n = (C17A_SUPPLY and C17A_SUPPLY.n) or 0, version = 2}
 local S = C17A_SUPPLY
 local function clean(s) return (tostring(s):gsub("[|\r\n]", " ")) end
 local function nearest_base(p)
@@ -506,10 +506,33 @@ function S.read()
 	return ok and res or ("error|" .. clean(res))
 end
 -- "i|item|count|kg each" / "l|fuel|kg" lines -> items, kg each, fuel, the weight of it all
+-- an item named by its type number ("weapons.missiles.#4.4.7.106": a client's PC knows the
+-- weapons by number only) -> the name the warehouses know it by
+local function real(item)
+	local ws = tostring(item):match("#([%d%.]+)$")
+	if not ws then return item end
+	if not S.rev then
+		S.rev = {}
+		pcall(function()
+			local done = false
+			for side = 0, 2 do
+				for _i, ab in pairs(coalition.getAirbases(side) or {}) do
+					if not done then
+						for name, t in pairs(ab:getWarehouse():getResourceMap() or {}) do
+							if type(t) == "table" then S.rev[tostring(t[1]) .. "." .. tostring(t[2]) .. "." .. tostring(t[3]) .. "." .. tostring(t[4])] = name; done = true end
+						end
+					end
+				end
+			end
+		end)
+	end
+	return S.rev[ws] or item
+end
 local function parse(spec)
 	local items, each, liq, kg = {}, {}, {}, 0
 	for line in tostring(spec):gmatch("[^\n]+") do
 		local name, n, w = line:match("^i|([^|]*)|([%d%.]+)|([%d%.]+)$")
+		if name then name = real(name) end
 		if name and tonumber(n) > 0 then items[name] = math.floor(tonumber(n)); each[name] = tonumber(w); kg = kg + items[name] * each[name] end
 		local i, k = line:match("^l|(%d)|([%d%.]+)$")
 		if i and tonumber(k) > 0 then liq[tonumber(i)] = tonumber(k); kg = kg + tonumber(k) end
@@ -765,7 +788,20 @@ local REMOTE_WH_CLIENT = [[
 		if type(o) == "table" and type(o.wsType) == "table" then byws[tostring(o.wsType[1]) .. "." .. tostring(o.wsType[2]) .. "." .. tostring(o.wsType[3]) .. "." .. tostring(o.wsType[4])] = k end
 	end
 	local rows = {}
-	local function row(tag, k, n)
+	-- a weapon's name for the list: this PC's list may know weapons by type number only; the
+	-- Supply tab sorts them by the "weapons.<group>." in the name, and the server finds the item
+	-- by the number after "#" (SUPPLY_LIB real)
+	local function wname(k)
+		if type(k) == "string" and k:sub(1, 8) == "weapons." then return k end
+		local t = type(map[k]) == "table" and map[k].wsType
+		if type(t) ~= "table" then return k end
+		local g = "other"
+		if t[1] == 4 then g = ({[4] = "missiles", [5] = "bombs", [6] = "shells", [7] = "nurs"})[t[2] ] or (t[2] == 15 and (t[3] == 46 and "gunmounts" or "containers")) or "other"
+		elseif t[1] == 1 and t[2] == 3 and t[3] == 43 then g = "droptanks" end
+		return "weapons." .. g .. ".#" .. tostring(t[1]) .. "." .. tostring(t[2]) .. "." .. tostring(t[3]) .. "." .. tostring(t[4])
+	end
+	local function is_air(k) local t = type(map[k]) == "table" and map[k].wsType; return type(t) == "table" and t[1] == 1 and (t[2] == 1 or t[2] == 2) end
+	local function row(tag, k, n, as)
 		local w, disp, fly = 0, "", nil
 		pcall(function() w = tonumber(P.getWeightOfEntry(k)) or 0 end)
 		pcall(function()
@@ -774,7 +810,7 @@ local REMOTE_WH_CLIENT = [[
 			elseif type(map[k]) == "table" then disp = tostring(get_weapon_display_name_by_wstype(map[k].wsType) or "") end
 		end)
 		if tag == "a" and fly == false then return end      -- (aircraft: only those a player can fly)
-		rows[#rows + 1] = string.format("%s|%s|%.0f|%.1f|%s", tag, clean(k), n, w, clean(disp))
+		rows[#rows + 1] = string.format("%s|%s|%.0f|%.1f|%s", tag, clean(as or (tag == "w" and wname(k)) or k), n, w, clean(disp))
 	end
 	local function weapon(k) return type(k) == "string" and k:sub(1, 8) == "weapons." end
 	if SERVER then
@@ -782,8 +818,8 @@ local REMOTE_WH_CLIENT = [[
 		-- rows given weight and name here; what has no limit there is listed from this PC's own list
 		out, rows, uw, ua, st = {}, {}, false, false, {}
 		for line in SERVER:gmatch("[^\n]+") do
-			local tag, k, n = line:match("^([wa])|([^|]*)|([%d%.]+)$")
-			if tag then row(tag, k, tonumber(n) or 0)
+			local tag, k, n, ws = line:match("^([wa])|([^|]*)|([%d%.]+)|?([%d%.]*)$")
+			if tag then row(tag, byws[ws] or k, tonumber(n) or 0, k)
 			else
 				local a, b = line:match("^unl|(%d)|(%d)")
 				if a then uw, ua = (a == "1"), (b == "1") end
@@ -795,7 +831,7 @@ local REMOTE_WH_CLIENT = [[
 		for k, o in pairs(map) do
 			local t = type(o) == "table" and o.wsType
 			if type(k) == "string" and type(t) == "table" and not (t[1] == 0 and t[2] == 0) then
-				if weapon(k) and uw then row("w", k, 1000000) elseif not weapon(k) and ua then row("a", k, 1000000) end
+				if is_air(k) then if ua then row("a", k, 1000000) end elseif uw then row("w", k, 1000000) end
 			end
 		end
 	end
@@ -809,7 +845,7 @@ local REMOTE_WH_CLIENT = [[
 ]]
 local function supply_call(code, who)
 	local tried = {}
-	code = "if not C17A_SUPPLY then return 'nolib' end\nC17A_SUPPLY.who = " .. (who and string.format("%q", who) or "nil") .. "\n" .. code
+	code = "if not C17A_SUPPLY or C17A_SUPPLY.version ~= 2 then return 'nolib' end\nC17A_SUPPLY.who = " .. (who and string.format("%q", who) or "nil") .. "\n" .. code
 	for i = 1, #WH_ROUTES do
 		if not wh_route or wh_route == i then
 			local ok, a, b = pcall(WH_ROUTES[i][2], code)
@@ -903,14 +939,14 @@ local function mp_wh_answer(id, who, n)
 		local tag, name, count = line:match("^([wa])|([^|]*)|([%d%.]+)|")
 		if tag then
 			if (tonumber(count) or 0) < 1000000 then
-				if items < 120 then items = items + 1; lines[#lines + 1] = tag .. "|" .. name .. "|" .. count else left = left + 1 end
+				if items < 400 then items = items + 1; lines[#lines + 1] = tag .. "|" .. name .. "|" .. count .. (tag == "w" and ("|" .. (line:match("|([%d%.]+)$") or "0")) or "") else left = left + 1 end
 			end
 		elseif line:sub(1, 5) ~= "more|" then lines[#lines + 1] = (line:gsub(";", ",")) end
 	end
 	if left > 0 then lines[#lines + 1] = "more|" .. left end
 	local e = enc(table.concat(lines, ";"))
 	local parts = math.max(1, math.ceil(#e / 150))
-	if parts > 80 then return end
+	if parts > 150 then return end
 	for i = 1, parts do mp_answer(id, string.format("C-17 wh #%s#%d#%d#%s", tostring(tonumber(n) or 0), i, parts, e:sub((i - 1) * 150 + 1, i * 150))) end
 	info("warehouse sent to player " .. tostring(id) .. ": " .. parts .. " message(s)")
 end
@@ -956,11 +992,11 @@ local function write_warehouse()
 		local st = list_state or find_state()
 		local r, r2 = nil, nil
 		local now = DCS.getRealTime()
-		local server_text = (MP.wh_text and now - (MP.wh_t or -1000) < 90) and MP.wh_text or nil
+		local server_text = (MP.wh_text and now - (MP.wh_t or -1000) < 200) and MP.wh_text or nil
 		if st then r, r2 = remote(st, "local SERVER = " .. (server_text and string.format("%q", server_text) or "nil") .. "\n" .. REMOTE_WH_CLIENT) end
 		if r and r2 == "true" and r:sub(1, 5) == "base|" and r:sub(1, 6) ~= "base||" then
 			local empty = r:find("\nliq|0.0|0.0|0.0|0.0\n", 1, true) and r:find("\nunl|0|0", 1, true) and not r:find("\n[wa]|")
-			if (server_text or empty) and now - (MP.wh_req_t or -100) > 20 then
+			if (server_text or empty) and now - (MP.wh_req_t or -100) > 60 then
 				MP.wh_req_t = now; MP.wh_n = (MP.wh_n or 0) + 1
 				mp_request("wh", MP.wh_n)
 			end
@@ -1105,6 +1141,7 @@ function callbacks.onChatMessage(msg, _from)
 	local n, text = msg:match("^C%-17 supply #(%d+): (.*)$")
 	if n then
 		supply_result = "result|" .. n .. "|" .. text:gsub("[|\r\n]", " ")
+		MP.wh_req_t = -100
 		wh_next_t = 0
 	end
 end
