@@ -66,7 +66,7 @@ local PARTITIONS = {
 	{id = 1, panel = "pCOMM",  pages = {"COM1", "COM2", "UHF", "VHF", "HF"}, text = "Communications (COMM)"},
 	{id = 2, panel = "pNAV",   pages = {"VORILS", "TACAN", "ADF"},           text = "Navigation (NAV)"},
 	{id = 3, panel = "pIDENT", pages = {"IFF"},                              text = "Identification (IFF)"},
-	{id = 4, panel = "pFPLN",  pages = {"ROUTE", "TACT"},                    text = "Flight Plan (FPLN)"},
+	{id = 4, panel = "pFPLN",  pages = {"ROUTE", "TACT", "DA"},              text = "Flight Plan (FPLN)"},
 }
 
 data = {}
@@ -271,7 +271,7 @@ local AD_LOADS = {{text = "PER - personnel", spd = 130}, {text = "HE - heavy equ
 local AD_ESC   = {"OFF", "STRAIGHT AHEAD", "LEFT", "RIGHT"}        -- esc 0, 1, 2, 3
 local AD_RT    = {"OFF", "LEFT", "RIGHT"}                          -- rt 0, 2, 3
 local AD_DEF   = {ipd = 6, run = 2, esc = 0, escd = 4, rt = 0, pass = 2, rtw = 2}   -- mcd_airdrop.lua A.ROUTE_DEF
-local MAP_DROP_RGB = {255 / 255, 190 / 255, 60 / 255}
+local MAP_DROP_RGB = {255 / 255, 0 / 255, 255 / 255}
 local AD_WIDGETS = {"sFPLN_ad", "sFPLN_adMode", "coLFPLN_adMode", "sFPLN_adLoad", "coLFPLN_adLoad",
                     "sFPLN_adAlt", "sbFPLN_adAlt", "sFPLN_adSpd", "sbFPLN_adSpd", "sFPLN_adCrs", "sbFPLN_adCrs",
                     "sFPLN_adIpd", "sbFPLN_adIpd", "sFPLN_adRun", "sbFPLN_adRun", "sFPLN_adEsc", "coLFPLN_adEsc",
@@ -631,9 +631,47 @@ local function refresh_plan_controls()
 	end
 end
 
+local DA_DEF = {dep = "", dep_rwy = "", arr = "", arr_rwy = "", dep_pt = false, arr_pt = false, dep_dist = 5, faf_dist = 5}
+local DA_TEXT = {{w = "ebDA_depApt", key = "dep", len = 4}, {w = "ebDA_depRwy", key = "dep_rwy", len = 5},
+                 {w = "ebDA_arrApt", key = "arr", len = 4}, {w = "ebDA_arrRwy", key = "arr_rwy", len = 5}}
+local DA_CHECK = {{w = "cbDA_depPt", key = "dep_pt"}, {w = "cbDA_arrPt", key = "arr_pt"}}
+local DA_SPIN = {{w = "sbDA_depDist", key = "dep_dist"}, {w = "sbDA_arrDist", key = "faf_dist"}}
+local function da_plan()
+	return data.FPLN.plans[(fp_plan == TACT_PLAN) and fp_route_plan or fp_plan]
+end
+local function da_get(key)
+	local a = da_plan().da
+	if a and a[key] ~= nil then return a[key] end
+	return DA_DEF[key]
+end
+local function da_set(key, v)
+	local p = da_plan()
+	if not p.da then
+		p.da = {}
+		for k, d in pairs(DA_DEF) do p.da[k] = d end
+	end
+	p.da[key] = v
+end
+local function da_code(t, len) return (tostring(t or ""):upper():gsub("[^%u%d]", ""):sub(1, len)) end
+local function refresh_da()
+	local items = {}
+	for i = 1, TACT_PLAN - 1 do items[i] = {text = plan_label(i), id = i} end
+	local shown = (fp_plan == TACT_PLAN) and fp_route_plan or fp_plan
+	onAction("coLDA_plan", "clear"); onAction("coLDA_plan", "add", items)
+	onAction("coLDA_plan", "selectItem", shown)
+	local can = not data.FPLN.skip
+	onAction("sDA_planNote", "setText", data.FPLN.skip and "The flight plan tab is set to \"Do not upload\": nothing here is loaded."
+		or ((shown == data.FPLN.load_plan) and "This is the plan that loads into the aircraft."
+		or ("Not the plan that loads into the aircraft (that is plan " .. data.FPLN.load_plan .. ").")))
+	for _, f in ipairs(DA_TEXT) do onAction(f.w, "setText", da_get(f.key)); onAction(f.w, "setEnabled", can) end
+	for _, c in ipairs(DA_CHECK) do onAction(c.w, "setState", da_get(c.key) and true or false); onAction(c.w, "setEnabled", can) end
+	for _, s in ipairs(DA_SPIN) do onAction(s.w, "setValue", da_get(s.key)); onAction(s.w, "setEnabled", can) end
+end
+
 local function fpln_refresh()
 	if fp_selected and (fp_selected < 1 or fp_selected > #plan().waypoints) then fp_selected = nil end
 	refresh_plan_controls()
+	refresh_da()
 	refresh_grid()
 	refresh_detail()
 	draw_map()
@@ -886,7 +924,35 @@ local function on_send()
 	onAction("sSendC17", "setText", tostring(msg))
 end
 
+local function da_bind()
+	onAction("coLDA_plan", "add_callback", {"onChange", function(self)
+		local item = self:getSelectedItem()
+		if not item then return end
+		fp_plan, fp_selected = self:getItemIndex(item) + 1, nil
+		fp_route_plan = fp_plan
+		fpln_refresh()
+		set_mode("edit")
+	end})
+	for _, f in ipairs(DA_TEXT) do
+		onAction(f.w, "add_callback", {"onChange", function(self) da_set(f.key, da_code(self:getText(), f.len)) end})
+		onAction(f.w, "add_callback", {"onFocus", function(self, focused)
+			if not focused then self:setText(da_get(f.key)) end
+		end})
+	end
+	for _, c in ipairs(DA_CHECK) do
+		onAction(c.w, "add_callback", {"onChange", function(self) da_set(c.key, self:getState() and true or false) end})
+	end
+	for _, s in ipairs(DA_SPIN) do
+		onAction(s.w, "setRange", {1, 30}); onAction(s.w, "setStep", 1)
+		onAction(s.w, "add_callback", {"onChange", function(self)
+			local v = tonumber(self:getValue())
+			if v then da_set(s.key, math.max(1, math.min(30, math.floor(v)))) end
+		end})
+	end
+end
+
 local function fpln_bind()
+	da_bind()
 	onAction("coLFPLN_plan", "add_callback", {"onChange", on_plan_select})
 	onAction("coLFPLN_load", "add_callback", {"onChange", on_load_select})
 	onAction("coLFPLN_type", "add_callback", {"onChange", on_type_select})
@@ -962,6 +1028,18 @@ local function ad_clean(a)
 	        escd = int(a.escd, 1, 30), rt = rt, pass = int(a.pass, 2, 6), rtw = int(a.rtw, 1, 20)}
 end
 
+local function da_clean(a)
+	if type(a) ~= "table" then return nil end
+	local function dist(v, def)
+		v = tonumber(v)
+		if not v or v < 1 or v > 30 then return def end
+		return math.floor(v + 0.5)
+	end
+	return {dep = da_code(a.dep, 4), dep_rwy = da_code(a.dep_rwy, 5), arr = da_code(a.arr, 4), arr_rwy = da_code(a.arr_rwy, 5),
+	        dep_pt = a.dep_pt == true, arr_pt = a.arr_pt == true,
+	        dep_dist = dist(a.dep_dist, DA_DEF.dep_dist), faf_dist = dist(a.faf_dist, DA_DEF.faf_dist)}
+end
+
 function fpln_set_data(src)
 	local function bool(v) if v == true or v == false then return v end return nil end
 	if bool(src.skip) ~= nil then data.FPLN.skip = src.skip end
@@ -973,10 +1051,12 @@ function fpln_set_data(src)
 		if src.use_route == false then data.FPLN.load_plan = 2 end
 	end
 	if type(plans) ~= "table" then return end
+	if type(plans[1]) == "table" then data.FPLN.plans[1].da = da_clean(plans[1].da) end
 	for i = 2, FPLN_PLANS do
 		local sp = plans[i]
 		if type(sp) == "table" then
 			local dp = data.FPLN.plans[i]
+			if i ~= TACT_PLAN then dp.da = da_clean(sp.da) end
 			dp.name = tostring(sp.name or ""):upper():sub(1, PLAN_NAME_MAX)
 			if type(sp.waypoints) == "table" then
 				for n = 1, FPLN_MAX_WPTS do
@@ -1017,10 +1097,15 @@ end
 local function show_page(partition, page)
 	local fpln = partition.panel == "pFPLN"
 	for _, p in ipairs(partition.pages) do
-		onAction("p" .. p, "setVisible", (fpln and p == "ROUTE") or (not fpln and p == page))
+		local on = p == page
+		if fpln then on = (p == "DA") == (page == "DA") and (p == "DA" or p == "ROUTE") end
+		onAction("p" .. p, "setVisible", on)
 		onAction("TGI_" .. p, "setState", p == page)
 	end
-	if fpln then set_tact_tab(page == "TACT") end
+	if fpln then
+		set_tact_tab(page == "TACT")
+		if page == "DA" then refresh_da() end
+	end
 end
 
 local function show_partition(id)
