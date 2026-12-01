@@ -743,12 +743,15 @@ local REMOTE_WH_CLIENT = [[
 	end) end
 	local st = nil
 	pcall(function() st = P.requestWarehouseState() end)
-	if type(st) ~= "table" then return "base||0|" .. side .. "|" .. side end
-	if not dist or dist > 8000 or not name or name == "" then
+	if type(st) ~= "table" then
+		if not SERVER then return "base||0|" .. side .. "|" .. side end
+		st = {}
+	end
+	if not SERVER and (not dist or dist > 8000 or not name or name == "") then
 		if ground ~= 1 then return "base||0|" .. side .. "|" .. side end
 		name, dist = "the warehouse here", 0
 	end
-	local out = {"base|" .. clean(name) .. "|" .. math.floor(dist) .. "|" .. side .. "|" .. side, "me|" .. ground}
+	local out = {"base|" .. clean(name) .. "|" .. math.floor(dist or 0) .. "|" .. side .. "|" .. side, "me|" .. ground}
 	local l = {}
 	for _i, k in ipairs({"jet_fuel", "gasoline", "methanol_mixture", "diesel"}) do l[#l + 1] = string.format("%.1f", (tonumber(st[k]) or 0) * 1000) end
 	out[#out + 1] = "liq|" .. table.concat(l, "|")
@@ -774,6 +777,20 @@ local REMOTE_WH_CLIENT = [[
 		rows[#rows + 1] = string.format("%s|%s|%.0f|%.1f|%s", tag, clean(k), n, w, clean(disp))
 	end
 	local function weapon(k) return type(k) == "string" and k:sub(1, 8) == "weapons." end
+	if SERVER then
+		-- the server's answer (mp_wh_answer): its lines as they are, its "w|name|count" / "a|..."
+		-- rows given weight and name here; what has no limit there is listed from this PC's own list
+		out, rows, uw, ua, st = {}, {}, false, false, {}
+		for line in SERVER:gmatch("[^\n]+") do
+			local tag, k, n = line:match("^([wa])|([^|]*)|([%d%.]+)$")
+			if tag then row(tag, k, tonumber(n) or 0)
+			else
+				local a, b = line:match("^unl|(%d)|(%d)")
+				if a then uw, ua = (a == "1"), (b == "1") end
+				out[#out + 1] = line
+			end
+		end
+	end
 	if uw or ua then
 		for k, o in pairs(map) do
 			local t = type(o) == "table" and o.wsType
@@ -878,6 +895,25 @@ local function mp_player_aircraft(id)
 	if not uname or uname == "" then return nil, "the server does not know your aircraft's name" end
 	return uname
 end
+local function mp_wh_answer(id, who, n)
+	local text = supply_call("return C17A_SUPPLY.read()", who)
+	if type(text) ~= "string" or text:sub(1, 5) ~= "base|" then return end
+	local lines, items, left = {}, 0, 0
+	for line in text:gmatch("[^\n]+") do
+		local tag, name, count = line:match("^([wa])|([^|]*)|([%d%.]+)|")
+		if tag then
+			if (tonumber(count) or 0) < 1000000 then
+				if items < 120 then items = items + 1; lines[#lines + 1] = tag .. "|" .. name .. "|" .. count else left = left + 1 end
+			end
+		elseif line:sub(1, 5) ~= "more|" then lines[#lines + 1] = (line:gsub(";", ",")) end
+	end
+	if left > 0 then lines[#lines + 1] = "more|" .. left end
+	local e = enc(table.concat(lines, ";"))
+	local parts = math.max(1, math.ceil(#e / 150))
+	if parts > 80 then return end
+	for i = 1, parts do mp_answer(id, string.format("C-17 wh #%s#%d#%d#%s", tostring(tonumber(n) or 0), i, parts, e:sub((i - 1) * 150 + 1, i * 150))) end
+	info("warehouse sent to player " .. tostring(id) .. ": " .. parts .. " message(s)")
+end
 local function mp_server_message(id, msg)
 	local mid, part, parts, text = msg:match("^c17#(%d+)#(%d+)#(%d+)#(.*)$")
 	part, parts = tonumber(part), tonumber(parts)
@@ -900,7 +936,8 @@ local function mp_server_message(id, msg)
 		if kind == "make" or kind == "edit" then mp_answer(id, "C-17 supply #" .. tostring(f[2]) .. ": " .. why) else mp_answer(id, "C-17 cargo: " .. why) end
 		return
 	end
-	if kind == "vcargo" or kind == "vunit" or kind == "left" then carry_out(kind, who, f[2])
+	if kind == "wh" then pcall(mp_wh_answer, id, who, f[2])
+	elseif kind == "vcargo" or kind == "vunit" or kind == "left" then carry_out(kind, who, f[2])
 	elseif kind == "vwatch" then if tostring(f[2]):sub(1, 4) == "[V] " then carry_out(kind, who, f[2]) end
 	elseif kind == "make" or kind == "edit" then
 		local answer = carry_out(kind, who, f[2], f[3], f[4])
@@ -918,14 +955,23 @@ local function write_warehouse()
 	if role() == "client" then
 		local st = list_state or find_state()
 		local r, r2 = nil, nil
-		if st then r, r2 = remote(st, REMOTE_WH_CLIENT) end
+		local now = DCS.getRealTime()
+		local server_text = (MP.wh_text and now - (MP.wh_t or -1000) < 90) and MP.wh_text or nil
+		if st then r, r2 = remote(st, "local SERVER = " .. (server_text and string.format("%q", server_text) or "nil") .. "\n" .. REMOTE_WH_CLIENT) end
+		if r and r2 == "true" and r:sub(1, 5) == "base|" and r:sub(1, 6) ~= "base||" then
+			local empty = r:find("\nliq|0.0|0.0|0.0|0.0\n", 1, true) and r:find("\nunl|0|0", 1, true) and not r:find("\n[wa]|")
+			if (server_text or empty) and now - (MP.wh_req_t or -100) > 20 then
+				MP.wh_req_t = now; MP.wh_n = (MP.wh_n or 0) + 1
+				mp_request("wh", MP.wh_n)
+			end
+		end
 		if not (r and r2 == "true" and (r:sub(1, 5) == "base|" or r:sub(1, 6) == "error|")) then
 			if not wh_client_failed then wh_client_failed = true; warn("the warehouse could not be read on this client: " .. tostring(r) .. " / " .. tostring(r2)) end
 			return
 		end
 		wh_beat = wh_beat + 1
 		local f = io.open(WAREHOUSE, "w")
-		if f then f:write("beat " .. wh_beat .. "\nroute client\n" .. (supply_result and (supply_result .. "\n") or "") .. r .. "\n"); f:close() end
+		if f then f:write("beat " .. wh_beat .. "\nroute " .. (server_text and "server" or "client") .. "\n" .. (supply_result and (supply_result .. "\n") or "") .. r .. "\n"); f:close() end
 		return
 	end
 	local text, why = supply_call("return C17A_SUPPLY.read()")
@@ -1027,6 +1073,7 @@ function callbacks.onSimulationStart()
 	list_find_t = 0
 	supply_row, supply_next_t = nil, 0
 	MP.ok, MP.hello_t, MP.waiting, MP.inbox = false, -100, {}, {}
+	MP.wh_text, MP.wh_box, MP.wh_req_t = nil, nil, -100
 	info("mission started, running as: " .. role())
 end
 function callbacks.onPlayerTrySendChat(id, msg, _to)
@@ -1037,6 +1084,19 @@ function callbacks.onPlayerTrySendChat(id, msg, _to)
 end
 function callbacks.onChatMessage(msg, _from)
 	if type(msg) ~= "string" or msg:sub(1, 5) ~= "C-17 " then return end
+	local wn, part, parts, wtext = msg:match("^C%-17 wh #(%d+)#(%d+)#(%d+)#(.*)$")
+	if wn then                                          -- the server's warehouse, in pieces
+		part, parts = tonumber(part), tonumber(parts)
+		local box = MP.wh_box
+		if not box or box.n ~= wn then box = {n = wn, p = {}, c = 0}; MP.wh_box = box end
+		if part and parts and part >= 1 and part <= parts and not box.p[part] then box.p[part] = wtext; box.c = box.c + 1 end
+		if parts and box.c >= parts then
+			MP.wh_text = (dec(table.concat(box.p)):gsub(";", "\n"))
+			MP.wh_t = DCS.getRealTime(); MP.wh_box = nil; MP.ok = true
+			wh_next_t = 0
+		end
+		return
+	end
 	if msg:sub(1, 24) == "C-17 cargo server: ready" then
 		if not MP.ok then info("the server runs the C-17 cargo hook") end
 		MP.ok = true
@@ -1056,6 +1116,10 @@ local function chat_tap()
 	SHARED.tapped = true
 	local shown = C.onChatMessage
 	C.onChatMessage = function(msg, from, ...)
+		if type(msg) == "string" and msg:sub(1, 9) == "C-17 wh #" then
+			if SHARED.tap_on then pcall(callbacks.onChatMessage, msg, from) end
+			return
+		end
 		if SHARED.tap_on and type(msg) == "string" then
 			if msg:sub(1, 4) == "c17#" then
 				if role() == "server" and type(from) == "number" then pcall(mp_server_message, from, msg) end
@@ -1072,7 +1136,7 @@ end
 function callbacks.onSimulationFrame()
 	if not SHARED.driven then SHARED.frame_t = DCS.getRealTime() end
 	SHARED.tap_on = SHARED.driven and true or false
-	if SHARED.driven then pcall(chat_tap) end
+	pcall(chat_tap)
 	if not running then return end
 	local t = DCS.getRealTime()
 	if t < next_t then return end
