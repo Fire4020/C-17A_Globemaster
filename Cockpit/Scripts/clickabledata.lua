@@ -234,15 +234,18 @@ end
 
 -- MCK keyboards: pilot MCK 1 IP_MCK_L
 do
-	local keys = {"INIT_REF", "RTE", "DEP_ARR", "ATC", "VNAV", "FIX", "LEGS", "HOLD", "FMC_COMM", "PROG",
-	              "EXEC", "MENU", "NAV_RAD", "PREV_PAGE", "NEXT_PAGE"}
+	local keys = {"DIRECT", "PROG", "FLTPLN", "PRFM", "SKEXMIT", "EXEC", "SECPLN", "TOLD", "POSFIX", "MENU",
+	              "HFCC", "EMCON", "SCZERO", "MINUS", "PLUS"}
 	for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):gmatch(".") do keys[#keys + 1] = c end
 	for _i, k in ipairs({"DOT", "PLUS_MINUS", "SP", "DEL", "SLASH", "CLR"}) do keys[#keys + 1] = k end
+	local C17 = {DIRECT = "D->", FLTPLN = "FLT PLN", SKEXMIT = "SKE XMIT", SECPLN = "SEC PLN", POSFIX = "POS FIX",
+	             HFCC = "HF CC", EMCON = "EM CON", SCZERO = "SC ZERO", MINUS = "-", PLUS = "+"}
 	for n, k in ipairs(keys) do
 		local conn = (k == "PLUS_MINUS") and "PLUSMINUS" or k
-		elements["IP_MCK_L_" .. conn] = default_button(_("MCK " .. k:gsub("_", " ")), devices.MCD_1,
+		local tip = C17[k] or (k:gsub("_", " "))
+		elements["IP_MCK_L_" .. conn] = default_button(_("MCK " .. tip), devices.MCD_1,
 			device_commands["Button_" .. (29 + n)], 1109)
-		elements["IP_MCK_R_" .. conn] = default_button(_("MCK 2 " .. k:gsub("_", " ")), devices.MCD_1,
+		elements["IP_MCK_R_" .. conn] = default_button(_("MCK 2 " .. tip), devices.MCD_1,
 			device_commands["Button_" .. (299 + n)], 1109)
 	end
 end
