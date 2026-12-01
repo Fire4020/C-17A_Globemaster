@@ -118,7 +118,25 @@ local egt = {OIL_AMBIENT_C, OIL_AMBIENT_C, OIL_AMBIENT_C, OIL_AMBIENT_C}
 local EGT_IDLE, EGT_MAX = 420, 615
 local fused = {0, 0, 0, 0}
 
+local EGT_REM_S = 299
+local EX = {over = {0, 0, 0, 0},
+	start = {}, st = {}, min = {}, sec = {},
+	max = P("EGT_MAX"), max_st = P("EGT_MAX_ST"),
+	t_st = P("EGT_TIME_ST"), t_min = P("EGT_TIME_MIN"), t_sec = P("EGT_TIME_SEC"),
+	n1_show = P("ENG_N1_SHOW"), eec = {P("EEC_MODE_1"), P("EEC_MODE_2"), P("EEC_MODE_3"), P("EEC_MODE_4")}}
+for n = 1, 4 do
+	EX.start[n] = P("ENG_START_" .. n)
+	EX.st[n], EX.min[n], EX.sec[n] = P("EGT_TIME_ST_" .. n), P("EGT_TIME_MIN_" .. n), P("EGT_TIME_SEC_" .. n)
+end
+function EX.timer(t)
+	if t <= 0 then return 0, 0, 0 end
+	local shown = (t <= EGT_REM_S) and (EGT_REM_S - t) or (t - EGT_REM_S)
+	local st = (t <= EGT_REM_S) and 1 or ((t - EGT_REM_S < 300) and 2 or 3)
+	return st, math.floor(shown / 60), math.floor(shown % 60)
+end
+
 local function update_oil()
+	local hot, hot_st, hot_t = 0, 0, 0
 	for n = 1, 4 do
 		local n2 = math.max(0, p_n2[n]:get())
 		local press = math.min(250, n2 * 1.6)
@@ -144,13 +162,28 @@ local function update_oil()
 		egt[n] = egt[n] + (e_target - egt[n]) * math.min(1, DT / e_tau)
 		p_egt[n]:set(egt[n])
 		local egt_max = starting and 495 or 655
-		p_egts[n]:set(egt[n] >= egt_max and 2 or (egt[n] > 625 and 1 or 0))
+		local e_st = egt[n] >= egt_max and 2 or (egt[n] > 625 and 1 or 0)
+		p_egts[n]:set(e_st)
+		EX.start[n]:set(starting and 1 or 0)
+		EX.over[n] = (e_st > 0) and (EX.over[n] + DT) or 0
+		do
+			local st, m, sec = EX.timer(EX.over[n])
+			EX.st[n]:set(st); EX.min[n]:set(m); EX.sec[n]:set(sec)
+		end
+		if e_st > 0 then
+			hot = math.max(hot, egt[n]); hot_st = math.max(hot_st, e_st); hot_t = math.max(hot_t, EX.over[n])
+		end
 		local pph = math.floor(math.max(0, p_ff[n]:get()) * KG_TO_LB / 10 + 0.5) * 10
 		p_ffpph[n]:set(pph)
 		p_ffk[n]:set(math.floor(pph / 1000))      -- MFD: thousands (big digits)
 		p_ffr[n]:set(pph % 1000)                  --      last three digits (small)
 		fused[n] = fused[n] + math.max(0, p_ff[n]:get()) / 3600 * DT * KG_TO_LB   -- ENG_FF in kg/h
 		p_fused[n]:set(math.floor(fused[n] + 0.5))
+	end
+	do                                               -- the NORMAL format's MAX EGT and timer
+		EX.max:set(hot); EX.max_st:set(hot_st)
+		local st, m, sec = EX.timer(hot_t)
+		EX.t_st:set(st); EX.t_min:set(m); EX.t_sec:set(sec)
 	end
 	p_esd_pwr:set((esd_knob >= 0 and (p_batt:get() > 0.5 or p_dc:get() > 0.5)) and 1 or 0)
 	p_esd_sel:set(esd_knob == 1 and 2 or 1)
@@ -163,6 +196,13 @@ local function update_oil()
 	local rev = false
 	for k = 1, 4 do if p_rev_state[k]:get() > 0.5 then rev = true end end
 	p_rtg_show:set((rating < limit - 0.005 and not rev) and 1 or 0)
+	do
+		local n1 = false
+		for k = 1, 4 do
+			if p_rev_state[k]:get() > 1.5 or math.floor(EX.eec[k]:get() + 0.5) == 1 then n1 = true end
+		end
+		EX.n1_show:set(n1 and 1 or 0)
+	end
 	-- MAX thrust time
 	local above_int = false
 	local int_now = limit_of(2)

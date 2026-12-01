@@ -173,7 +173,7 @@ fonts["afcs_lcd"]  = {fontdescription["wacs_font"], 10, {200, 200, 200, 255}}
 fonts["seg_ghost"] = {fontdescription["c17_seg_font"], 10, {4, 12, 7, 255}}       -- unlit "888" (very dim)
 
 -- HUD (head-up display)
-materials["hud_green"] = {2, 255, 20, 255}
+materials["hud_green"] = {4, 255, 16, 255}
 materials["hud_mask_dbg"] = {0, 255, 0, 40}     -- debug: visible clip masks
 do
 	local chars = {}
@@ -293,7 +293,7 @@ fontdescription["c17_hud_stroke"] = {
 		[95] = {126, "c126"},
 	},
 }
-fonts["hud_stroke"] = {fontdescription["c17_hud_stroke"], 10, {2, 255, 20, 255}}     -- = hud_green
+fonts["hud_stroke"] = {fontdescription["c17_hud_stroke"], 10, {4, 255, 16, 255}}     -- = hud_green
 
 textures["c17_hud_knt"] = {"c17_hud_knt.dds", materials["hud_green"]}
 textures["c17_hud_alt"] = {"c17_hud_alt.dds", materials["hud_green"]}

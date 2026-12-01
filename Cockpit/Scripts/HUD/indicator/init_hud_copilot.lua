@@ -5,8 +5,8 @@ indicator_type = indicator_types.COLLIMATOR
 purposes       = {render_purpose.GENERAL, render_purpose.HUD_ONLY_VIEW}
 
 shaderLineParamsUpdatable  = true
-shaderLineDefaultThickness = 0.6
-shaderLineDefaultFuzziness = 0.5
+shaderLineDefaultThickness = 1.1
+shaderLineDefaultFuzziness = 0.65
 shaderLineDrawAsWire       = false
 shaderLineUseSpecularPass  = false
 

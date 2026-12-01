@@ -15,6 +15,11 @@ for i = 41, 72 do
 		CMD[c] = {i, pn}; dev:listen_command(c)
 	end
 end
+local MCD_NAV = {}                                     -- MCD NAV / IFF pages: Button_201 .. 206
+for i = 201, 206 do
+	local c = device_commands["Button_" .. i]
+	MCD_NAV[c] = i; dev:listen_command(c)
+end
 local MCD_CMD = {}                                     -- MCD radio pages: Button_101 .. 158
 for i = 101, 158 do
 	if i % 10 >= 1 and i % 10 <= 8 then
@@ -58,8 +63,8 @@ local R = {
 	        mls_ch = 500, act_mls_ch = 500, crs = 0},
 	NAV2 = {kind = "nav", act = 109500, stby = 112000, mls = false, act_mls = false,
 	        mls_ch = 500, act_mls_ch = 500, crs = 0},
-	TAC  = {kind = "tac", act = 71, stby = 29, y = false, act_y = false, mode = 2, crs = 0},  -- mode 1 REC 2 T/R 3 A/REC 4 AT/R
-	ADF  = {kind = "adf", act = 375, stby = 1000, ant = false},
+	TAC  = {kind = "tac", act = 71, stby = 29, y = false, act_y = false, mode = 2, crs = 0, off = false},  -- mode 1 REC 2 T/R 3 A/REC 4 AT/R
+	ADF  = {kind = "adf", act = 375, stby = 1000, ant = false, off = false},
 	IFF  = {kind = "iff", act = 4543, stby = 3703, m1_act = 43, m1_stby = 21,   -- M1: 2 digits (0-7, 0-3)
 	        standby = true, emerg = false, view = "M3A"},
 }
@@ -263,9 +268,9 @@ local function msk(n)
 	elseif lbl == L.MUTE then r.mute = not r.mute
 	elseif lbl == L.VL   then r.mls = false
 	elseif lbl == L.MLS  then r.mls = true
-	elseif lbl >= L.REC and lbl <= L.ATR then r.mode = lbl - L.REC + 1
-	elseif lbl == L.ADF  then r.ant = false
-	elseif lbl == L.ANT  then r.ant = true
+	elseif lbl >= L.REC and lbl <= L.ATR then r.mode = lbl - L.REC + 1; r.off = false
+	elseif lbl == L.ADF  then r.ant = false; r.off = false
+	elseif lbl == L.ANT  then r.ant = true; r.off = false
 	elseif lbl == L.SN   then                              -- STB <-> NML (or EMR)
 		r.standby = not r.standby
 	elseif lbl == L.M3A  then r.view = "M3A"
@@ -360,12 +365,25 @@ local function refresh_display()
 	out(PFX .. "ANN_EMERG", (I.emerg and ident_time <= 0) and 1 or 0)
 end
 
+local p_emc = {}
+local function emcon(n)
+	p_emc[n] = p_emc[n] or get_param_handle(n)
+	return (tonumber(p_emc[n]:get()) or 0) > 0.5
+end
+local function tac_eff()
+	local t = R.TAC
+	if t.off then return 0 end
+	if emcon("EMCON_TAC") and (t.mode == 2 or t.mode == 4) then return t.mode - 1 end
+	return t.mode
+end
+local emc_sig = nil
 local function refresh()
+	emc_sig = (emcon("EMCON_TAC") and 1 or 0) + (emcon("EMCON_IFF") and 2 or 0)
 	local s0, p0 = sel, PFX
 	for _i, pan in ipairs(PANELS) do sel, PFX = pan.sel, pan.pfx; refresh_display() end
 	sel, PFX = s0, p0
 	local I = R.IFF
-	out("CNC_IFF_STB",   I.standby and 1 or 0)
+	out("CNC_IFF_STB",   (I.standby or emcon("EMCON_IFF")) and 1 or 0)
 	out("CNC_IFF_IDENT", ident_time > 0 and 1 or 0)
 
 	local function on(r2, key)
@@ -405,7 +423,9 @@ local function refresh()
 	out("CNC_VL_MHZ",   R.NAV1.act / 1000); out("CNC_VL2_MHZ", R.NAV2.act / 1000)
 	out("CNC_VL_CRS",   R.NAV1.crs); out("CNC_VL2_CRS", R.NAV2.crs)
 	out("CNC_TAC_CHAN", R.TAC.act);  out("CNC_TAC_Y", R.TAC.act_y and 1 or 0); out("CNC_TAC_CRS", R.TAC.crs)
-	out("CNC_TAC_MODE", R.TAC.mode)
+	out("CNC_TAC_MODE", tac_eff())
+	out("CNC_TAC_SEL", R.TAC.off and 0 or R.TAC.mode)
+	out("CNC_ADF_MODE", R.ADF.off and 0 or (R.ADF.ant and 1 or 2))
 	out("CNC_ADF_KHZ",  R.ADF.act)
 	out("CNC_IFF_CODE", I.emerg and 7700 or I.act)
 end
@@ -463,6 +483,7 @@ local function apply_cartridge(cart)
 		if cart.IFF.standby ~= nil then R.IFF.standby = cart.IFF.standby and true or false end
 	end
 	if cart.waypoints then DTC.publish_route(cart) end
+	if DTC.publish_da then DTC.publish_da(cart) end
 	out("DTC_LOADED", 1)
 end
 
@@ -559,9 +580,27 @@ local function panel_command(pan, n, value)
 	end
 end
 
+local function mcd_nav(n, value)
+	local v = math.floor((value or 0) + 0.5)
+	if n == 201 then
+		if v == 0 then R.TAC.off = true elseif v >= 1 and v <= 4 then R.TAC.mode, R.TAC.off = v, false end
+	elseif n == 202 then
+		if v == 0 then R.ADF.off = true elseif v == 1 or v == 2 then R.ADF.ant, R.ADF.off = (v == 1), false end
+	elseif n == 203 then R.IFF.standby = (v ~= 0)
+	elseif n == 204 then
+		local s = string.format("%04d", v)
+		if v >= 0 and v <= 7777 and not s:find("[89]") then R.IFF.act = v end
+	elseif n == 205 then R.IFF.emerg = not R.IFF.emerg
+	elseif n == 206 then
+		local ch = v % 1000
+		if ch >= 1 and ch <= 126 then R.TAC.act, R.TAC.act_y = ch, v >= 1000 end
+	end
+end
+
 function SetCommand(command, value)
 	crew.touch()
 	if MCD_CMD[command] then mcd_radio(MCD_CMD[command], value); refresh(); return end
+	if MCD_NAV[command] then mcd_nav(MCD_NAV[command], value); refresh(); return end
 	local c = CMD[command]
 	if not c then return end
 	local pan = PANELS[c[2]]
@@ -700,6 +739,8 @@ function update()
 	local bsig = 0
 	for i, key in ipairs(RADIO_ORDER) do if radio_bus(key) then bsig = bsig + 2 ^ i end end
 	if bsig ~= radio_bus_sig then radio_bus_sig = bsig; refresh() end
+	-- the MCD's emitter control changing the TACAN / IFF
+	if (emcon("EMCON_TAC") and 1 or 0) + (emcon("EMCON_IFF") and 2 or 0) ~= emc_sig then refresh() end
 
 	if ident_time > 0 then
 		ident_time = math.max(0, ident_time - DT)

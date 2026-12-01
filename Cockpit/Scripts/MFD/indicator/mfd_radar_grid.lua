@@ -5,7 +5,7 @@ function mfd_radar_texture(clip, material)
 	local e = CreateElement "ceTexPoly"
 	e.name           = MFD_PREFIX .. "_wxr_texture"
 	e.material       = (material or "mfd_wxr_radar") .. ((MFD_SIDE == 2) and "_r" or "")
-	e.vertices       = {{-0.98, 0.84}, {0.98, 0.84}, {0.98, -0.84}, {-0.98, -0.84}}
+	e.vertices       = {{-1.0, 0.94}, {1.0, 0.94}, {1.0, -0.94}, {-1.0, -0.94}}
 	e.indices        = {0, 1, 2, 2, 3, 0}
 	e.tex_coords     = {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
 	e.init_pos       = {0, 0, 0}
@@ -13,11 +13,11 @@ function mfd_radar_texture(clip, material)
 	local c = clip(nil)
 	e.h_clip_relation, e.level = c.h_clip_relation, c.level
 	Add(e)
-	mfd_dim_layers("MFD_" .. MFD_NUM .. "_BKG_DIM", -0.98, 0.98, -0.84, 0.84,
+	mfd_dim_layers("MFD_" .. MFD_NUM .. "_BKG_DIM", -1.0, 1.0, -0.94, 0.94,
 	               {h_clip_relation = c.h_clip_relation, level = c.level})
 end
 
-local ANN = {"WX", "MAP1", "MAP2", "BCN WX", "BCN MAP1", "BCN MAP2", "BCN", "RDR FAIL", "TAWS"}
+local ANN = {"WX", "MAP1", "MAP2", "BCN WX", "BCN MAP1", "BCN MAP2", "BCN", "RDR FAIL", "TAWS", "TAWS TAC", "TAWS RWY"}
 function mfd_radar_status(x, y, align, sx, sy)
 	local SMD = mfd_textdef(0.040)
 	for v, s in ipairs(ANN) do

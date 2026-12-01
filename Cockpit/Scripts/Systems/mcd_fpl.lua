@@ -817,6 +817,70 @@ function M.told_parse(sp, wind_dir, cur)
 	return {icao = apt.icao, rwy = e.id}
 end
 
+local function insert_dep(m, e)
+	local d = M.da
+	local la, lo = offset(e.lat, e.lon, e.hdg, (e.len > 0 and e.len / 6076.12 or 0) + d.dep_dist)
+	local w = new_point(la, lo); w.name = "DEP"
+	w.alt = math.floor((e.elev + 1500) / 100 + 0.5) * 100
+	table.insert(m.rt, 2, w)
+	if m.active > 2 then m.active = m.active + 1 end
+end
+local function insert_arr(m, e)
+	local d = M.da
+	local gp = M.des_angle
+	local la, lo = offset(e.lat, e.lon, (e.hdg + 180) % 360, d.faf_dist)
+	local faf = new_point(la, lo); faf.name = "FAF"
+	faf.alt = math.floor((e.elev + d.faf_dist * 6076.12 * math.tan(gp * D2R)) / 100 + 0.5) * 100
+	local thr = new_point(e.lat, e.lon)
+	thr.name = ("RW" .. e.id):sub(1, 6); thr.alt = math.floor(e.elev + 50); thr.fo = true
+	local n = #m.rt
+	local a = M.arr_airport()
+	if a and m.rt[n] and dist_crs(m.rt[n].lat, m.rt[n].lon, a.lat, a.lon) < 5 then
+		m.rt[n] = thr
+		table.insert(m.rt, n, faf)
+		if m.active > n then m.active = n end
+	else
+		m.rt[#m.rt + 1] = faf; m.rt[#m.rt + 1] = thr
+	end
+end
+
+function M.plan_da()
+	local s = pstr("DTC_WPT_DA")
+	if s == "" then return end
+	local v = {}
+	for f in s:gmatch("[^|]+") do v[#v + 1] = f end
+	if #v < 8 then return end
+	local function code(k) local x = v[k]; if x and x ~= "-" then return x end return nil end
+	local d = M.da
+	DB.load()
+	d.dep_apt, d.dep_rwy, d.arr_apt, d.arr_rwy = nil, nil, nil, nil
+	local dep, arr = code(1), code(3)
+	if dep and DB.airport(dep) then d.dep_apt = dep end
+	if arr and DB.airport(arr) then d.arr_apt = arr end
+	if not dep or d.dep_apt then
+		local a, r = M.dep_airport(), code(2)
+		if a and r and DB.runway(a, r) then d.dep_rwy = r:gsub("^RW", "") end
+	end
+	if not arr or d.arr_apt then
+		local a, r = M.arr_airport(), code(4)
+		if a and r and DB.runway(a, r) then d.arr_rwy = r:gsub("^RW", "") end
+	end
+	local dd, fd = tonumber(v[7]), tonumber(v[8])
+	if dd and dd >= 1 and dd <= 30 then d.dep_dist = dd end
+	if fd and fd >= 1 and fd <= 30 then d.faf_dist = fd end
+	if #M.rt < 1 then return end
+	local has = {}
+	for _i, w in ipairs(M.rt) do has[w.name or ""] = true end
+	if v[5] == "1" and not has.DEP and d.dep_rwy then
+		local e = M.dep_runway()
+		if e then insert_dep(M, e) end
+	end
+	if v[6] == "1" and not has.FAF and d.arr_rwy then
+		local e = M.arr_runway()
+		if e then insert_arr(M, e) end
+	end
+end
+
 function M.da_lsk(k, sp)
 	local d = M.da
 	if k == 1 or k == 3 then
@@ -838,32 +902,14 @@ function M.da_lsk(k, sp)
 		local e = M.dep_runway()
 		if not e or #shown() < 1 then return "bad" end
 		local m = start_mod()
-		local la, lo = offset(e.lat, e.lon, e.hdg, (e.len > 0 and e.len / 6076.12 or 0) + d.dep_dist)
-		local w = new_point(la, lo); w.name = "DEP"
-		w.alt = math.floor((e.elev + 1500) / 100 + 0.5) * 100
-		table.insert(m.rt, 2, w)
-		if m.active > 2 then m.active = m.active + 1 end
+		insert_dep(m, e)
 		m.changed = true
 		return 80
 	elseif k == 11 then
 		local e = M.arr_runway()
 		if not e or #shown() < 1 then return "bad" end
 		local m = start_mod()
-		local gp = M.des_angle
-		local la, lo = offset(e.lat, e.lon, (e.hdg + 180) % 360, d.faf_dist)
-		local faf = new_point(la, lo); faf.name = "FAF"
-		faf.alt = math.floor((e.elev + d.faf_dist * 6076.12 * math.tan(gp * D2R)) / 100 + 0.5) * 100
-		local thr = new_point(e.lat, e.lon)
-		thr.name = ("RW" .. e.id):sub(1, 6); thr.alt = math.floor(e.elev + 50); thr.fo = true
-		local n = #m.rt
-		local a = M.arr_airport()
-		if a and m.rt[n] and dist_crs(m.rt[n].lat, m.rt[n].lon, a.lat, a.lon) < 5 then
-			m.rt[n] = thr
-			table.insert(m.rt, n, faf)
-			if m.active > n then m.active = n end
-		else
-			m.rt[#m.rt + 1] = faf; m.rt[#m.rt + 1] = thr
-		end
+		insert_arr(m, e)
 		m.changed = true
 		return 80
 	end
@@ -1160,7 +1206,7 @@ local function tuned(out, la, lo)
 	local want = {
 		{f = pnum("CNC_VL_MHZ"), crs = pnum("CNC_VL_CRS"), vor = true},
 		{f = pnum("CNC_VL2_MHZ"), crs = pnum("CNC_VL2_CRS"), vor = true},
-		{f = pnum("CNC_TAC_CHAN"), crs = pnum("CNC_TAC_CRS"), vor = false},
+		{f = (pnum("CNC_TAC_MODE") > 0.5) and pnum("CNC_TAC_CHAN") or 0, crs = pnum("CNC_TAC_CRS"), vor = false},
 	}
 	local parts = {}
 	for slot, wnt in ipairs(want) do
@@ -1291,6 +1337,9 @@ end
 function M.update(out)
 	local gen = pnum("DTC_WPT_GEN")
 	if gen ~= M.gen_seen then M.gen_seen = gen; reload() end
+	-- a cartridge LOAD's departure / arrival (after its route, above)
+	local dgen = pnum("DTC_DA_GEN")
+	if dgen ~= (M.da_gen_seen or 0) then M.da_gen_seen = dgen; M.plan_da() end
 	local la, lo = own_latlon()
 	nav_near(out, la, lo)
 	tuned(out, la, lo)
@@ -1417,8 +1466,21 @@ function M.update(out)
 		if not h then h = get_param_handle(q .. "NAME"); M.name_h[i] = h end
 		if M.name_set[i] ~= p.name then h:set(p.name); M.name_set[i] = p.name end
 		out(q .. "SYM", AD.symbol(p))                -- 0 star, 1 square (IP), 2 triangle (drop)
+		out(q .. "ALT", p.alt or 0); out(q .. "SPD", p.spd or 0)   -- its constraints (map: MFC DATA)
 	end
 	out("FPL_ACTIVE", mact); out("MCD_FPL_ACTIVE", mact)
+	do
+		local h = M.hold
+		local w = h and mrt[h.fix]
+		if w and w.x then
+			local gs = math.max(140, M.gs or 0)
+			out("FPL_HOLD_X", w.x); out("FPL_HOLD_Z", w.z)
+			out("FPL_HOLD_CRS", h.crs); out("FPL_HOLD_TURN", h.turn)
+			out("FPL_HOLD_R", gs * gs / (68625 * math.tan(M.opt.bank * D2R)))
+			out("FPL_HOLD_L", math.max(2, gs * h.mins / 60))
+		end
+		out("FPL_HOLD_ON", (w and w.x) and 1 or 0)
+	end
 	out("FPL_MOD", M.mod and 1 or 0)
 	if M.mod then
 		local r = M.mod.rt
@@ -1575,6 +1637,7 @@ function M.update(out)
 	local fuel = pnum("FUEL_TOTAL_LB")
 	local ff = 0
 	for e = 1, 4 do ff = ff + pnum("ENG_FF_PPH_" .. e) end
+	ff = ff * (1 + pnum("TOLD_FF_FACTOR") / 100)                 -- PERF FACTORS fuel flow factor (%)
 	local function at(i, p)
 		local on = M.rt[i] ~= nil and D[i] ~= nil
 		out(p .. "_ON", on and 1 or 0)
@@ -1722,6 +1785,13 @@ function M.update(out)
 	if not M.da_t or M.da_t > 1 then
 		M.da_t = 0
 		local da, aa, dr, ar = M.dep_airport(), M.arr_airport(), M.dep_runway(), M.arr_runway()
+		for n, e in pairs({[1] = dr or false, [2] = ar or false}) do
+			local q = "FPL_RWY" .. n .. "_"
+			local rx, rz
+			if e and e.lat then rx, rz = lo_xz(e.lat, e.lon) end
+			out(q .. "ON", rx and 1 or 0)
+			if rx then out(q .. "X", rx); out(q .. "Z", rz); out(q .. "HDG", e.hdg or 0); out(q .. "LEN", e.len or 0) end
+		end
 		out("MCD_DA_DEP_ON", da and 1 or 0); out("MCD_DA_DEP_ELEV", da and da.elev or 0)
 		out("MCD_DA_DEPR_ON", dr and 1 or 0); out("MCD_DA_DEP_LEN", dr and dr.len or 0)
 		out("MCD_DA_DEP_HDG", dr and (dr.hdg + mv + 360) % 360 or 0)

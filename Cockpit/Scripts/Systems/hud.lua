@@ -96,7 +96,10 @@ local function nav_src()
 		local p = "NAVC_" .. slot .. "_"
 		local ok, d = ns(p .. "OK") > 0.5, ns(p .. "DIST")
 		local deg = math.deg(math.atan2(ns(p .. "XTK"), math.max(d, 0.1)))
-		return slot, ns(p .. "CRS"), ok, ncl(-deg / 5, -2.2, 2.2), d
+		local tm = ns("CNC_TAC_MODE")
+		local dme = (slot == 1 and ns("EMCON_DME1") < 0.5) or (slot == 2 and ns("EMCON_DME2") < 0.5)
+		            or (slot == 3 and (tm == 2 or tm == 4))
+		return slot, ns(p .. "CRS"), ok, ncl(-deg / 5, -2.2, 2.2), d, dme
 	end
 	if sel == 3 then return 5, 0, false, 0, 0 end
 	return 0, fd("FMS_DTK"), fd("FMS_XTK_OK") > 0.5, ncl(-fd("FMS_XTK") / 1.0, -2.2, 2.2), nil
@@ -113,6 +116,58 @@ local PFD_WIN_X, PFD_WIN_Y = 16, 15
 local AOA0 = -2
 local P_SPD, vsho = {}, nil
 local mins_below, mins_t = false, 0
+local PX = {gs_prev = nil, acc_f = 0, slow_along = nil, slow_t = 0}
+function PX.hud_msg(out, t)
+	PX.mh = PX.mh or {}
+	local function n(p)
+		PX.mh[p] = PX.mh[p] or get_param_handle(p)
+		return tonumber(PX.mh[p]:get()) or 0
+	end
+	local warn = math.floor(n("PFD_WARN") + 0.5)          -- 1 ALS 2 TERRAIN 3 WINDSHEAR 4 EOCS
+	local code, flash = 0, true
+	if warn >= 1 and warn <= 3 then code = warn
+	elseif n("TCAS_RA_ON") > 0.5 then code = 4
+	elseif warn == 4 then code = 5
+	else
+		flash = false
+		local ad, mins = math.floor(n("PFD_AD_MSG") + 0.5), math.floor(n("PFD_MINS_ANN") + 0.5)
+		if n("HUD_NO_TAXI") > 0.5 then code = 6
+		elseif ad >= 1 and ad <= 4 then code = 6 + ad
+		elseif mins >= 1 and mins <= 3 then code = 10 + mins end
+	end
+	out("HUD_MSG", code)
+	out("HUD_MSG_VIS", (not flash or math.floor(t * 4) % 2 == 0) and 1 or 0)
+end
+PX.href_h = get_param_handle("MFCP_1_HDGREF")
+PX.hdgref_h = get_param_handle("PFD_HDG_REF")
+function PX.ref_off(mag)
+	local ref = math.floor((tonumber(PX.href_h:get()) or 0) + 0.5)
+	if ref < 0 or ref > 2 then ref = 0 end
+	PX.hdgref_h:set(ref)
+	PX.mv_h = PX.mv_h or get_param_handle("MAGVAR_MAN")
+	local man = (tonumber(PX.mv_h:get()) or 0) > 0.5
+	if ref == 0 and not man then return 0 end
+	local B = get_base_data and get_base_data()
+	local okh, th = pcall(function() return B.getHeading() end)
+	if not okh or not th then return 0 end
+	local tru = ((2 * math.pi - th) * 180 / math.pi) % 360        -- getHeading() counts counter-clockwise
+	if ref == 0 then
+		local mv = tonumber(get_param_handle("MAGVAR_DEG"):get()) or 0
+		return ((tru - mv - mag + 540) % 360) - 180
+	end
+	local off = ((tru - mag + 540) % 360) - 180
+	if ref == 2 and lo_to_geo_coords then
+		local okc, x, _y, z = pcall(function() return B.getSelfCoordinates() end)
+		if okc and x then
+			local ok, g = pcall(lo_to_geo_coords, x, z)
+			if ok and type(g) == "table" then
+				local lat, lon = g.lat or g[1] or 0, g.lon or g[2] or 0
+				off = off + ((lat >= 0) and -lon or lon)
+			end
+		end
+	end
+	return off
+end
 local hdgsel_prev, hdgsel_t = nil, 0
 local BACKSIDE_KT = 140
 local clock, ias_prev, ias_acc = 0, nil, 0
@@ -239,6 +294,41 @@ function update()
 		mins_below = below
 		mins_t = math.max(0, mins_t - DT)
 		out("PFD_MINS_ANN", mins_t > 0 and 1 or 0)
+		local baro = (tonumber(get_param_handle("AFCS_RABA_L"):get()) or 0) < 0.5
+		out("PFD_AREF_ON", (mins >= 0 and baro) and 1 or 0)
+		out("PFD_AREF_FT", clamp(mins - alt, -3000, 3000)); out("PFD_AREF_LTR", 2)
+	end
+	do
+		do
+			local along
+			if adp("AD_SLOW_ON") > 0.5 then
+				local okc, ox, _oy, oz = pcall(function() return S.getSelfCoordinates() end)
+				if okc and ox then
+					local dx, dz = ox - adp("AD_SLOW_X"), oz - adp("AD_SLOW_Z")
+					local ux, uz = adp("AD_SLOW_DX"), adp("AD_SLOW_DZ")
+					local a, l = dx * ux + dz * uz, math.abs(-dx * uz + dz * ux)
+					if l < 5556 then along = a end
+				end
+			end
+			if along and PX.slow_along and PX.slow_along < 0 and along >= 0 then PX.slow_t = 10 end
+			PX.slow_along = along
+			PX.slow_t = math.max(0, PX.slow_t - DT)
+		end
+		local msg, ttg = 0, 0
+		if adp("AD_GREEN") > 0.5 then msg = 3
+		elseif adp("AD_RED") > 0.5 then msg = 4
+		elseif adp("AD_ON") > 0.5 and math.floor(adp("AD_STATE") + 0.5) == 2 then
+			ttg = adp("AD_TGO")
+			if ttg > 0 and ttg <= 60 then msg = 2 end
+		end
+		if msg == 0 and PX.slow_t > 0 then msg = 1 end
+		out("PFD_AD_MSG", msg); out("PFD_AD_TTG", math.ceil(ttg))
+		local spcl = 0
+		if adp("TCAS_RA_ON") > 0.5 then
+			spcl = ({[1] = 2, [2] = 3, [3] = 4})[math.floor(adp("TCAS_RA_TXT") + 0.5)] or 0
+		elseif adp("TCAS_TA") > 0.5 then spcl = 1 end
+		out("PFD_SPCL", spcl)
+		PX.hud_msg(out, clock)
 	end
 	out("HUD_IAS", ias)
 	out("HUD_ALT", alt)
@@ -273,7 +363,7 @@ function update()
 			local r = math.max(0.05, (aoa - AOA0) / (a_st - AOA0))
 			local v = 1.1 * ias * math.sqrt(math.min(r, 4))
 			vsho = vsho and (vsho + (v - vsho) * math.min(1, DT * 1.5)) or v
-			out("PFD_SHK_KT", clamp(vsho - ias, -80, 80))
+			out("PFD_SHK_KT", clamp(vsho - ias, -150, 150))
 		else vsho = nil end
 		out("PFD_SHK_ON", shk_on and 1 or 0)
 		-- maximum allowable airspeed
@@ -289,16 +379,16 @@ function update()
 		if pv("SLATS_POS") > 0.02 then vmax = math.min(vmax, 280, mlim(0.62)) end
 		if pv("GEAR_POS") > 0.02 then vmax = math.min(vmax, 250) end          -- VLE (cockpit_sounds.lua)
 		out("AFCS_VMAX", vmax); out("AFCS_VMIN", (shk_on and vsho) or 0)
-		out("PFD_VMAX_KT", clamp(vmax - ias, -80, 80))
+		out("PFD_VMAX_KT", clamp(vmax - ias, -150, 150))
 		out("PFD_VMAX_ST", (ias >= vmax) and 2 or 1)
 		out("PFD_IAS_RED", (ias >= vmax) and 1 or 0)
 		-- bugs
-		local vr = pv("TOLD_TO_VR")
+		local vr = pv("TOLD_VROT")
 		out("PFD_BUG_R_ON", (wow and vr > 40) and 1 or 0)
-		out("PFD_BUG_R_KT", clamp(vr - ias, -80, 80))
+		out("PFD_BUG_R_KT", clamp(vr - ias, -150, 150))
 		local vapp = (det >= 3.5) and pv("TOLD_LF_VREF") or pv("TOLD_L34_VREF")
 		out("PFD_BUG_A_ON", ((not wow) and det >= 2.5 and vapp > 40) and 1 or 0)
-		out("PFD_BUG_A_KT", clamp(vapp - ias, -80, 80))
+		out("PFD_BUG_A_KT", clamp(vapp - ias, -150, 150))
 		local slats = pv("SLATS_POS") > 0.02
 		local cfg = (det >= 3.5) and 1.0 or ((det >= 2.5) and 1.05 or ((det >= 1.5 and flaps) and 1.12 or (slats and 1.25 or 1.40)))
 		local vs_now = (shk_on and vsho) and vsho / 1.1 or nil
@@ -306,10 +396,41 @@ function update()
 		local vf = vs_now and 1.2 * vs_now * 1.25 / cfg or 0
 		local vsr = vs_now and 1.2 * vs_now * 1.40 / cfg or 0
 		local vm = vs_now and 1.3 * vs_now or 0
-		out("PFD_BUG_F_ON", (vs_now and flaps) and 1 or 0); out("PFD_BUG_F_KT", clamp(vf - ias, -80, 80))
-		out("PFD_BUG_S_ON", (vs_now and ext) and 1 or 0);   out("PFD_BUG_S_KT", clamp(vsr - ias, -80, 80))
+		out("PFD_BUG_F_ON", (vs_now and flaps) and 1 or 0); out("PFD_BUG_F_KT", clamp(vf - ias, -150, 150))
+		out("PFD_BUG_S_ON", (vs_now and ext) and 1 or 0);   out("PFD_BUG_S_KT", clamp(vsr - ias, -150, 150))
 		local m_dup = ext and (math.abs(vm - vf) < 2 or math.abs(vm - vsr) < 2)
-		out("PFD_BUG_M_ON", (vs_now and not m_dup) and 1 or 0); out("PFD_BUG_M_KT", clamp(vm - ias, -80, 80))
+		out("PFD_BUG_M_ON", (vs_now and not m_dup) and 1 or 0); out("PFD_BUG_M_KT", clamp(vm - ias, -150, 150))
+		local vgo = pv("TOLD_VGO")
+		if vr > 40 and vgo > vr then vgo = vr end
+		local g_on = wow and vgo > 40 and pv("TOLD_VGO_OK") > 0.5
+		out("PFD_BUG_G_ON", g_on and 1 or 0); out("PFD_BUG_G_KT", clamp(vgo - ias, -150, 150))
+		if g_on and math.abs(vgo - vr) < 0.5 then out("PFD_BUG_R_ON", 0) end
+		local vc = pv("TOLD_VMCO")
+		local c_on = pv("AFCS_TOGA") > 0.5 and vc > 40
+		out("PFD_BUG_C_ON", c_on and 1 or 0); out("PFD_BUG_C_KT", clamp(vc - ias, -150, 150))
+		do
+			local list = {}
+			local function add(id, on, v) if on and math.abs(v - ias) > 38 then list[#list + 1] = {id, v} end end
+			add("G", g_on, vgo)
+			add("C", c_on, vc)
+			add("R", wow and vr > 40 and not (g_on and math.abs(vgo - vr) < 0.5), vr)
+			add("A", (not wow) and det >= 2.5 and vapp > 40, vapp)
+			add("F", vs_now and flaps, vf); add("S", vs_now and ext, vsr); add("M", vs_now and not m_dup, vm)
+			table.sort(list, function(a, b) return a[2] < b[2] end)
+			local row = {}
+			for i, b in ipairs(list) do if i <= 3 then row[b[1]] = i; out("PFD_STK_" .. b[1] .. "_KT", b[2]) end end
+			for _i, id in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do out("PFD_STK_" .. id, row[id] or 0) end
+			local all = {}
+			local function add1(id, on, v) if on then all[#all + 1] = {id, v} end end
+			add1("G", g_on, vgo); add1("C", c_on, vc)
+			add1("R", wow and vr > 40 and not (g_on and math.abs(vgo - vr) < 0.5), vr)
+			add1("A", (not wow) and det >= 2.5 and vapp > 40, vapp)
+			add1("F", vs_now and flaps, vf); add1("S", vs_now and ext, vsr); add1("M", vs_now and not m_dup, vm)
+			table.sort(all, function(a, b) return a[2] < b[2] end)
+			local row1 = {}
+			for i, b in ipairs(all) do if i <= 5 then row1[b[1]] = i; out("HUD_STK1_" .. b[1] .. "_KT", b[2]) end end
+			for _i, id in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do out("HUD_STK1_" .. id, row1[id] or 0) end
+		end
 	end
 	P_SPD.SPD_SEL = P_SPD.SPD_SEL or get_param_handle("SPD_SEL")
 	P_SPD.ALT_SEL = P_SPD.ALT_SEL or get_param_handle("ALT_SEL")
@@ -322,7 +443,9 @@ function update()
 		hdgsel_t = math.max(0, (hdgsel_t or 0) - DT)
 		out("PFD_HDGSEL_CHG", hdgsel_t > 0 and 1 or 0)
 	end
-	out("HUD_HDG", hdg)
+	local href = PX.ref_off(hdg)                           -- heading reference (above PX)
+	local hdg_d = (hdg + href) % 360                       -- the heading as shown
+	out("HUD_HDG", hdg_d)
 
 	out("HUD_VS_PTR", math.max(-2.3, math.min(2.3, vs / 1000 * 0.92)))
 	local d = ((P_HDGSEL:get() - hdg + 540) % 360) - 180
@@ -387,6 +510,26 @@ function update()
 		out("ND_TRK_OK", trk_ok and 1 or 0); out("ND_TRK_REL", rel)
 		out("ND_DA", math.min(90, math.abs(rel))); out("ND_DA_R", (rel >= 0) and 1 or 0)
 		out("ND_GS", gs_kt)
+		do
+			local a = PX.gs_prev and (gs_kt - PX.gs_prev) / 0.2 or 0
+			PX.gs_prev = gs_kt
+			PX.acc_f = PX.acc_f + (a - PX.acc_f) * 0.3
+			out("PFD_ACCEL_ON", gs_kt > 30 and 1 or 0)
+			out("PFD_ACCEL", clamp(PX.acc_f / 4, -1, 1))
+			local d = gs_kt - ias
+			local mode = fd("AFCS_APPR") > 0.5 or ns("AFCS_AD") > 0.5
+			out("PFD_GSREF_ON", (mode and p_wow:get() < 0.5 and math.abs(d) < 38) and 1 or 0)
+			out("PFD_GSREF_KT", d)
+		end
+		do
+			local st, tgo = math.floor(ns("AD_STATE") + 0.5), ns("AD_TGO")
+			local on = ns("AD_ON") > 0.5 and (((st == 1 or st == 2) and tgo <= 60) or st == 3)
+			out("ND_AD_TMR_ON", on and 1 or 0); out("ND_AD_TMR_ACT", on and 1 or 0)
+			out("ND_AD_TMR_MIN", math.floor(tgo / 60)); out("ND_AD_TMR_SEC", math.floor(tgo % 60))
+			local bcn = ns("TAC_AA_ON") > 0.5 and ns("TAC_AA_DME_OK") > 0.5
+			out("ND_BCN_RNG_ON", bcn and 1 or 2); out("ND_BCN_RNG", bcn and math.min(300, ns("TAC_AA_DME")) or 0)
+			out("PFD_RA_FAIL", (ns("EMCON_RA1") > 0.5 and ns("EMCON_RA2") > 0.5) and 1 or 0)
+		end
 		local tas = get("getTrueAirSpeed", 0) or 0
 		local wind_ok = p_wow:get() < 0.5 and tas * 1.943844 > 60
 		local ch, sh = math.cos(th), math.sin(th)
@@ -398,13 +541,14 @@ function update()
 		out("ND_XW", math.min(299, math.abs(xw))); out("ND_XW_R", (xw >= 0) and 1 or 0)
 		out("ND_HT_ON", (wind_ok and math.abs(ht) >= 4) and 1 or 0)
 		out("ND_XW_ON", (wind_ok and math.abs(xw) >= 4) and 1 or 0)
-		local nsrc, ncrs, nok, ndev, ndist = nav_src()
+		local nsrc, ncrs, nok, ndev, ndist, ndme = nav_src()
 		local act_on = p_act_on:get() > 0.5
-		out("ND_SRC", nsrc); out("ND_DTK", (ncrs % 360 == 0) and 360 or ncrs % 360)
+		local ncrs_d = (ncrs + href) % 360
+		out("ND_SRC", nsrc); out("ND_DTK", (math.floor(ncrs_d + 0.5) % 360 == 0) and 360 or ncrs_d)
 		out("ND_CDI_OK", nok and 1 or 0); out("ND_CDI_DEV", ndev)
 		out("ND_CRS_ON", ((nsrc == 0 and act_on) or (nsrc ~= 0 and nok)) and 1 or 0)
 		local sdist = ndist or (tonumber(p_act_dist:get()) or 0)
-		local sdist_on = (nsrc == 0 and act_on) or (nsrc ~= 0 and nok)
+		local sdist_on = (nsrc == 0 and act_on) or (nsrc ~= 0 and nok and (ndme or nsrc > 3))
 		out("ND_SRC_DIST", sdist); out("ND_DIST_ON", sdist_on and 1 or 0)
 		local dtk_rel = ((ncrs - hdg + 540) % 360) - 180
 		out("ND_DTK_REL", dtk_rel)
@@ -436,10 +580,10 @@ function update()
 		end
 		out("ND_TOFROM", tf)
 		out("ND_CRSBOX_ON", (nsrc >= 1 and nsrc <= 4) and 1 or 0)
-		local first = math.ceil((hdg - 60) / 30) * 30
+		local first = math.ceil((hdg_d - 60) / 30) * 30
 		for i = 1, 5 do
 			local d = first + 30 * (i - 1)
-			local rel = d - hdg
+			local rel = d - hdg_d
 			local L = "ND_L" .. i .. "_"
 			out(L .. "V", math.floor((d % 360) / 10 + 0.5))
 			out(L .. "S", math.sin(rel / R2D)); out(L .. "C", math.cos(rel / R2D))
@@ -464,8 +608,8 @@ function update()
 
 	tape("HUD_SPD", ias, SPD_STEP, -3, 3)
 	tape("HUD_ALT", alt_hud, ALT_STEP, -3, 3)
-	local base = math.floor(hdg / HDG_STEP)
-	out("HUD_HDG_FRAC", hdg / HDG_STEP - base)
+	local base = math.floor(hdg_d / HDG_STEP)
+	out("HUD_HDG_FRAC", hdg_d / HDG_STEP - base)
 	for k = -4, 4 do
 		local v = (base + k) % 36
 		if v == 0 then v = 36 end

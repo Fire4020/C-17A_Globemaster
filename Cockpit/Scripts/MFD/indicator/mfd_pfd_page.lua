@@ -236,8 +236,9 @@ do
 	for _i, b in ipairs({{"R", "PFD_BUG_R"}, {"A", "PFD_BUG_A"}, {"F", "PFD_BUG_F"}, {"S", "PFD_BUG_S"}, {"M", "PFD_BUG_M"}}) do
 		local e = {element_params = {b[2] .. "_KT", b[2] .. "_ON"},
 		           controllers = {{"move_up_down_using_parameter", 0, KT}, {"parameter_in_range", 1, 0.5, 1.5}}}
-		mfd_lines({{SX, AY, SX + 0.045, AY}}, LW * 1.4, MFD_MAT.cyan, clip(L_SPD, e))
-		mfd_text(b[1], SX + 0.055, AY, SM, CY, "LeftCenter", clip(L_SPD, e))
+		local my = b[1] == "M"
+		mfd_lines({{SX, AY, SX + 0.045, AY}}, LW * 1.4, my and MFD_MAT.amber or MFD_MAT.cyan, clip(L_SPD, e))
+		mfd_text(b[1], SX + 0.055, AY, SM, my and MFD_FONT.amber or CY, "LeftCenter", clip(L_SPD, e))
 	end
 end
 do
@@ -361,18 +362,20 @@ mfd_text("VV", DX, -0.39, MD, GR, "LeftCenter");  mfd_ptext("HUD_VS", "%.0f", VX
 mfd_text("TCAS", 0, AY + 0.13, mfd_textdef(0.060), MFD_FONT.red, "CenterCenter",
          {element_params = {"TCAS_RA_ON"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
 mfd_text("CLIMB", DX, -0.32, MD, MFD_FONT.amber, "LeftCenter",
-         {element_params = {"TCAS_RA"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
+         {element_params = {"TCAS_RA", "TCAS_RA_TXT"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, -0.5, 0.5}}})
 mfd_text("DESCEND", DX, -0.32, MD, MFD_FONT.amber, "LeftCenter",
-         {element_params = {"TCAS_RA"}, controllers = {{"parameter_in_range", 0, -1.5, -0.5}}})
+         {element_params = {"TCAS_RA", "TCAS_RA_TXT"}, controllers = {{"parameter_in_range", 0, -1.5, -0.5}, {"parameter_in_range", 1, -0.5, 0.5}}})
 mfd_ptext("HUD_MACH1000", "M.%03.0f", -0.86, -0.55, MD, GR, "LeftCenter", {"HUD_MACH1000", 399.5, 824.5})
 mfd_ptext("HUD_MACH1000", "M.%03.0f", -0.86, -0.55, MD, MFD_FONT.red, "LeftCenter", {"HUD_MACH1000", 824.5, 999})
 mfd_ptext("PFD_G", "%.1f G", VX, HY - 0.02, MD, GR, "RightCenter", {"PFD_G_ST", 0.5, 1.5})
 mfd_ptext("PFD_G", "%.1f G", VX, HY - 0.02, MD, MFD_FONT.amber, "RightCenter", {"PFD_G_ST", 1.5, 2.5})
-mfd_text("M", HW + 0.06, HY - 0.10, MD, G, "LeftCenter", {element_params = {"HUD_HDG_OK"},
-         controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
+mfd_text("M", HW + 0.06, HY - 0.10, MD, G, "LeftCenter", {element_params = {"HUD_HDG_OK", "PFD_HDG_REF"},
+         controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, -0.5, 0.5}}})
 -- RA readout (BA primary; with RA primary it's on the scale)
 mfd_text("RA", DX, -0.47, MD, GR, "LeftCenter", {element_params = {P_RABA}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
-mfd_ptext("RADAR_ALT_FT", "%.0f", VX, -0.47, MD, GR, "RightCenter", {P_RABA, -0.5, 0.5})
+mfd_ptext("RADAR_ALT_FT", "%.0f", VX, -0.47, MD, GR, "RightCenter", nil,
+          {element_params = {"RADAR_ALT_FT", P_RABA, "PFD_RA_LOW", "PFD_RA_FAIL"}, controllers = {{"text_using_parameter", 0, 0},
+           {"parameter_in_range", 1, -0.5, 0.5}, {"parameter_in_range", 2, -0.5, 0.5}, {"parameter_in_range", 3, -0.5, 0.5}}})
 mfd_text("APPR", 0, 0.86, MD, CY, "CenterCenter", {element_params = {"AFCS_APPR"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
 mfd_text("A/D", 0, 0.86, MD, CY, "CenterCenter", {element_params = {"AFCS_AD"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
 mfd_text("TOGA", 0, 0.86, MD, CY, "CenterCenter", {element_params = {"AFCS_TOGA"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
@@ -382,7 +385,7 @@ mfd_text("--- B", VX, -0.55, MD, CY, "RightCenter",
          {element_params = {"PFD_MINS_STATE"}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
 mfd_ptext("APP_MINS_FT", "%.0f B", VX, -0.55, MD, MFD_FONT.amber, "RightCenter", {"PFD_MINS_STATE", 1.5, 2.5})
 do
-	local g = mfd_group(0, 0, {element_params = {"PFD_MKR"}, controllers = {{"parameter_in_range", 0, 0.5, 2.5}}}).name
+	local g = mfd_group(0, 0, {element_params = {"PFD_MKR"}, controllers = {{"parameter_in_range", 0, 0.5, 3.5}}}).name
 	mfd_frame(-0.035, HY + 0.075, 0.035, HY + 0.145, LW, W, {parent_element = g})
 	for i, m in ipairs({{"O", CY}, {"M", MFD_FONT.amber}}) do
 		mfd_text(m[1], 0, HY + 0.11, MD, m[2], "CenterCenter",
@@ -470,4 +473,102 @@ do
 	local s = 0.02
 	mfd_mesh({{0, HY - 0.005}, {-s, HY - 0.005 - s}, {0, HY - 0.005 - 2 * s}, {s, HY - 0.005 - s}},
 	         {0, 1, 2, 0, 2, 3}, MG, 0, 0, clip(L_HDG, {parent_element = b}))
+end
+
+-- TO Fig 1-193: the rest
+do
+	local function when(p, lo, hi, more)
+		local x = {element_params = {p}, controllers = {{"parameter_in_range", 0, lo, hi}}}
+		if more then for k, v in pairs(more) do x[k] = v end end
+		return x
+	end
+	local AMB, RED = MFD_FONT.amber, MFD_FONT.red
+	-- a slashed box (warning / fault flag): one element
+	local function flag_box(x1, y1, x2, y2, mat, extra)
+		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
+		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
+		for i = 0, n - 1 do
+			local xa, xb = x1 + (x2 - x1) * i / n, x1 + (x2 - x1) * (i + 1) / n
+			s[#s + 1] = {xa, y1, xb, y2}
+		end
+		mfd_lines(s, LW, mat, extra)
+	end
+
+	local ALERT = mfd_textdef(0.060)
+	for i, t in ipairs({"ALS", "TERRAIN", "WINDSHEAR", "EOCS"}) do
+		mfd_text(t, 0, AY + 0.13, ALERT, RED, "CenterCenter", when("PFD_WARN", i - 0.5, i + 0.5))
+	end
+	mfd_text("SLOWDOWN", 0, AY + 0.13, ALERT, G, "CenterCenter", when("PFD_AD_MSG", 0.5, 1.5))
+	mfd_ptext("PFD_AD_TTG", "%.0f SEC", 0, AY + 0.13, ALERT, G, "CenterCenter", {"PFD_AD_MSG", 1.5, 2.5})
+	mfd_text("GREEN LIGHT", 0, AY + 0.13, ALERT, GR, "CenterCenter", when("PFD_AD_MSG", 2.5, 3.5))
+	mfd_text("RED LIGHT", 0, AY + 0.13, ALERT, RED, "CenterCenter", when("PFD_AD_MSG", 3.5, 4.5))
+	-- ALT REF alerts (white, 10 s): MDA / TOO LOW beside the DH above
+	mfd_text("MDA", AX, AY + 0.22, mfd_textdef(0.075), G, "CenterCenter", when("PFD_MINS_ANN", 1.5, 2.5))
+	mfd_text("TOO LOW", AX, AY + 0.22, mfd_textdef(0.075), G, "CenterCenter", when("PFD_MINS_ANN", 2.5, 3.5))
+
+	mfd_mesh({{AX - 0.105, AY}, {AX - 0.145, AY + 0.018}, {AX - 0.145, AY - 0.018}}, {0, 1, 2}, W, 0, 0,
+	         {element_params = {"PFD_ACCEL", "PFD_ACCEL_ON"},
+	          controllers = {{"move_up_down_using_parameter", 0, 0.10 * SC}, {"parameter_in_range", 1, 0.5, 1.5}}})
+
+	-- EFCS mode
+	mfd_text("ATT", 0.38, 0.82, MD, CY, "CenterCenter", when("EFCS_ATT_MODE", 0.5, 1.5))
+
+	do
+		local FT = STEP_A / 500 * SC
+		local mk = mfd_group(0, AY, {element_params = {"PFD_AREF_FT", "PFD_AREF_ON"},
+			controllers = {{"move_up_down_using_parameter", 0, FT}, {"parameter_in_range", 1, 0.5, 1.5}}}).name
+		mfd_lines({{TX + 0.03, 0, 0.95, 0}}, LW * 1.4, MFD_MAT.cyan, clip(L_ALT, {parent_element = mk}))
+		for i, t in ipairs({"M", "D", "T"}) do
+			mfd_text(t, TX + 0.012, 0, SM, CY, "CenterCenter",
+			         clip(L_ALT, when("PFD_AREF_LTR", i - 0.5, i + 0.5, {parent_element = mk})))
+		end
+		local s = {{TX, 0, 0.95, 0}}
+		for y = -0.045, -1.2, -0.045 do s[#s + 1] = {TX, y, TX + 0.05, y + 0.03} end
+		mfd_lines(s, LW, MFD_MAT.amber, clip(L_ALT, {init_pos = {0, AY, 0}, element_params = {"RADAR_ALT_FT", P_RABA},
+			controllers = {{"move_up_down_using_parameter", 0, -FT}, {"parameter_in_range", 1, 0.5, 1.5}}}))
+	end
+
+	flag_box(VX - 0.17, -0.47 - 0.028, VX, -0.47 + 0.028, MFD_MAT.red, when("PFD_RA_FAIL", 0.5, 1.5))
+	mfd_ptext("RADAR_ALT_FT", "%.0f", VX, -0.47, MD, AMB, "RightCenter", nil,
+	          {element_params = {"RADAR_ALT_FT", P_RABA, "PFD_RA_LOW", "PFD_RA_FAIL"}, controllers = {{"text_using_parameter", 0, 0},
+	           {"parameter_in_range", 1, -0.5, 0.5}, {"parameter_in_range", 2, 0.5, 1.5}, {"parameter_in_range", 3, -0.5, 0.5}}})
+
+	flag_box(GSX - 0.022, AY - 0.022, GSX + 0.022, AY + 0.022, MFD_MAT.amber, when("PFD_VDI_FLAG", 0.5, 1.5))
+	flag_box(-0.022, LOCY - 0.022, 0.022, LOCY + 0.022, MFD_MAT.amber, when("PFD_LDI_FLAG", 0.5, 1.5))
+	flag_box(-0.47 - 0.022, AY - 0.022, -0.47 + 0.022, AY + 0.022, MFD_MAT.amber, when("PFD_LTRK_FLAG", 0.5, 1.5))
+	flag_box(-0.86, -0.55 - 0.028, -0.86 + 0.20, -0.55 + 0.028, MFD_MAT.red, when("PFD_MACH_FLAG", 0.5, 1.5))
+
+	-- special annunciations (yellow), where CLIMB / DESCEND show
+	for i, t in ipairs({"TRAFFIC", "MONITOR", "MAINTAIN", "ADJUST", "HEADING", "ATTITUDE", "ALTITUDE", "AIRSPEED",
+	                    "RAD ALT", "NO CAT II", "OBST AHEAD", "OBST LEFT", "OBST RIGHT", "TER AHEAD", "WINDSHEAR"}) do
+		mfd_text(t, DX, -0.32, MD, AMB, "LeftCenter", when("PFD_SPCL", i - 0.5, i + 0.5))
+	end
+
+	-- inner marker
+	mfd_text("I", 0, HY + 0.11, MD, G, "CenterCenter", when("PFD_MKR", 2.5, 3.5))
+	-- heading reference: T / G (M above)
+	for i, t in ipairs({"T", "G"}) do
+		mfd_text(t, HW + 0.06, HY - 0.10, MD, G, "LeftCenter", {element_params = {"HUD_HDG_OK", "PFD_HDG_REF"},
+		         controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, i - 0.5, i + 0.5}}})
+	end
+
+	do
+		local KT = -STEP_S / 20 * SC
+		for _i, b in ipairs({{"G", "PFD_BUG_G"}, {"C", "PFD_BUG_C"}}) do
+			local e = {element_params = {b[2] .. "_KT", b[2] .. "_ON"},
+			           controllers = {{"move_up_down_using_parameter", 0, KT}, {"parameter_in_range", 1, 0.5, 1.5}}}
+			mfd_lines({{SX, AY, SX + 0.045, AY}}, LW * 1.4, MFD_MAT.cyan, clip(L_SPD, e))
+			mfd_text(b[1], SX + 0.055, AY, SM, CY, "LeftCenter", clip(L_SPD, e))
+		end
+		for _i, b in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do
+			local p = "PFD_STK_" .. b
+			mfd_ptext(p .. "_KT", "%.0f " .. b, -0.94, -0.31, SM, (b == "M") and AMB or CY, "LeftCenter", nil,
+			          {element_params = {p .. "_KT", p, p}, controllers = {{"text_using_parameter", 0, 0},
+			           {"move_up_down_using_parameter", 1, -0.06 * SC}, {"parameter_in_range", 2, 0.5, 3.5}}})
+		end
+		local e = {element_params = {"PFD_GSREF_KT", "PFD_GSREF_ON"},
+		           controllers = {{"move_up_down_using_parameter", 0, KT}, {"parameter_in_range", 1, 0.5, 1.5}}}
+		mfd_lines({{SX - 0.10, AY, SX + 0.045, AY}}, LW * 1.4, MFD_MAT.green, clip(L_SPD, e))
+		mfd_text("GS", SX - 0.11, AY, SM, GR, "RightCenter", clip(L_SPD, e))
+	end
 end

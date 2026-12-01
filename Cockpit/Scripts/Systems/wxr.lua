@@ -17,9 +17,9 @@ if not okT then Terrain = nil end
 
 -- beams (must match EFM src/gfx/RadarPainter.h NB)
 local NB   = 80              -- range bins per beam
-local GEO_PPI  = {cy = -0.043, upr = 0.62, rmax = 2.15}
-local GEO_TAWS = {cy = 0.12,   upr = 0.50, rmax = 2.80}
-local function geo_nd(ref) return {cy = ref * 0.45 * 0.86, upr = 0.95, rmax = 1.70} end
+local GEO_PPI  = {cy = -0.86, upr = 1.74, rmax = 1.20}
+local GEO_TAWS = {cy = -0.78,  upr = 1.55, rmax = 1.30}
+local function geo_nd(ref) return {cy = ref * 0.44, upr = 1.16, rmax = 1.50} end
 local A_MFD = 0.86
 local EFM_CAST    = true
 local RADAR_AZ_BW = 0.6
@@ -195,20 +195,64 @@ local function radar_beam(az, bin_nm, stab)
 	return table.concat(out_c)
 end
 
+local TH_BUDGET = 60
+local th = {cell = 0, map = {}, n = 0, budget = 0}
+local function taws_height(x, z, cell_m)
+	if cell_m ~= th.cell or th.n > 60000 then th.cell, th.map, th.n = cell_m, {}, 0 end
+	local i, j = math.floor(x / cell_m), math.floor(z / cell_m)
+	local key = (i + 50000) * 100000 + (j + 50000)
+	local h = th.map[key]
+	if h then return h end
+	if th.budget <= 0 then return nil end
+	th.budget = th.budget - 1
+	h = height((i + 0.5) * cell_m, (j + 0.5) * cell_m)
+	th.map[key] = h; th.n = th.n + 1
+	return h
+end
+
+local TW = {mode = 1, t = 9, apt_nm = 999}
+local BANDS = {
+	{{2000, "d"}, {1000, "c"}, {-500, "b"}, {-1000, "a"}, {-2000, "e"}},
+	{{2000, "d"}, {1000, "c"}, {0, "b"}, {-150, "a"}, {-300, "e"}},
+	{{2000, "d"}, {1000, "c"}, {-250, "b"}, {-1000, "a"}, {-2000, "e"}},
+}
+local function taws_mode_update(dt)
+	TW.t = TW.t + dt
+	if TW.t >= 1 then                                   -- nearest airport, once a second
+		TW.t = 0
+		local s = get_param_handle("NAV_NEAR"):get()
+		local best = 999
+		if type(s) == "string" then
+			for x, z in s:gmatch(";A ([%-%d%.]+) ([%-%d%.]+)") do
+				local dx, dz = tonumber(x) - own.x, tonumber(z) - own.z
+				best = math.min(best, math.sqrt(dx * dx + dz * dz) / NM)
+			end
+		end
+		TW.apt_nm = best
+	end
+	local ra = pnum("RADAR_ALT_FT")
+	local low = pnum("WOW") > 0.5 or ra < 1500
+	local cfg = pnum("FLAPS_POS") >= 0.5 or pnum("GEAR_POS") >= 0.95
+	if TW.apt_nm < 15 and low and (cfg or TW.mode == 3) then TW.mode = 3
+	elseif pnum("GPWS_TAC") > 0.5 and not low then TW.mode = 2
+	elseif pnum("GPWS_TAC") < 0.5 or (TW.mode ~= 2) then TW.mode = 1 end
+end
+
 local function taws_beam(az, bin_nm)
+	local bands = BANDS[TW.mode] or BANDS[1]
 	local brg = own.hdg + math.rad(az)
 	local cn, ce = math.cos(brg), math.sin(brg)
+	local cell_m = math.max(0.2, math.min(4, bin_nm)) * NM
 	local out_c = {}
 	for b = 1, NB do
 		local rg = (b - 0.5) * bin_nm
 		local c = "0"
-		if rg <= 160 then
-			local rel = (height(own.x + cn * rg * NM, own.z + ce * rg * NM) - own.alt) * FT
-			if rel > 2000 then c = "d"
-			elseif rel > 1000 then c = "c"
-			elseif rel >= -500 then c = "b"
-			elseif rel >= -1000 then c = "a"
-			elseif rel >= -2000 then c = "e" end
+		local h = (rg <= 160) and taws_height(own.x + cn * rg * NM, own.z + ce * rg * NM, cell_m)
+		if h then
+			local rel = (h - own.alt) * FT
+			for _i, bd in ipairs(bands) do
+				if rel >= bd[1] then c = bd[2]; break end
+			end
 		end
 		out_c[b] = c
 	end
@@ -241,7 +285,10 @@ local function next_tile(sides)
 	for _i, sd in ipairs(sides) do
 		local L = sd.level
 		local ts = 64 * cell_m(L)
+		local taws = (sd.kind == 5)
 		local D = sd.geo.rmax * sd.R * NM
+		if taws then D = math.min(D, 160 * NM) end      -- TAWS: nothing beyond 160 NM
+		local half = taws and (sd.nd_centre and 90 or 180) or 62
 		local hd = ts * 0.7072
 		for tx = math.floor((own.x - D) / ts), math.floor((own.x + D) / ts) do
 			for tz = math.floor((own.z - D) / ts), math.floor((own.z + D) / ts) do
@@ -253,7 +300,7 @@ local function next_tile(sides)
 					if d - hd <= D then
 						local az = ((math.deg(atan2(dz, dx) - own.hdg) + 540) % 360) - 180
 						local margin = (d > hd) and math.deg(math.asin(hd / d)) or 180
-						if math.abs(az) <= 62 + margin then
+						if math.abs(az) <= half + margin then
 							local score = math.max(0, d - hd)
 							if not bd or score < bd then
 								best, bd = {L = L, tx = tx, tz = tz, row = 0, key = key, cx = cx, cz = cz}, score
@@ -297,20 +344,44 @@ local function sampler(sides)
 	local cell = cell_m(j.L)
 	local parts = {string.format(" %d %d %d", j.L, j.tx, j.tz)}
 	local t0 = clock and clock()
-	local rows = 0
-	while j.row < 64 and rows < MAX_ROWS do
+	local rows, calls = 0, 0
+	local over = false
+	while j.row < 64 and rows < MAX_ROWS and not over do
 		local x = (j.tx * 64 + j.row + 0.5) * cell
-		local hs, ss = {}, {}
-		for c = 0, 63 do
-			local z = (j.tz * 64 + c + 0.5) * cell
-			hs[c + 1] = math.floor(height(x, z) + 0.5)
-			ss[c + 1] = SURF_CODE(surface(x, z))
+		j.hs, j.ss, j.col = j.hs or {}, j.ss or {}, j.col or 0
+		while j.col < 64 do
+			local z = (j.tz * 64 + j.col + 0.5) * cell
+			j.hs[j.col + 1] = math.floor(height(x, z) + 0.5)
+			j.ss[j.col + 1] = SURF_CODE(surface(x, z))
+			j.col, calls = j.col + 1, calls + 1
+			if j.col % 8 == 0 and j.col < 64 then
+				if not t0 then if calls >= 128 then over = true; break end
+				elseif clock() - t0 > SAMPLE_S then over = true; break end
+			end
 		end
-		parts[#parts + 1] = ";" .. j.row .. ":" .. table.concat(hs, ",") .. ":" .. table.concat(ss)
-		j.row, rows = j.row + 1, rows + 1
-		if not t0 then if rows >= 2 then break end
-		elseif clock() - t0 > SAMPLE_S then break end
+		if j.col >= 64 then
+			parts[#parts + 1] = ";" .. j.row .. ":" .. table.concat(j.hs, ",") .. ":" .. table.concat(j.ss)
+			j.row, rows = j.row + 1, rows + 1
+			j.hs, j.ss, j.col = nil, nil, nil
+			if not t0 then if calls >= 128 then over = true end
+			elseif clock() - t0 > SAMPLE_S then over = true end
+		end
 	end
+	smp.n = (smp.n or 0) + calls
+	if t0 then smp.spent = (smp.spent or 0) + (clock() - t0) end
+	if smp.clk - (smp.stat_t or 0) >= 10 then
+		local dt = smp.clk - (smp.stat_t or 0)
+		local tiles = 0
+		for _k in pairs(smp.done) do tiles = tiles + 1 end
+		local us = (smp.n > 0 and smp.spent) and smp.spent / smp.n * 1e6 or 0
+		out("RDR_SMP_RATE", smp.n / dt); out("RDR_SMP_US", us); out("RDR_SMP_TILES", tiles)
+		pcall(function()
+			log.write("C17_RADAR", log.INFO, string.format("terrain sampling: %.0f cells/s, %.1f us a cell, %d tiles held",
+			    smp.n / dt, us, tiles))
+		end)
+		smp.n, smp.spent, smp.stat_t = 0, 0, smp.clk
+	end
+	if rows == 0 then return end                         -- no whole row yet: nothing to send
 	if j.row >= 64 then smp.done[j.key] = {j.cx, j.cz}; smp.job = nil end
 	smp.msg = table.concat(parts)
 	smp.seq = smp.seq + 1; smp.sent = smp.seq; smp.sent_t = smp.clk
@@ -339,6 +410,7 @@ crew.channel(2,
 	end)
 
 function update()
+	th.budget = TH_BUDGET
 	crew.update()
 	local powered = pnum("BUS_AV_AC_2") > 0.5
 	if powered and S.func >= 1 then warm = math.min(WARM_T, warm + DT) else warm = math.max(0, warm - DT) end
@@ -353,6 +425,9 @@ function update()
 	local pitch, roll = sensor("getPitch"), sensor("getRoll")
 	local stab = pnum("HUD_ATT_OK") > 0.5 and math.abs(math.deg(roll or 0)) <= 43 and math.abs(math.deg(pitch or 0)) <= 25
 	own.x, own.alt, own.z, own.hdg = x or 0, y or 0, z or 0, hdg or 0
+	taws_mode_update(DT)
+	out("TAWS_MODE", TW.mode)
+	local emcon = S.emcon or pnum("EMCON_WX") > 0.5
 	own.ground = (Terrain and x) and height(own.x, own.z) or 0
 	local have_world = Terrain ~= nil and x ~= nil
 
@@ -369,9 +444,9 @@ function update()
 		end
 		local fmt = 0
 		if rdr >= 1 and shows(7) then fmt = 7 elseif rdr >= 1 and shows(6) then fmt = 6 end
-		local radiating = available and S.func == 3 and not S.emcon and not on_ground and rdr == 1 and fmt > 0
+		local radiating = available and S.func == 3 and not emcon and not on_ground and rdr == 1 and fmt > 0
 		local ann = 0
-		if rdr == 2 then ann = 9
+		if rdr == 2 then ann = 8 + TW.mode
 		elseif rdr == 1 or beacon then
 			if not available then ann = 8
 			elseif rdr == 1 then ann = S.mode + (beacon and 3 or 0)
@@ -382,13 +457,14 @@ function update()
 		if fmt == 7 then geo = (rdr == 2) and GEO_TAWS or GEO_PPI
 		else geo = geo_nd(pnum(sd.mfcp .. "NDREF") - 1) end
 		local kind = 0
-		if fmt > 0 and rdr == 2 and have_world then kind = 2
+		if fmt > 0 and rdr == 2 and have_world then kind = (EFM_CAST and life_t > START_HOLD) and 5 or 2
 		elseif fmt > 0 and rdr == 1 and available and S.func == 2 then kind = 3
 		elseif radiating and have_world then kind = EFM_CAST and 4 or 1 end
 		sd.rdr, sd.fmt, sd.R, sd.geo, sd.kind, sd.ann = rdr, fmt, R, geo, kind, ann
 		sd.bin_nm = geo.rmax * R / NB
 		local pix_m = (1.96 / 512) * R * NM / geo.upr
 		sd.level = math.max(0, math.min(9, math.floor(math.log(pix_m / 25) / math.log(2) + 0.5)))
+		if kind == 5 then sd.level = math.max(3, math.min(9, sd.level + 2)) end
 		sd.nd_centre = (fmt == 6 and math.abs(geo.cy) < 0.01)
 		local mode_now = table.concat({fmt, rdr, kind, S.mode, R, geo.cy}, ",")
 		if mode_now ~= sd.mode_prev then sd.mode_prev = mode_now; sd.clear_id = sd.clear_id + 1 end
@@ -401,9 +477,9 @@ function update()
 		own_seq = own_seq + 1
 		out("RDR_OWN", string.format("%d %.1f %.1f %.1f %.5f %.2f %d %.4f %d %.2f %d %d %.2f", own_seq, own.x, own.z,
 		    own.alt, own.hdg, S.tilt, S.beam, gain_factor(), S.stc, (S.mode == 3) and 0.25 or 0.75, stab and 1 or 0,
-		    S.mode, RADAR_AZ_BW))
+		    S.mode, RADAR_AZ_BW) .. " " .. TW.mode)
 		local want = {}
-		for _k, sd in ipairs(SIDE) do if sd.kind == 4 then want[#want + 1] = sd end end
+		for _k, sd in ipairs(SIDE) do if sd.kind == 4 or sd.kind == 5 then want[#want + 1] = sd end end
 		if #want > 0 and have_world then sampler(want) end
 	end
 
@@ -446,9 +522,9 @@ function update()
 		end
 		sd.seq = sd.seq + 1
 		local g = sd.geo
-		local extra = (sd.kind == 4) and string.format(" %.1f %d", sd.R, sd.level) or ""
+		local extra = (sd.kind == 4 or sd.kind == 5) and string.format(" %.1f %d", sd.R, sd.level) or ""
 		out("RDR" .. sd.sfx .. "_RADIALS", string.format("%d %d %d %.2f %.2f %d %.3f %.3f %.2f", sd.seq, sd.clear_id,
-		    sd.kind, ant, (sd.kind == 2) and TAWS_W or RADAR_W, sd.fmt, g.cy, g.upr, g.rmax) .. extra .. table.concat(beams))
+		    sd.kind, ant, (sd.kind == 2) and TAWS_W or ((sd.kind == 5) and 0.25 or RADAR_W), sd.fmt, g.cy, g.upr, g.rmax) .. extra .. table.concat(beams))
 		out("RDR" .. sd.sfx .. "_ANN", sd.ann)
 		out("RDR" .. sd.sfx .. "_FMT", sd.fmt)
 		out("RDR" .. sd.sfx .. "_SHOW_STAT", (sd.rdr == 1 and sd.fmt > 0) and 1 or 0)
@@ -465,7 +541,7 @@ function update()
 		snap_knob = false
 		pcall(function() dev:performClickableAction(device_commands.Button_14, KNOB_ARG[S.knob], false) end)
 	end
-	out("RDR_EMCON", (S.emcon or (on_ground and S.func == 3)) and 1 or 0); out("RDR_XMIT", any_radiating and 1 or 0)
+	out("RDR_EMCON", (emcon or (on_ground and S.func == 3)) and 1 or 0); out("RDR_XMIT", any_radiating and 1 or 0)
 end
 
 function post_initialize()

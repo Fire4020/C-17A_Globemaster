@@ -6,6 +6,7 @@ local FPL  = dofile(LockOn_Options.script_path .. "Systems/mcd_fpl.lua")
 local COMM = dofile(LockOn_Options.script_path .. "Systems/mcd_comm.lua")
 local WB   = dofile(LockOn_Options.script_path .. "Systems/mcd_wb.lua")
 local SKEP = dofile(LockOn_Options.script_path .. "Systems/mcd_ske.lua")
+local NAV  = dofile(LockOn_Options.script_path .. "Systems/mcd_nav.lua")
 
 local dev = GetSelf()
 local DT  = 0.1
@@ -32,8 +33,8 @@ for c in pairs(FWDAFT) do dev:listen_command(c) end
 local CMD_FD = device_commands.Button_96            -- flight director on / off (key binding)
 dev:listen_command(CMD_FD)
 -- MCK keys: Button_30 + (n - 1)
-MCK_KEYS = {"INIT_REF", "RTE", "DEP_ARR", "ATC", "VNAV", "FIX", "LEGS", "HOLD", "FMC_COMM", "PROG",
-            "EXEC", "MENU", "NAV_RAD", "PREV_PAGE", "NEXT_PAGE"}
+MCK_KEYS = {"DIRECT", "PROG", "FLTPLN", "PRFM", "SKEXMIT", "EXEC", "SECPLN", "TOLD", "POSFIX", "MENU",
+            "HFCC", "EMCON", "SCZERO", "MINUS", "PLUS"}
 for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):gmatch(".") do MCK_KEYS[#MCK_KEYS + 1] = c end
 for _i, k in ipairs({"DOT", "PLUS_MINUS", "SP", "DEL", "SLASH", "CLR"}) do MCK_KEYS[#MCK_KEYS + 1] = k end
 local MCK = {}                                      -- command -> {side, key name}
@@ -70,6 +71,7 @@ local IRS2 = 17
 local RADIO, PRESETS = 90, 91
 local TCAS_PG = 92
 local tcas_sel, tcas_alt_act, tcas_zone = 1, 0, 0     -- TCAS MODES: TA/RA, RELATIVE, NORM
+local tcas_test = 0
 local WT_CG = 100
 local INDEX = 40
 local DTC_PAGE = 60
@@ -81,8 +83,11 @@ local OPT_PG = 56                                   -- FLT PLN OPTIONS (INDEX 6R
 local FUEL_PG, APP_PG, SEC_PG, PRF_PG = 25, 28, 45, 50     -- MSN 5L, MSN 2R, INDEX 5L, INDEX 4R
 local TX_PAGES = {[LEGS] = true, [WPT_DATA] = true, [AD_PG] = true, [AD_PG2] = true, [AD_PG3] = true, [FIX_PG] = true, [PROG_PG] = true, [HOLD_PG] = true, [VNAV_PG] = true,
                   [DEPARR_PG] = true, [25] = true, [28] = true, [45] = true}
-local FKEY_PAGE = {INIT_REF = 6, RTE = 80, LEGS = 80, NAV_RAD = 5, MENU = 40, FIX = 44, PROG = 48,
-                   DEP_ARR = 49, HOLD = 52, ATC = 53, VNAV = 54, FMC_COMM = 55}
+local FKEY_PAGE = {DIRECT = 80, PROG = 48, FLTPLN = 80, PRFM = 50, SECPLN = 45, TOLD = 70, POSFIX = 44,
+                   MENU = 40}
+local PROG2_PG = 119                                -- PROGRESS 2 (UP / DOWN from PROGRESS)
+local TOLD_CFG, TOLD_PERF = 75, 77                  -- STD / NON-STD CONFIG, PERF FACTORS
+local TOLD_LOOP = {71, 72, 74}                      -- T/O DATA 1, TOLD DATA 2, LANDING DATA 3
 
 -- scratchpad
 local scratch, scratch_msg = "", nil
@@ -132,8 +137,13 @@ local function key(k)
 	elseif k == 18 then go(index_page())
 	elseif k == 16 or k == 17 then
 		local dir = (k == 16) and -1 or 1
-		if page == MSN1 then page = MSN2 elseif page == MSN2 then page = MSN1
-		elseif page == TOLD_INIT1 then page = TOLD_INIT2 elseif page == TOLD_INIT2 then page = TOLD_INIT1
+		local tl
+		for i, p in ipairs(TOLD_LOOP) do if p == page then tl = TOLD_LOOP[(i - 1 + dir) % 3 + 1] end end
+		if tl then page = tl
+		elseif NAV.steps(page) then page = NAV.step(page, dir)
+		elseif page == COMM1 then go(NAV.COMM2, COMM1)
+		elseif page == PROG_PG then page = PROG2_PG elseif page == PROG2_PG then page = PROG_PG
+		elseif page == MSN1 then page = MSN2 elseif page == MSN2 then page = MSN1
 		elseif page == LEGS then FPL.page_step(dir)
 		elseif page == SEC_PG then FPL.sec_step(dir)
 		elseif page == WPT_DATA then FPL.sel_step(dir)
@@ -142,6 +152,14 @@ local function key(k)
 		elseif page == IRS then page = IRS2 elseif page == IRS2 then page = IRS
 		elseif page == RADIO or page == PRESETS then COMM.step(page, dir)
 		elseif SKEP.is_ske(page) then page = SKEP.step(page, dir) end
+	elseif NAV.is_page(page) then
+		local r = NAV.lsk(page, k, scratch_text() == "DELETE" and "DELETE" or scratch)
+		if r == "ok" then scratch, scratch_msg = "", nil
+		elseif r == "bad" then scratch_msg = "INVALID ENTRY"
+		elseif r == "back" then page = back
+		elseif type(r) == "number" then go(r, page) end
+	elseif page == PROG2_PG then
+		if k == 12 then page = back end
 	elseif SKEP.is_ske(page) then
 		local r = SKEP.lsk(page, k, scratch_text() == "DELETE" and "DELETE" or scratch)
 		if r == "ok" then scratch, scratch_msg = "", nil
@@ -161,15 +179,18 @@ local function key(k)
 		elseif r == "bad" then scratch_msg = "INVALID ENTRY"
 		elseif r == "back" then page = back
 		elseif type(r) == "number" then go(r, page) end
-	elseif page == TOLD_INIT1 or page == TOLD_INIT2 then
+	elseif page == TOLD_INIT1 or page == TOLD_INIT2 or page == TOLD_CFG or page == TOLD_PERF then
 		local r = TOLD.lsk(page, k, scratch_text() == "DELETE" and "DELETE" or scratch)
 		if r == "ok" then scratch, scratch_msg = "", nil
 		elseif r == "bad" then scratch_msg = "INVALID ENTRY"
-		elseif k == 6 then go(TO_DATA, page)
+		elseif type(r) == "number" then go(r, page)
+		elseif page == TOLD_CFG or page == TOLD_PERF then
+			if k == 12 then page = back end
+		elseif k == 6 then go((page == TOLD_INIT2) and TOLD_INIT1 or TO_DATA, page)
 		elseif k == 12 then go(LDG_DATA, page) end
 	elseif page == TOLD_INDEX then
-		if k == 1 then go(TOLD_INIT1, TOLD_INDEX) elseif k == 2 then go(TO_DATA, TOLD_INDEX)
-		elseif k == 3 then go(LDG_DATA, TOLD_INDEX)
+		if k == 1 then go(TOLD_INIT1, TOLD_INDEX) elseif k == 2 then go(TOLD_INIT2, TOLD_INDEX)
+		elseif k == 3 then go(LDG_DATA, TOLD_INDEX) elseif k == 4 then go(TO_DATA, TOLD_INDEX)
 		elseif k >= 7 then                              -- 1R-6R: ICAO/RWY slots (mcd_told.lua)
 			local r = TOLD.slot_lsk(k - 6, scratch_text() == "DELETE" and "DELETE" or scratch)
 			if r == "ok" then scratch, scratch_msg = "", nil
@@ -178,6 +199,7 @@ local function key(k)
 	elseif page == TO_DATA then
 		if k == 6 then go(TOLD_INIT1, TO_DATA) elseif k == 12 then go(LDG_DATA, TO_DATA) end
 	elseif page == LDG_DATA then
+		TOLD.lsk(page, k, "")                            -- 1L / 1R: 3/4 or FULL flaps
 		if k == 6 then go(TOLD_INIT1, LDG_DATA) elseif k == 12 then go(TO_DATA, LDG_DATA) end
 	elseif page == LEGS or page == WPT_DATA or page == AD_PG or page == AD_PG2 or page == AD_PG3 or page == FIX_PG or page == HOLD_PG or page == DEPARR_PG
 	       or page == VNAV_PG or page == PROG_PG or page == FUEL_PG or page == APP_PG or page == SEC_PG
@@ -221,8 +243,10 @@ local function key(k)
 		elseif r == "bad" then scratch_msg = "INVALID ENTRY"
 		elseif k == 6 then go(LEGS, OPT_PG)
 		elseif k == 12 then page = back end
-	elseif page == MSN2 and k == 1 then
-		go(DTC_PAGE, MSN2)
+	elseif page == MSN2 then
+		local to = ({[1] = DTC_PAGE, [2] = NAV.EMIT1, [3] = NAV.TACADF, [4] = NAV.MAGVAR,
+		             [7] = NAV.CEMIT, [8] = NAV.IFF, [9] = TOLD_PERF})[k]
+		if to then go(to, MSN2) end
 	elseif page == DTC_PAGE and k == 6 then
 		dtc_load()
 	elseif page == MSN1 then                           -- MSN INDEX 1 items
@@ -236,6 +260,7 @@ local function key(k)
 		if k == 1 then tcas_sel = (tcas_sel == 1) and 2 or 1
 		elseif k == 2 then tcas_alt_act = 1 - tcas_alt_act
 		elseif k == 3 then tcas_zone = (tcas_zone + 1) % 3
+		elseif k == 5 then tcas_test = tcas_test + 1        -- TEST (Systems/tcas.lua)
 		elseif k == 6 then go(COMM1, TCAS_PG)
 		elseif k == 12 then page = back end
 	elseif page == COMM1 then
@@ -260,9 +285,11 @@ end
 -- MCK keyboard
 local function mck(name)
 	if FKEY_PAGE[name] then go(FKEY_PAGE[name]); return end
-	if name == "PREV_PAGE" then key(16); return end
-	if name == "NEXT_PAGE" then key(17); return end
 	if name == "EXEC" then FPL.exec(); return end
+	if name == "HFCC" then mode = "COMM"; COMM.radio = 5; go(RADIO); return end
+	if name == "EMCON" then NAV.emcon_all(1); go(NAV.EMIT1); return end
+	if name == "SCZERO" then scratch_msg = "ZEROIZED"; return end
+	if name == "SKEXMIT" then return end
 	if name == "CLR" then
 		if scratch_msg then scratch_msg = nil else scratch = scratch:sub(1, -2) end
 		return
@@ -279,7 +306,7 @@ local function mck(name)
 		scratch = scratch:sub(1, MCD_SCRATCH_LEN)
 		return
 	end
-	local ch = ({DOT = ".", SLASH = "/", SP = " "})[name] or name
+	local ch = ({DOT = ".", SLASH = "/", SP = " ", MINUS = "-", PLUS = "+"})[name] or name
 	if #ch == 1 and #scratch < MCD_SCRATCH_LEN then scratch = scratch .. ch end
 end
 
@@ -382,14 +409,16 @@ end
 local FPL_KEYS  = {"rt", "active", "from", "mod", "legs_pg", "sel", "fd_on", "crz_alt", "des_angle", "hold", "hold_in",
                    "fix", "da", "opt", "reserve", "mins", "sec", "sec_pg", "ils_sel", "past_end"}
 local TOLD_KEYS = {"act", "antiskid", "gwt", "hdg_man", "len_man", "oat", "pa", "rating", "rcr", "rev", "rwy_hdg",
-                   "rwy_len", "sel", "slope", "slope_man", "slots", "wind_dir", "wind_kt"}
+                   "rwy_len", "sel", "slope", "slope_man", "slots", "wind_dir", "wind_kt",
+                   "eng_inop", "spoilers", "brakes_cap", "wing_ai", "ldg_full", "drag_index", "ff_factor", "togw_pen",
+                   "eocs", "man"}
 local WB_KEYS   = {"oper", "pay", "ldg_fuel", "show_ldg"}
 local COMM_KEYS = {"pre_pg", "radio"}
 crew.channel(6,
 	function()
 		return {H = H, kbd = kbd, knob = knob, tcas = {tcas_sel, tcas_alt_act, tcas_zone}, ovht = ovht,
 		        fpl = crew.pick(FPL, FPL_KEYS), told = crew.pick(TOLD, TOLD_KEYS), wb = crew.pick(WB, WB_KEYS),
-		        comm = crew.pick(COMM, COMM_KEYS), ske = SKEP.last}
+		        comm = crew.pick(COMM, COMM_KEYS), ske = SKEP.last, nav = NAV.state()}
 	end,
 	function(t)
 		if type(t.H) == "table" then
@@ -424,6 +453,7 @@ crew.channel(6,
 		crew.take(WB, t.wb, WB_KEYS)
 		crew.take(COMM, t.comm, COMM_KEYS)
 		if type(t.ske) == "number" then SKEP.last = t.ske end
+		NAV.restore(t.nav)
 	end)
 
 function post_initialize()
@@ -459,12 +489,15 @@ function update()
 	end
 	out("MCK_L_TARGET", kbd[1]); out("MCK_R_TARGET", kbd[2])
 	out("TCAS_SEL", tcas_sel); out("TCAS_ALT_ACT", tcas_alt_act); out("TCAS_ZONE", tcas_zone)
+	out("TCAS_TEST", tcas_test)
 	TOLD.parse_sel = TOLD.parse_sel or FPL.told_parse
 	TOLD.db = FPL.told_runway(TOLD.sel)              -- TOLD's runway (Systems/mcd_fpl.lua)
 	TOLD.publish(out)
 	WB.publish(out)
 	COMM.publish(out)
 	SKEP.publish(out)
+	NAV.update(DT)
+	NAV.publish(out)
 	if SKEP.is_ske(H[cur].page) then SKEP.last = H[cur].page end
 	do
 		local m = tonumber(get_param_handle("SKE_MSG"):get()) or 0

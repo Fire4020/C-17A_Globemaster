@@ -143,10 +143,10 @@ end
 
 local function nd_place(n, rel, rng_nm)
 	local rng_sel = pnum("MFCP_" .. n .. "_MAPRNG"); if rng_sel <= 0 then rng_sel = 40 end
-	local k = 0.95 / rng_sel
+	local k = 1.16 / rng_sel
 	local nx, ny = math.sin(rel) * rng_nm * k, math.cos(rel) * rng_nm * k
-	local ry = (pnum("MFCP_" .. n .. "_NDREF") - 1) * 0.45 * 0.86
-	local function inside(x, y) return math.abs(x) < 0.90 and ry + y > -0.78 and ry + y < 0.76 end
+	local ry = (pnum("MFCP_" .. n .. "_NDREF") - 1) * 0.44
+	local function inside(x, y) return math.abs(x) < 0.92 and ry + y > -0.84 and ry + y < 0.84 end
 	local f = 1
 	while not inside(nx * f, ny * f) and f > 0.02 do f = f * 0.95 end   -- beyond: on the edge, at its bearing
 	return nx * f, ny * f

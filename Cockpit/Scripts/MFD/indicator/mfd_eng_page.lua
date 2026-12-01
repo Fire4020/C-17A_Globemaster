@@ -14,13 +14,13 @@ local LBL   = mfd_textdef(0.045 * SIZE)
 local LINE  = 0.075 * SIZE          -- centre-label line spacing
 
 local ROWS = {
-	{y =  0.30, g = {param = "ENG_N1",  max = 110, fmt = "%.1f", marks = {{100.5, "red"}}},  l = {"N1", "%", "RPM"}},
-	{y = -0.08, g = {param = "ENG_N2",  max = 110, fmt = "%.1f", marks = {{100, "red"}}},    l = {"N2", "%", "RPM"}},
-	{y = -0.45, g = {param = "ENG_EGT", max = 720, fmt = "%.0f", marks = {{625, "amber"}, {655, "red"}}}, l = {"EGT", "C"}, deg = true},
+	{y =  0.27, g = {param = "ENG_N1",  max = 110, fmt = "%.1f", marks = {{100.5, "red"}}},  l = {"N1", "%", "RPM"}},
+	{y = -0.11, g = {param = "ENG_N2",  max = 110, fmt = "%.1f", marks = {{100, "red"}, {54, "amber", {"ENG_START", 0.5, 1.5}}}}, l = {"N2", "%", "RPM"}},
+	{y = -0.48, g = {param = "ENG_EGT", max = 720, fmt = "%.0f", marks = {{625, "amber"}, {655, "red", {"ENG_START", -0.5, 0.5}}, {495, "red", {"ENG_START", 0.5, 1.5}}}}, l = {"EGT", "C"}, deg = true},
 }
-local FF_Y = -0.70
+local FF_Y = -0.715
 
-local HDR_Y = 0.71
+local HDR_Y = 0.73
 local HDR = mfd_textdef(0.046 * SIZE)
 mfd_text("LIMIT",  -0.80, HDR_Y * A, HDR, MFD_FONT.white, "LeftCenter")
 mfd_ptext("EPR_LIMIT", "%.2f", -0.52, HDR_Y * A, HDR, MFD_FONT.white, "LeftCenter")
@@ -30,7 +30,8 @@ for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do      -- thrust rating
 	mfd_text(m,    -0.25, HDR_Y * A - 0.07, HDR, MFD_FONT.cyan, "LeftCenter", {element_params = {"ESD_MODE"},
 	         controllers = {{"parameter_in_range", 0, i - 0.5, i + 0.5}}})
 end
-mfd_text("EPR",     0, HDR_Y * A - 0.17, LBL, MFD_FONT.white)
+mfd_text("***", -0.25, HDR_Y * A - 0.07, HDR, MFD_FONT.cyan, "LeftCenter", {element_params = {"ESD_MODE"},
+         controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
 local function max_time(x, y, d)
 	local cy, y2 = MFD_FONT.cyan, y - 0.07
 	local function when(p) return {element_params = {p}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}} end
@@ -46,7 +47,7 @@ local function brake_max(x, y, d)
 		mfd_ptext("BRAKE_TEMP_MAX", "BRAKE %.0f C", x, y, d, c[3], "LeftCenter", {"BRAKE_TEMP_MAX", c[1], c[2]})
 	end
 end
-brake_max(0.38, HDR_Y * A - 0.14, HDR)
+brake_max(-0.20, HDR_Y * A, HDR)
 
 for _, row in ipairs(ROWS) do
 	local cy = row.y * A
@@ -59,14 +60,52 @@ for _, row in ipairs(ROWS) do
 	end
 end
 
--- thrust reverser status (8 elements)
 do
-	local d = mfd_textdef(0.034 * SIZE)
+	local REV_R = 0.058
+	local REV_Y = ((ROWS[1].y * A + R) + (HDR_Y * A - 0.07 - 0.023)) / 2
+	local d = mfd_textdef(0.030 * SIZE)
+	local LW = 0.008 * SIZE
 	local REV_RNG = {[1] = {0.001, 0.999}, [2] = {0.999, 1.5}}
 	for e = 1, 4 do
-		for st, sym in pairs({[1] = {"UNLK", MFD_FONT.amber}, [2] = {"REV", MFD_FONT.cyan}}) do
-			mfd_text(sym[1], COL_X[e] - R * 0.55, ROWS[1].y * A - R * 0.45, d, sym[2], "CenterCenter",
-			         {element_params = {"REV_POS_" .. e}, controllers = {{"parameter_in_range", 0, REV_RNG[st][1], REV_RNG[st][2]}}})
+		for st, sym in pairs({[1] = {txt = "UNLK", font = MFD_FONT.amber, mat = MFD_MAT.amber},
+		                      [2] = {txt = "REV",  font = MFD_FONT.cyan,  mat = MFD_MAT.cyan}}) do
+			local g = mfd_group(COL_X[e] + 0.125, REV_Y, {element_params = {"REV_POS_" .. e},
+			                                      controllers = {{"parameter_in_range", 0, REV_RNG[st][1], REV_RNG[st][2]}}})
+			local ex = {parent_element = g.name}
+			mfd_arc(0, 0, REV_R, LW * 1.4, 235, 110, sym.mat, ex)     -- left arc
+			mfd_arc(0, 0, REV_R, LW * 1.4, 55, 110, sym.mat, ex)      -- right arc
+			mfd_text(sym.txt, 0, 0, d, sym.font, "CenterCenter", ex)
+		end
+	end
+end
+
+do
+	local y = ((ROWS[1].y * A + R) + (HDR_Y * A - 0.07 - 0.023)) / 2
+	local small = mfd_textdef(0.034 * SIZE)
+	mfd_text("EPR", 0, y, LBL, MFD_FONT.white)
+	for e = 1, 4 do
+		local x = COL_X[e] - 0.07
+		for st, col in pairs({[0] = "green", [1] = "amber"}) do
+			mfd_ptext("EPR_" .. e, "%.2f", x, y, HDR, MFD_FONT[col], "CenterCenter", {"EPR_ST_" .. e, st - 0.5, st + 0.5},
+			          {element_params = {"EPR_" .. e, "EPR_ST_" .. e, "EEC_MODE_" .. e, "ENG_RPM_" .. e},
+			           controllers = {{"text_using_parameter", 0, 0}, {"parameter_in_range", 1, st - 0.5, st + 0.5},
+			                          {"parameter_in_range", 2, -0.5, 0.5}, {"parameter_in_range", 3, 0.5, 1.5}}})
+		end
+		for m, s in ipairs({"N1 MODE", "N2 MODE"}) do
+			mfd_text(s, x, y, small, MFD_FONT.cyan, "CenterCenter", {element_params = {"EEC_MODE_" .. e},
+			         controllers = {{"parameter_in_range", 0, m - 0.5, m + 0.5}}})
+		end
+	end
+end
+
+do
+	local d = mfd_textdef(0.034 * SIZE)
+	local cy = ROWS[3].y * A
+	for e = 1, 4 do
+		for st, col in ipairs({"green", "amber", "red"}) do
+			local c = {"EGT_TIME_ST_" .. e, st - 0.5, st + 0.5}
+			mfd_ptext("EGT_TIME_MIN_" .. e, "%02.0f:", COL_X[e] - R * 0.15, cy + R * 0.42, d, MFD_FONT[col], "RightCenter", c)
+			mfd_ptext("EGT_TIME_SEC_" .. e, "%02.0f", COL_X[e] - R * 0.15, cy + R * 0.42, d, MFD_FONT[col], "LeftCenter", c)
 		end
 	end
 end

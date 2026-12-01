@@ -11,7 +11,7 @@ local LW, SM = 0.008, mfd_textdef(0.040)
 local W = MFD_MAT.white
 local LEVEL = 6
 
-mfd_mesh({{-0.98, -0.84}, {-0.98, 0.84}, {0.98, 0.84}, {0.98, -0.84}}, {0, 1, 2, 0, 2, 3}, W, 0, 0,
+mfd_mesh({{-1.0, -0.94}, {-1.0, 0.94}, {1.0, 0.94}, {1.0, -0.94}}, {0, 1, 2, 0, 2, 3}, W, 0, 0,
          {isvisible = false, isdraw = true, h_clip_relation = h_clip_relations.REWRITE_LEVEL, level = LEVEL})
 local function clip(parent, extra)
 	local x = {h_clip_relation = h_clip_relations.COMPARE, level = LEVEL, parent_element = parent}
@@ -28,24 +28,39 @@ local function aircraft(x, y, parent)
 	mfd_line(x - 0.045, y + 0.01, x + 0.045, y + 0.01, 0.012, W, e)
 	mfd_line(x - 0.02, y - 0.05, x + 0.02, y - 0.05, 0.010, W, e)
 end
-local REF_Y = 0.45 * 0.86
+local REF_Y, K = 0.44, 1.16
 for _i, pos in ipairs({{0, -REF_Y, false}, {2, REF_Y, true}}) do
 	local g = when(MFCP_P .. "NDREF", pos[1] - 0.5, pos[1] + 0.5).name
 	local cy, flip = pos[2], pos[3]
 	local function a1(a, sw) if flip then return sw - a end return a end   -- mirrored below
-	mfd_arc(0, cy, 0.95, LW, a1(140, 100), 100, W, clip(g))
-	mfd_dashed_arc(0, cy, 0.475, LW, a1(160, 140), 140, 5, 5, W, clip(g))
-	local la = math.rad(flip and -140 or 140)
-	mfd_ptext(MFCP_P .. "MAPRNG", "%.0f", math.cos(la) * 0.95 - 0.02, cy + math.sin(la) * 0.95 + (flip and -0.04 or 0.04),
+	mfd_arc(0, cy, K, LW, a1(140, 100), 100, W, clip(g))
+	for _j, set in ipairs({{n = 5, lo = 0, hi = 15}, {n = 4, lo = 15, hi = 999}}) do
+		local gs = mfd_group(0, 0, {parent_element = g, element_params = {MFCP_P .. "MAPRNG"},
+		                            controllers = {{"parameter_in_range", 0, set.lo, set.hi}}}).name
+		for k = 1, set.n - 1 do
+			local r = K * k / set.n
+			local dash = math.deg(0.035 / r)
+			mfd_dashed_arc(0, cy, r, LW, a1(160, 140), 140, dash, dash, W, clip(gs))
+			local la = math.rad(flip and -160 or 160)
+			mfd_ptext("PPI" .. SIDE_SFX .. "_RL" .. k, "%.0f", math.cos(la) * r - 0.015, cy + math.sin(la) * r + (flip and -0.035 or 0.035),
+			          SM, MFD_FONT.white, "RightCenter", nil, clip(gs))
+		end
+	end
+	local la = math.rad(flip and -125 or 140)
+	mfd_ptext(MFCP_P .. "MAPRNG", "%.0f", math.cos(la) * K + 0.02, cy + math.sin(la) * K + (flip and -0.05 or 0.05),
 	          SM, MFD_FONT.white, "RightCenter", nil, clip(g))
 	aircraft(0, cy, g)
 end
--- CENTER: a ring at half the range
 do
 	local g = when(MFCP_P .. "NDREF", 0.5, 1.5).name
-	mfd_arc(0, 0, 0.475, LW, 360, 360, W, clip(g))
-	mfd_ptext("MAP" .. SIDE_SFX .. "_RNG_HALF", "%.0f", -0.36, -0.36, SM, MFD_FONT.white, "RightCenter", {"MAP" .. SIDE_SFX .. "_RNG_HALF", 2.9, 1000}, clip(g))
-	mfd_text("2.5", -0.36, -0.36, SM, MFD_FONT.white, "RightCenter",
+	mfd_arc(0, 0, K / 2, LW, 360, 360, W, clip(g))
+	local dq = math.deg(0.035 / (K / 4))
+	mfd_dashed_arc(0, 0, K / 4, LW, 360, 360, dq, dq, W, clip(g))
+	local c45 = math.cos(math.rad(45))
+	mfd_ptext(MFCP_P .. "MAPRNG", "%.0f", -K / 2 * c45 - 0.015, K / 2 * c45 + 0.03, SM, MFD_FONT.white, "RightCenter", nil, clip(g))
+	local ix, iy = -K / 4 * c45 - 0.015, K / 4 * c45 + 0.03
+	mfd_ptext("MAP" .. SIDE_SFX .. "_RNG_HALF", "%.0f", ix, iy, SM, MFD_FONT.white, "RightCenter", {"MAP" .. SIDE_SFX .. "_RNG_HALF", 2.9, 1000}, clip(g))
+	mfd_text("2.5", ix, iy, SM, MFD_FONT.white, "RightCenter",
 	         clip(g, {element_params = {"MAP" .. SIDE_SFX .. "_RNG_HALF"}, controllers = {{"parameter_in_range", 0, 2.4, 2.6}}}))
 	aircraft(0, 0, g)
 end
@@ -58,7 +73,7 @@ else
 	mfd_route("MAP" .. SIDE_SFX, ref, clip)
 end
 
-local HB = 0.70 * A
+local HB = 0.84                     -- heading box, top centre (TO Fig 1-197)
 mfd_rect(-0.10, HB - 0.045, 0.10, HB + 0.045, "mfd_black", {additive_alpha = false})
 mfd_frame(-0.09, HB - 0.045, 0.09, HB + 0.045, LW, W)
 mfd_ptext("HUD_HDG", "%03.0f", 0, HB, mfd_textdef(0.055), MFD_FONT.green, "CenterCenter", {"HUD_HDG_OK", 0.5, 1.5})
@@ -66,7 +81,7 @@ mfd_text("HDG", 0, HB, mfd_textdef(0.055), MFD_FONT.amber, "CenterCenter",
          {element_params = {"HUD_HDG_OK"}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
 -- radar status (RDR / BCN) and TCAS
 mfd_radar_status(0.20, HB + 0.02, "LeftCenter", 0.95, -0.40)
-for v, txt in ipairs({"TCAS STBY", "TCAS TA", "TCAS FAIL", "TCAS TA/RA"}) do
+for v, txt in ipairs({"TCAS STBY", "TCAS TA", "TCAS FAIL", "TCAS TA/RA", "TCAS TEST"}) do
 	mfd_text(txt, 0.20, HB - 0.05, SM, (v == 3) and MFD_FONT.amber or MFD_FONT.cyan, "LeftCenter",
 	         {element_params = {"NDT" .. SIDE_SFX .. "_MODE"}, controllers = {{"parameter_in_range", 0, v - 0.5, v + 0.5}}})
 end
@@ -116,7 +131,7 @@ do
 end
 do
 	local g = when("MAP" .. SIDE_SFX .. "_ACT_ON", 0.5, 1.5).name
-	local HBN = 0.70 * 0.86
+	local HBN = 0.62
 	if not ROUTE_IN_TEXTURE then
 		local caps = 0.042
 		local def, adv = mfd_textdef(caps), ((caps / 0.625) * 0.5 + 0.12 * caps) * 1.05
@@ -132,19 +147,7 @@ do
 	mfd_ptext("MAP" .. SIDE_SFX .. "_ACT_DIST", "%.1f NM", -0.95, HBN - 0.05, SM, MFD_FONT.white, "LeftCenter", nil, {parent_element = g})
 end
 
-local LEG = {
-	{MFCP_P .. "CRS1", 1, "VOR1", 1}, {MFCP_P .. "CRS2", 1, "VOR2", 2}, {MFCP_P .. "TAC", 1, "TAC", 3}, {MFCP_P .. "CDI", 1, "CDI", 4},
-	{MFCP_P .. "FPLN", 1, "PRI", 5}, {MFCP_P .. "FPLN", 2, "PRI+PROV", 5}, {MFCP_P .. "FPLN", 3, "PROV", 5},
-	{MFCP_P .. "SEC", 1, "SEC", 6}, {MFCP_P .. "PFP", 1, "PFP", 7}, {MFCP_P .. "DATA", 1, "DATA", 8},
-	{MFCP_P .. "ARPT", 1, "ARPT", 9}, {MFCP_P .. "NVAD", 1, "VOR", 10}, {MFCP_P .. "NVAD", 2, "VOR+NDB", 10},
-	{MFCP_P .. "NVAD", 3, "NDB", 10}, {MFCP_P .. "GRP", 1, "GRP", 11}, {MFCP_P .. "TAZ", 1, "TAZ", 12},
-	{MFCP_P .. "RZTAC", 1, "RZ TAC", 13},
-}
-for _i, l in ipairs(LEG) do
-	local k = l[4] - 1
-	local x, y = -0.94 + math.floor(k / 7) * 0.24, -0.10 - (k % 7) * 0.058   -- two columns, left, above zone 8
-	mfd_text(l[3], x, y, mfd_textdef(0.034), MFD_FONT.cyan, "LeftCenter", {parent_element = when(l[1], l[2] - 0.5, l[2] + 0.5).name})
-end
+mfd_mfc_legend(-0.82, 0.84, true)
 
 -- zone 8 (bottom left):
 local G = MFD_FONT.green
@@ -201,7 +204,10 @@ do
 	end
 	local act = when("ND_CRS_ON", 0.5, 1.5).name
 	local dst = when("ND_DIST_ON", 0.5, 1.5).name
-	mfd_text("C", X - 0.24, ZY - 0.06, WD, MFD_FONT.white, "LeftCenter", {parent_element = act})
+	for i, t in ipairs({"C", "H", "T"}) do
+		mfd_text(t, X - 0.24, ZY - 0.06, WD, MFD_FONT.white, "LeftCenter", {parent_element = act, element_params = {"ND_CRS_TYPE"},
+		         controllers = {{"parameter_in_range", 0, i - 1.5, i - 0.5}}})
+	end
 	mfd_ptext("ND_DTK", "%03.0f", X, ZY - 0.06, WD, MFD_FONT.white, "RightCenter", nil, {parent_element = act})
 	mfd_text("D", X - 0.24, ZY - 0.12, WD, MFD_FONT.white, "LeftCenter", {parent_element = dst})
 	mfd_ptext("ND_SRC_DIST", "%.1f", X, ZY - 0.12, WD, MFD_FONT.white, "RightCenter", nil, {parent_element = dst})
@@ -266,7 +272,7 @@ do
 end
 
 -- compass segment + track
-for _i, v in ipairs({{0, -REF_Y, 0.95, 45}, {1, 0, 0.475, 60}}) do
+for _i, v in ipairs({{0, -REF_Y, K, 45}, {1, 0, K / 2, 60}}) do
 	local view = when(MFCP_P .. "NDREF", v[1] - 0.5, v[1] + 0.5).name
 	local cy, R, half = v[2], v[3], v[4]
 	local at = mfd_group(0, cy, {parent_element = view}).name
@@ -339,4 +345,52 @@ for _i, v in ipairs({{0, -REF_Y, 0.95, 45}, {1, 0, 0.475, 60}}) do
 		local c = {parent_element = bg}; for kk, x in pairs(seg) do c[kk] = x end
 		mfd_lines(segs, 0.007, "mfd_line_cyan", c)
 	end
+end
+
+-- TO Fig 1-198: the rest
+do
+	local function show(p, lo, hi, more)
+		local x = {element_params = {p}, controllers = {{"parameter_in_range", 0, lo, hi}}}
+		if more then for k, v in pairs(more) do x[k] = v end end
+		return x
+	end
+	-- a slashed box (fault flag): one element
+	local function flag_box(x1, y1, x2, y2, mat, extra)
+		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
+		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
+		for i = 0, n - 1 do s[#s + 1] = {x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2} end
+		mfd_lines(s, 0.007, mat, extra)
+	end
+	local YEL, WHT = MFD_FONT.amber, MFD_FONT.white
+	-- heading reference letter right of the heading box
+	for i, t in ipairs({"M", "T", "G"}) do
+		mfd_text(t, 0.11, HB, SM, WHT, "LeftCenter", {element_params = {"HUD_HDG_OK", "PFD_HDG_REF"},
+		         controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, i - 1.5, i - 0.5}}})
+	end
+	mfd_text("EXCESS", 0.20, HB - 0.10, SM, YEL, "LeftCenter", show("ND_EXCESS", 0.5, 1.5))
+	local bcn = mfd_group(0, 0, show(MFCP_P .. "BCN", 1.5, 3.5)).name
+	mfd_text("RANGE", 0.95, HB - 0.10, SM, WHT, "RightCenter", show("ND_BCN_RNG_ON", 0.5, 2.5, {parent_element = bcn}))
+	mfd_ptext("ND_BCN_RNG", "%.1f", 0.95, HB - 0.15, SM, WHT, "RightCenter", nil,
+	          {parent_element = bcn, element_params = {"ND_BCN_RNG", "ND_BCN_RNG_ON", "ND_BCN_RNG"}, controllers = {{"text_using_parameter", 0, 0},
+	           {"parameter_in_range", 1, 0.5, 1.5}, {"parameter_in_range", 2, -1, 29.95}}})
+	mfd_ptext("ND_BCN_RNG", "%.0f", 0.95, HB - 0.15, SM, WHT, "RightCenter", nil,
+	          {parent_element = bcn, element_params = {"ND_BCN_RNG", "ND_BCN_RNG_ON", "ND_BCN_RNG"}, controllers = {{"text_using_parameter", 0, 0},
+	           {"parameter_in_range", 1, 0.5, 1.5}, {"parameter_in_range", 2, 29.95, 9999}}})
+	mfd_text("---", 0.95, HB - 0.15, SM, WHT, "RightCenter", show("ND_BCN_RNG_ON", 1.5, 2.5, {parent_element = bcn}))
+	do
+		local WD, X, y = mfd_textdef(0.038), 0.93, ZY + 0.06
+		mfd_ptext("ND_DELTA_MIN", "%+03.0fM", X - 0.066, y, WD, MFD_FONT.white, "RightCenter", {"ND_DELTA_ON", 0.5, 1.5})
+		mfd_ptext("ND_DELTA_SEC", "%02.0f", X - 0.066, y, WD, MFD_FONT.white, "LeftCenter", {"ND_DELTA_ON", 0.5, 1.5})
+		mfd_text("--M--", X, y, WD, MFD_FONT.white, "RightCenter", show("ND_DELTA_ON", 1.5, 2.5))
+		mfd_ptext("ND_AD_TMR_MIN", "%.0fM", X - 0.066, y, WD, WHT, "RightCenter", {"ND_AD_TMR_ON", 0.5, 1.5})
+		mfd_ptext("ND_AD_TMR_SEC", "%02.0f", X - 0.066, y, WD, WHT, "LeftCenter", {"ND_AD_TMR_ON", 0.5, 1.5})
+		mfd_text("-M-", X, y, WD, WHT, "RightCenter", show("ND_AD_TMR_ON", 1.5, 2.5))
+		mfd_frame(X - 0.135, y - 0.03, X + 0.012, y + 0.03, 0.006, "mfd_line_halfwhite", show("ND_AD_TMR_ACT", 0.5, 1.5))
+	end
+	flag_box(0.93 - 0.20, ZY - 0.12 - 0.026, 0.93, ZY - 0.12 + 0.026, MFD_MAT.amber, show("ND_DIST_FLAG", 0.5, 1.5))
+	flag_box(0.88 - 0.022, 0.05 - 0.022, 0.88 + 0.022, 0.05 + 0.022, MFD_MAT.amber, show("PFD_VDI_FLAG", 0.5, 1.5))
+	flag_box(-0.022, -0.79 - 0.022, 0.022, -0.79 + 0.022, MFD_MAT.amber, show("PFD_LDI_FLAG", 0.5, 1.5))
+	flag_box(-0.03, -0.03, 0.03, 0.03, MFD_MAT.amber, show("ND_CDI_FLAG", 0.5, 1.5, {parent_element = ref}))
+	-- zone 7: ATC MSG
+	mfd_text("ATC MSG", -0.14, -0.79, SM, YEL, "RightCenter", show("ATC_MSG", 0.5, 1.5))
 end

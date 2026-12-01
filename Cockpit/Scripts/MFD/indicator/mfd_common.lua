@@ -209,7 +209,8 @@ function mfd_gauge(g, eng, cx, cy, o)
 	mfd_arc(cx, cy, o.r, o.w, o.a0, o.sweep, MFD_MAT.white)
 	for _, m in ipairs(g.marks or {}) do
 		local a = o.a0 - o.sweep * m[1] / g.max
-		mfd_radial(cx, cy, a, o.r, o.r * 1.22, o.w * 1.4, MFD_MAT[m[2]])
+		mfd_radial(cx, cy, a, o.r, o.r * 1.22, o.w * 1.4, MFD_MAT[m[2]], m[3] and {
+			element_params = {m[3][1] .. "_" .. eng}, controllers = {{"parameter_in_range", 0, m[3][2], m[3][3]}}})
 	end
 	local p_val, p_st = g.param .. "_" .. eng, g.param .. "_ST_" .. eng
 	local live = mfd_group(0, 0, {element_params = {"ENG_RPM_" .. eng},
@@ -232,4 +233,124 @@ function mfd_placeholder(title, lines)
 	for i, s in ipairs(lines or {}) do
 		mfd_text(s, 0, 0.10 - 0.11 * i, mfd_textdef(0.045), MFD_FONT.cyan)
 	end
+end
+
+function mfd_polyline(pts, w, mat, extra, closed)
+	local n = #pts
+	local v, idx = {}, {}
+	local function dir(i, j)
+		local dx, dy = pts[j][1] - pts[i][1], pts[j][2] - pts[i][2]
+		local l = math.sqrt(dx * dx + dy * dy); if l == 0 then return 0, 0 end
+		return dx / l, dy / l
+	end
+	for i = 1, n do
+		local ip, inx = i - 1, i + 1
+		if closed then ip = (ip < 1) and n or ip; inx = (inx > n) and 1 or inx end
+		local ax, ay, bx, by = 0, 0, 0, 0
+		if ip >= 1 then ax, ay = dir(ip, i) end
+		if inx <= n then bx, by = dir(i, inx) end
+		if ip < 1 then ax, ay = bx, by end
+		if inx > n then bx, by = ax, ay end
+		local nx, ny = -(ay + by), ax + bx                  -- the corner's bisector normal
+		local nl_ = math.sqrt(nx * nx + ny * ny)
+		if nl_ < 1e-6 then nx, ny = -ay, ax; nl_ = 1 end
+		nx, ny = nx / nl_, ny / nl_
+		local c = nx * -ay + ny * ax                        -- cos of the half angle
+		local k = (w / 2) / math.max(0.3, math.abs(c))
+		v[#v + 1] = {pts[i][1] + nx * k, pts[i][2] + ny * k}
+		v[#v + 1] = {pts[i][1] - nx * k, pts[i][2] - ny * k}
+	end
+	local last = closed and n or n - 1
+	for i = 1, last do
+		local a0, b0 = 2 * (i - 1), 2 * (i % n)
+		idx[#idx + 1] = a0; idx[#idx + 1] = a0 + 1; idx[#idx + 1] = b0 + 1
+		idx[#idx + 1] = a0; idx[#idx + 1] = b0 + 1; idx[#idx + 1] = b0
+	end
+	return mfd_mesh(v, idx, mat, 0, 0, extra)
+end
+
+function mfd_mfc_legend(x0, y0, plans)
+	local P = MFCP_P
+	local s, lw = 0.040, 0.006
+	local dx = 2.8 * s                              -- slot to slot (both rows)
+	local yl = y0 - 1.0 * s                         -- the letters' centre line
+	local y2 = y0 - 3.3 * s                         -- second row
+	local function on(p, lo, hi)
+		return {parent_element = mfd_group(0, 0, {element_params = {P .. p}, controllers = {{"parameter_in_range", 0, lo, hi}}}).name}
+	end
+	local function circle(t, cx, cy, r, n, dash)
+		for k = 0, n - 1, dash and 2 or 1 do
+			local a1, a2 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+			t[#t + 1] = {cx + r * math.cos(a1), cy + r * math.sin(a1), cx + r * math.cos(a2), cy + r * math.sin(a2)}
+		end
+		return t
+	end
+	local function star(cx, cy)
+		local r = 1.05 * s
+		local tips = {{0, r}, {r, 0}, {0, -r}, {-r, 0}}
+		local t = {}
+		for k = 1, 4 do
+			local a, b = tips[k], tips[k % 4 + 1]
+			for i = 0, 7 do
+				local u = i / 8
+				t[#t + 1] = {cx + ((1 - u) ^ 2 * a[1] + u * u * b[1]), cy + ((1 - u) ^ 2 * a[2] + u * u * b[2])}
+			end
+		end
+		return t
+	end
+	local LT = mfd_textdef(0.034)
+	local x = x0
+	if plans then
+		mfd_polyline(star(x, y0 + 0.25 * s), lw, "mfd_line_magenta", on("FPLN", 0.5, 3.5), true)
+		mfd_text("A", x - 0.75 * s, yl, LT, MFD_FONT.white, "CenterCenter", on("FPLN", 0.5, 2.5))
+		mfd_text("P", x + 0.75 * s, yl, LT, MFD_FONT.white, "CenterCenter", on("FPLN", 1.5, 3.5))
+		x = x + dx * 1.1
+		mfd_polyline(star(x, y0 + 0.25 * s), lw, MFD_MAT.cyan, on("SEC", 0.5, 1.5), true)
+		mfd_text("S", x - 0.75 * s, yl, LT, MFD_FONT.cyan, "CenterCenter", on("SEC", 0.5, 1.5))
+		x = x + dx
+	end
+	for _i, c in ipairs({{"CRS1", "1"}, {"CRS2", "2"}, {"TAC", "T"}}) do
+		local e = on(c[1], 0.5, 1.5)
+		local ax, ay, bx, by = x - 1.0 * s, yl - 0.1 * s, x + 0.9 * s, y0 + 0.8 * s
+		local ux, uy = bx - ax, by - ay
+		local ul = math.sqrt(ux * ux + uy * uy); ux, uy = ux / ul, uy / ul
+		local L, sa, ca = 0.55 * s, math.sin(math.rad(28)), math.cos(math.rad(28))
+		mfd_lines({{ax, ay, bx - ux * lw, by - uy * lw}}, lw, MFD_MAT.white, e)
+		mfd_polyline({{bx - L * (ux * ca - uy * sa), by - L * (uy * ca + ux * sa)}, {bx, by},
+		              {bx - L * (ux * ca + uy * sa), by - L * (uy * ca - ux * sa)}}, lw, MFD_MAT.white, e)
+		mfd_text(c[2], x + 0.75 * s, yl, LT, MFD_FONT.white, "CenterCenter", e)
+		x = x + dx
+	end
+	do                                               -- #: two upright, two level lines
+		local h, w = 0.55 * s, 0.5 * s
+		mfd_lines({{x - 0.22 * s, yl - h, x - 0.22 * s, yl + h}, {x + 0.22 * s, yl - h, x + 0.22 * s, yl + h},
+		           {x - w, yl + 0.2 * s, x + w, yl + 0.2 * s}, {x - w, yl - 0.2 * s, x + w, yl - 0.2 * s}},
+		          lw, MFD_MAT.cyan, on("DATA", 0.5, 1.5))
+	end
+	-- second row (starts a little left of the first)
+	x = x0 - 0.75 * dx
+	mfd_lines(circle(circle({}, x, y2, 0.75 * s, 16), x, y2, 0.55 * s, 14), lw, MFD_MAT.cyan, on("NVAD", 1.5, 3.5))   -- NDB
+	x = x + dx
+	do
+		local r, t = 0.45 * s, {}
+		local v = {}
+		for k = 0, 5 do v[k + 1] = {x + r * math.cos(math.rad(60 * k)), y2 + r * math.sin(math.rad(60 * k))} end
+		for k = 1, 6 do local a, b = v[k], v[k % 6 + 1]; t[#t + 1] = {a[1], a[2], b[1], b[2]} end
+		for _i, k in ipairs({1, 3, 5}) do            -- upper right, upper left and bottom edges
+			local a, b = v[k], v[k % 6 + 1]
+			local mx, my = (a[1] + b[1]) / 2 - x, (a[2] + b[2]) / 2 - y2
+			local ml = math.sqrt(mx * mx + my * my)
+			local nx, ny = mx / ml * r * 0.95, my / ml * r * 0.95
+			t[#t + 1] = {a[1], a[2], a[1] + nx, a[2] + ny}; t[#t + 1] = {b[1], b[2], b[1] + nx, b[2] + ny}
+			t[#t + 1] = {a[1] + nx, a[2] + ny, b[1] + nx, b[2] + ny}
+		end
+		mfd_lines(t, lw, MFD_MAT.cyan, on("NVAD", 0.5, 2.5))
+	end
+	x = x + dx
+	mfd_lines(circle({}, x, y2, 0.75 * s, 16), lw, MFD_MAT.cyan, on("ARPT", 0.5, 1.5))
+	x = x + dx
+	mfd_lines(circle({{x - 0.8 * s, y2 - 0.75 * s, x, y2 + 0.75 * s}, {x, y2 + 0.75 * s, x + 0.8 * s, y2 - 0.75 * s}},
+	                 x, y2 - 0.45 * s, 0.14 * s, 6), lw, MFD_MAT.cyan, on("GRP", 0.5, 1.5))
+	x = x + dx
+	mfd_lines(circle({}, x, y2, 0.72 * s, 16, true), lw, MFD_MAT.amber, on("TAZ", 0.5, 1.5))
 end

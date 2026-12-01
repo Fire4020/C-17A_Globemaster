@@ -147,7 +147,8 @@ local function role()
 	if not S.ld then return 1 end
 	return S.elem and 2 or 3
 end
-local function can_xmit() return S.power == 2 and warm >= WARMUP and role() <= 2 end
+local function xmit_sel() return S.power == 2 and pget("EMCON_SKE") < 0.5 end
+local function can_xmit() return xmit_sel() and warm >= WARMUP and role() <= 2 end
 local function valid_slot(v) return v and v >= 1 and v <= 19 and v ~= 10 end
 
 function SetCommand(command, value)
@@ -203,7 +204,7 @@ function update()
 	local testing = on and warm < WARMUP
 	data.age = data.age + DT
 	read_file()
-	local live = on and not testing and S.power == 2 and not data.nodata and data.age < 5 and data.own ~= nil
+	local live = on and not testing and xmit_sel() and not data.nodata and data.age < 5 and data.own ~= nil
 	if live then assign_slots() end
 
 	-- FCI timers
@@ -248,7 +249,7 @@ function update()
 				for _k, sd in ipairs(SKE_SIDES) do
 					local k = RING_U / sd.iv
 					local x, y = math.sin(b) * t.rng * k, math.cos(b) * t.rng * k
-					local onscreen = math.abs(x) < 0.97 and (sd.ref_y + y) > -0.85 and (sd.ref_y + y) < 0.85
+					local onscreen = math.abs(x) < 0.98 and (sd.ref_y + y) > -0.92 and (sd.ref_y + y) < 0.92
 					local p = sd.pfx .. tgt_i .. "_"
 					out(p .. "X", x); out(p .. "Y", y)
 					out(p .. "SYM", onscreen and (is_lead and 2 or 1) or 0)
@@ -313,13 +314,13 @@ function update()
 	if live and own_master then mst = 1 elseif master_missing > 180 then mst = 2 end
 	out("SKE_MST", mst)
 	local msg = 0
-	if on and not testing and S.power == 2 and (data.nodata or data.age >= 5) then msg = 2
+	if on and not testing and xmit_sel() and (data.nodata or data.age >= 5) then msg = 2
 	elseif master_missing > 120 then msg = 1 end
 	out("SKE_MSG", msg)
 
 	-- PPI warning (one at a time)
 	local warn = 0
-	if not on or (S.power == 2 and not testing and (data.nodata or data.age >= 5)) then warn = 1
+	if not on or (xmit_sel() and not testing and (data.nodata or data.age >= 5)) then warn = 1
 	elseif testing then warn = 2
 	elseif spc_t[1] > 0 then warn = 3
 	elseif spc_t[3] > 0 or spc_t[4] > 0 then warn = 4

@@ -2,6 +2,31 @@ dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_cfg"
 MFD_PAGE_ID = 4
 dofile(LockOn_Options.script_path .. "MFD/indicator/mfd_common.lua")
+local YS = 1.09
+local _mesh, _text, _group = mfd_mesh, mfd_text, mfd_group
+local stretched = {}
+local function stretch_ctl(extra)
+	if not extra or not extra.controllers or stretched[extra.controllers] then return end
+	stretched[extra.controllers] = true
+	for _i, c in ipairs(extra.controllers) do
+		if c[1] == "move_up_down_using_parameter" then c[3] = c[3] * YS end
+	end
+end
+mfd_mesh = function(v, idx, mat, x, y, extra)
+	local v2 = {}
+	for i, q in ipairs(v) do v2[i] = {q[1], q[2] * YS} end
+	stretch_ctl(extra)
+	return _mesh(v2, idx, mat, x, (y or 0) * YS, extra)
+end
+mfd_text = function(str, x, y, def, font, align, extra)
+	stretch_ctl(extra)
+	return _text(str, x, y * YS, def, font, align, extra)
+end
+mfd_group = function(x, y, extra)
+	stretch_ctl(extra)
+	return _group(x, (y or 0) * YS, extra)
+end
+
 local SC = MFD_SC
 
 local LW  = 0.008
@@ -250,3 +275,5 @@ for side = 1, 2 do
 		end
 	end
 end
+
+mfd_mesh, mfd_text, mfd_group = _mesh, _text, _group

@@ -74,6 +74,9 @@ do
 	local d = mfd_group(0, 0, {parent_element = g, element_params = {"ND_CDI_DEV"},
 		controllers = {{"move_left_right_using_parameter", 0, D * SC}}}).name
 	mfd_line(0, -0.14, 0, 0.14, 0.010, MG, {parent_element = d})
+	mfd_lines({{-0.03, -0.03, 0.03, -0.03}, {0.03, -0.03, 0.03, 0.03}, {0.03, 0.03, -0.03, 0.03}, {-0.03, 0.03, -0.03, -0.03},
+	           {-0.03, -0.03, 0, 0.03}, {0, -0.03, 0.03, 0.03}}, 0.007, MFD_MAT.amber,
+	          {parent_element = g, element_params = {"ND_CDI_FLAG"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
 	mfd_lines({{0, R - 0.06, 0, R + 0.02}, {-0.025, R - 0.02, 0.025, R - 0.02}}, 0.009, MFD_MAT.cyan, {parent_element = g})
 end
 
@@ -92,7 +95,10 @@ do
 	mfd_frame(-0.47, HB - 0.04, -0.31, HB + 0.04, LW, HW, {parent_element = g})
 	mfd_ptext("ND_DTK", "%03.0f", -0.39, HB, mfd_textdef(0.050), GR, "CenterCenter", nil, {parent_element = g})
 end
-mfd_text("M", 0.11, HB, SM, G, "LeftCenter", {element_params = {"HUD_HDG_OK"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
+for i, t in ipairs({"M", "T", "G"}) do
+	mfd_text(t, 0.11, HB, SM, G, "LeftCenter", {element_params = {"HUD_HDG_OK", "PFD_HDG_REF"},
+	         controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, i - 1.5, i - 0.5}}})
+end
 
 -- zone 5: vertical deviation
 do
@@ -162,7 +168,10 @@ do
 	end
 	local act = when("ND_CRS_ON", 0.5, 1.5).name
 	local dst = when("ND_DIST_ON", 0.5, 1.5).name
-	mfd_text("C", X - 0.24, ZY - 0.06, WD, WF, "LeftCenter", {parent_element = act})
+	for i, t in ipairs({"C", "H", "T"}) do
+		mfd_text(t, X - 0.24, ZY - 0.06, WD, WF, "LeftCenter", {parent_element = act, element_params = {"ND_CRS_TYPE"},
+		         controllers = {{"parameter_in_range", 0, i - 1.5, i - 0.5}}})
+	end
 	mfd_ptext("ND_DTK", "%03.0f", X, ZY - 0.06, WD, WF, "RightCenter", nil, {parent_element = act})
 	mfd_text("D", X - 0.24, ZY - 0.12, WD, WF, "LeftCenter", {parent_element = dst})
 	mfd_ptext("ND_SRC_DIST", "%.1f", X, ZY - 0.12, WD, WF, "RightCenter", nil, {parent_element = dst})
@@ -178,4 +187,36 @@ do
 	mfd_rect(X - 0.086, ZY - 0.18 - 0.018, X - 0.075, ZY - 0.18 - 0.007, W, {parent_element = ete})
 	mfd_ptext("ND_ETE_H", "%.0f", X - 0.095, ZY - 0.18, WD, WF, "RightCenter", {"ND_ETE_YEL", -0.5, 0.5}, {parent_element = ete})
 	mfd_ptext("ND_ETE_H", "%.0f", X - 0.095, ZY - 0.18, WD, MFD_FONT.amber, "RightCenter", {"ND_ETE_YEL", 0.5, 1.5}, {parent_element = ete})
+end
+
+-- TO Fig 1-196: the rest
+do
+	local function show(p, lo, hi, more)
+		local x = {element_params = {p}, controllers = {{"parameter_in_range", 0, lo, hi}}}
+		if more then for k, v in pairs(more) do x[k] = v end end
+		return x
+	end
+	-- a slashed box (fault flag): one element
+	local function flag_box(x1, y1, x2, y2, mat, extra)
+		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
+		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
+		for i = 0, n - 1 do s[#s + 1] = {x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2} end
+		mfd_lines(s, 0.007, mat, extra)
+	end
+	do
+		local g = when("ND_CRSBOX_ON", 0.5, 1.5).name
+		mfd_frame(-0.93, HB - 0.04, -0.67, HB + 0.04, LW, HW, {parent_element = g})
+		mfd_ptext("ND_SRC_DIST", "%.1f", -0.69, HB, mfd_textdef(0.050), GR, "RightCenter", {"ND_DIST_ON", 0.5, 1.5}, {parent_element = g})
+		mfd_text("---", -0.69, HB, mfd_textdef(0.050), GR, "RightCenter", show("ND_DIST_ON", -0.5, 0.5, {parent_element = g}))
+		flag_box(-0.93, HB - 0.04, -0.67, HB + 0.04, MFD_MAT.amber, show("ND_DIST_FLAG", 0.5, 1.5, {parent_element = g}))
+	end
+	do
+		local WD, X, y = mfd_textdef(0.038), 0.93, ZY + 0.06
+		mfd_ptext("ND_DELTA_MIN", "%+03.0fM", X - 0.066, y, WD, MFD_FONT.white, "RightCenter", {"ND_DELTA_ON", 0.5, 1.5})
+		mfd_ptext("ND_DELTA_SEC", "%02.0f", X - 0.066, y, WD, MFD_FONT.white, "LeftCenter", {"ND_DELTA_ON", 0.5, 1.5})
+		mfd_text("--M--", X, y, WD, MFD_FONT.white, "RightCenter", show("ND_DELTA_ON", 1.5, 2.5))
+	end
+	flag_box(0.93 - 0.20, ZY - 0.12 - 0.026, 0.93, ZY - 0.12 + 0.026, MFD_MAT.amber, show("ND_DIST_FLAG", 0.5, 1.5))
+	flag_box(0.88 - 0.022, CY - 0.022, 0.88 + 0.022, CY + 0.022, MFD_MAT.amber, show("PFD_VDI_FLAG", 0.5, 1.5))
+	mfd_text("ATC MSG", 0.93, ZY + 0.13, SM, MFD_FONT.amber, "RightCenter", show("ATC_MSG", 0.5, 1.5))
 end

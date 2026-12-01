@@ -12,7 +12,7 @@ local LEVEL = 6
 local S = (MFD_SIDE == 1) and "" or "R"   -- this side's ring interval / positions
 
 -- clip everything below to the visible glass
-mfd_mesh({{-0.98, -0.84}, {-0.98, 0.84}, {0.98, 0.84}, {0.98, -0.84}}, {0, 1, 2, 0, 2, 3}, W, 0, 0,
+mfd_mesh({{-1.0, -0.94}, {-1.0, 0.94}, {1.0, 0.94}, {1.0, -0.94}}, {0, 1, 2, 0, 2, 3}, W, 0, 0,
          {isvisible = false, isdraw = true, h_clip_relation = h_clip_relations.REWRITE_LEVEL, level = LEVEL})
 local function clip(parent, extra)
 	local x = {h_clip_relation = h_clip_relations.COMPARE, level = LEVEL, parent_element = parent}
@@ -140,7 +140,10 @@ local HB = 0.70 * A
 mfd_rect(-0.10, HB - 0.045, 0.10, HB + 0.045, "mfd_black", {additive_alpha = false})
 mfd_frame(-0.09, HB - 0.045, 0.09, HB + 0.045, LW, W)
 mfd_ptext("HUD_HDG", "%03.0f", 0, HB, mfd_textdef(0.055), MFD_FONT.white, "CenterCenter", {"HUD_HDG_OK", 0.5, 1.5})
-mfd_text("M", 0.12, HB, SM, MFD_FONT.white, "LeftCenter")
+for i, t in ipairs({"M", "T", "G"}) do
+	mfd_text(t, 0.12, HB, SM, MFD_FONT.white, "LeftCenter", {element_params = {"PFD_HDG_REF"},
+	         controllers = {{"parameter_in_range", 0, i - 1.5, i - 0.5}}})
+end
 
 -- mode (top left), altitude zone, special annunciation
 do
@@ -181,18 +184,72 @@ do
 		mfd_text(tostring(v), X + 0.025, yv(v * 1000), SM, MFD_FONT.white, "LeftCenter", {parent_element = g})
 		mfd_text(tostring(v), X + 0.025, yv(-v * 1000), SM, MFD_FONT.white, "LeftCenter", {parent_element = g})
 	end
+	local function zone(z) return mfd_group(0, 0, {parent_element = g, element_params = {"TCAS_RA_ZONE"},
+		controllers = {{"parameter_in_range", 0, z - 0.5, z + 0.5}}}).name end
+	local function bar(v1, v2, mat, w, parent)
+		local y1, y2 = yv(v1), yv(v2)
+		mfd_mesh({{X - w, y1}, {X - w, y2}, {X + 0.004, y2}, {X + 0.004, y1}}, {0, 1, 2, 0, 2, 3}, mat, 0, 0, {parent_element = parent})
+	end
+	bar(-4000, 0, R, 0.014, zone(3)); bar(0, 4000, R, 0.014, zone(4))
+	do local z5 = zone(5); bar(-4000, -50, R, 0.014, z5); bar(0, 500, G, 0.014, z5) end
+	do local z6 = zone(6); bar(50, 4000, R, 0.014, z6); bar(-500, 0, G, 0.014, z6) end
 	for _i, sg in ipairs({1, -1}) do
-		local ra = mfd_group(0, 0, {parent_element = g, element_params = {"TCAS_RA"},
-			controllers = {{"parameter_in_range", 0, sg - 0.5, sg + 0.5}}}).name
-		local function bar(v1, v2, mat, w)
-			local y1, y2 = yv(v1), yv(v2)
-			mfd_mesh({{X - w, y1}, {X - w, y2}, {X + 0.004, y2}, {X + 0.004, y1}}, {0, 1, 2, 0, 2, 3}, mat, 0, 0, {parent_element = ra})
-		end
-		bar(-sg * 4000, sg * 1400, R, 0.014)
-		bar(sg * 1500, sg * 2000, G, 0.014)
-		mfd_text(sg > 0 and "CLIMB" or "DESCEND", 0, -0.45 * A, MD, MFD_FONT.white, "CenterCenter", {parent_element = ra})   -- TO item 11: white
+		local ra = zone(sg)
+		bar(-sg * 4000, sg * 1400, R, 0.014, ra)
+		bar(sg * 1500, sg * 2000, G, 0.014, ra)
+		mfd_text(sg > 0 and "CLIMB" or "DESCEND", 0, -0.45 * A, MD, MFD_FONT.white, "CenterCenter", {parent_element = ra,
+		         element_params = {"TCAS_RA_TXT"}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
 	end
 	local ptr = mfd_group(X - 0.035, 0, {parent_element = g, element_params = {"TCAS_VV_Y"},
 		controllers = {{"move_up_down_using_parameter", 0, SC}}}).name
 	mfd_mesh({{0, 0}, {-0.03, 0.015}, {-0.03, -0.015}}, {0, 1, 2}, W, 0, 0, {parent_element = ptr})
+end
+
+-- TO Fig 1-224: the rest
+do
+	local REFP = "TCAS" .. S .. "_REF"
+	local function show(p, lo, hi, more)
+		local x = {element_params = {p}, controllers = {{"parameter_in_range", 0, lo, hi}}}
+		if more then for k, v in pairs(more) do x[k] = v end end
+		return x
+	end
+	local function flag_box(x1, y1, x2, y2, mat, extra)     -- a slashed box (fault flag): one element
+		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
+		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
+		for i = 0, n - 1 do s[#s + 1] = {x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2} end
+		mfd_lines(s, 0.007, mat, extra)
+	end
+	do
+		local g = mfd_group(0, 0, {parent_element = ref, element_params = {"ND_TRK_REL", "ND_TRK_OK", "HUD_HDG_OK", REFP},
+			controllers = {{"rotate_using_parameter", 0, -math.rad(1)}, {"parameter_in_range", 1, 0.5, 1.5},
+			               {"parameter_in_range", 2, 0.5, 1.5}, {"parameter_in_range", 3, -1.5, 0.5}}}).name
+		local y, d = 0.80 - 0.022, 0.022
+		mfd_lines({{0, 0.07, 0, y - d}, {0, y + d, -d, y}, {-d, y, 0, y - d}, {0, y - d, d, y}, {d, y, 0, y + d}},
+		          LW, MFD_MAT.green, clip(g))
+	end
+	-- TEST
+	mfd_text("TCAS", -0.95, HB + 0.02, SM, MFD_FONT.cyan, "LeftCenter", show("TCAS_MODE", 4.5, 5.5))
+	mfd_text("TEST", -0.95, HB - 0.04, SM, MFD_FONT.cyan, "LeftCenter", show("TCAS_MODE", 4.5, 5.5))
+	-- RA special annunciations
+	for i, t in ipairs({"MONITOR", "MAINTAIN", "ADJUST"}) do
+		mfd_text(t, 0, -0.45 * A, MD, MFD_FONT.white, "CenterCenter", show("TCAS_RA_TXT", i - 0.5, i + 0.5))
+	end
+	for i, pos in ipairs({{-0.62, 0.035}, {-0.62, -0.035}, {0.62, 0.035}, {0.62, -0.035}}) do
+		local p = "TCAS_NB" .. i
+		for st, font in ipairs({MFD_FONT.amber, MFD_FONT.red}) do
+			local c = {p .. "_ON", st - 0.5, st + 0.5}
+			mfd_ptext(p .. "_RNG", "%.1f NM", pos[1] - 0.04, -0.45 * A + pos[2], SM, font, "RightCenter", c)
+			mfd_ptext(p .. "_ALT", "%+03.0f", pos[1], -0.45 * A + pos[2], SM, font, "LeftCenter", c)
+		end
+	end
+	for _i, sg in ipairs({1, -1}) do
+		local X, y0, y1, y2 = 0.88, sg * 0.31, sg * 0.335, sg * 0.36
+		local g = mfd_group(0, 0, show("TCAS_DOG", sg - 0.5, sg + 0.5)).name
+		mfd_lines({{X - 0.05, y0, X - 0.012, y0}, {X - 0.05, y0, X - 0.05, y1}, {X - 0.012, y0, X - 0.012, y1}},
+		          LW, G, {parent_element = g})
+		for met, mat in pairs({[0] = R, [1] = G}) do
+			mfd_lines({{X - 0.05, y1, X - 0.031, y2}, {X - 0.031, y2, X - 0.012, y1}}, LW, mat,
+			          show("TCAS_DOG_MET", met - 0.5, met + 0.5, {parent_element = g}))
+		end
+	end
 end

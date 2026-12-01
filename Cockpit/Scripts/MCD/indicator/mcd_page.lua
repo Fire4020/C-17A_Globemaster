@@ -151,11 +151,12 @@ end
 local MSN1_L = {"<MSN INIT", "<NAV SENSOR", {"<ROUTE DATA", inverse = true}, "<WT-CG", "<FUEL PLAN", "<GPWS/TAWS"}
 local MSN1_R = {{"TOLD MENU>", inverse = true}, "APPROACH>", "A/D MENU>", "R/Z MENU>", "AOC MENU>", "ATS MENU>"}
 menu_page(1, "MSN INDEX 1", "1/2", MSN1_L, MSN1_R)
-menu_page(2, "MSN INDEX 2", "2/2", {"<DTC LOAD"}, {})
+menu_page(2, "MSN INDEX 2", "2/2", {"<DTC LOAD", "<NAV EMIT", "<TACAN/ADF", "<MAG VAR"},
+          {"COMM EMIT>", "IFF MODES>", "PERF>"})
 
 -- 3 COMM INDEX 1
 do
-	local g = menu_page(3, "COMM INDEX 1", nil, {"<COM RADIOS", "<UHF/VHF RADIOS", "<HF RADIOS", "<TCAS MODES"},
+	local g = menu_page(3, "COMM INDEX 1", "1/2", {"<COM RADIOS", "<UHF/VHF RADIOS", "<HF RADIOS", "<TCAS MODES"},
 		{"COM 1>", "COM 2>", "UHF>", "VHF>", "HF 1>", "HF 2>"})
 	text("PRESETS", XR, label_y(1), SMALL, "RightCenter", g)
 	text("*QUICK OFF", XL, data_y(6), MENU, "LeftCenter", group(g, PFX .. "QUICK", 0.5, 1.5))
@@ -211,7 +212,7 @@ end
 
 -- 7 NAV SENSORS - IRS (Fig 1-265)
 do
-	local g = new_page(7, "NAV SENSORS - IRS", "1/2")
+	local g = new_page(7, "NAV SENSORS - IRS", "1/5")
 	local lw = adv(0.70 * CAPS)                           -- label character width
 	local pw = adv(0.85 * CAPS)                           -- position character width
 	local STAT = {"OFF", "ALN", "ALN*", "NAV*", "NAV", "DNAV", "ATT"}
@@ -342,7 +343,7 @@ end
 
 -- 70-74 TOLD
 do
-	local g = menu_page(70, "TOLD INDEX", nil, {"<TOLD INIT", "<T/O DATA", "<LDG DATA"}, {})
+	local g = menu_page(70, "TOLD INDEX", nil, {"<T/O DATA 1", "<TOLD DATA 2", "<LDG DATA 3", "<T/O PERF"}, {})
 	local w = adv(CAPS)
 	local X0 = XR - 8 * w
 	local function slot_cells(pfx, y, parent, font)
@@ -484,22 +485,23 @@ do
 end
 
 do  -- TOLD INIT 1/2
-	local g = new_page(71, "TOLD INIT", "1/2")
-	lbl("RWY LENGTH", "L", 1, g)
-	val("%.0fFT", "TOLD_IN_RWY_LEN", "L", 1, g, {"TOLD_RWY_SET", 0.5, 1.5})
-	dashes("-----FT", "L", 1, g, {"TOLD_RWY_SET", -0.5, 0.5})
-	lbl("RWY HDG", "L", 2, g); val("%03.0f", "TOLD_IN_RWY_HDG", "L", 2, g)
-	lbl("SLOPE PCT", "L", 3, g); val("%+.1f", "TOLD_IN_SLOPE", "L", 3, g)
-	lbl("PRESS ALT", "L", 4, g); val("%.0fFT", "TOLD_PA", "L", 4, g)
+	local g = new_page(71, "T/O DATA 1", "1/3")
+	lbl("SFC WINDS", "L", 1, g)
+	text("%03.0f/", XL, data_y(1), BIG, "LeftCenter", g, {param = "TOLD_IN_WIND_DIR"})
+	text("%02.0fKT", XL + 4 * adv(CAPS), data_y(1), BIG, "LeftCenter", g, {param = "TOLD_IN_WIND_KT"})
+	lbl("OAT", "L", 2, g); val("%.0fC", "TOLD_OAT", "L", 2, g)
+	lbl("PRESS ALT", "L", 3, g); val("%.0fFT", "TOLD_PA", "L", 3, g)
+	lbl("GWT", "L", 4, g); val("%.1f", "TOLD_GWT", "L", 4, g)
 	lbl("RCR", "L", 5, g); val("%.0f", "TOLD_IN_RCR", "L", 5, g)
-	lbl("SFC WINDS", "R", 1, g)
-	text("%02.0fKT", XR, data_y(1), BIG, "RightCenter", g, {param = "TOLD_IN_WIND_KT"})
-	text("%03.0f/", XR - 4 * adv(CAPS), data_y(1), BIG, "RightCenter", g, {param = "TOLD_IN_WIND_DIR"})
-	lbl("OAT", "R", 2, g); val("%.0fC", "TOLD_OAT", "R", 2, g)
-	lbl("GWT", "R", 3, g); val("%.1f", "TOLD_GWT", "R", 3, g)
-	lbl("HEAD/CROSS WIND", "R", 4, g)
-	text("%02.0fKT", XR, data_y(4), BIG, "RightCenter", g, {param = "TOLD_XW_ABS"})
-	text("%+.0f/", XR - 4 * adv(CAPS), data_y(4), BIG, "RightCenter", g, {param = "TOLD_HW"})
+	lbl("VGO", "R", 1, g)
+	val("%.0f", "TOLD_VGO", "R", 1, g, {"TOLD_VGO_OK", 0.5, 1.5})
+	dashes("---", "R", 1, g, {"TOLD_VGO_OK", -0.5, 0.5})
+	local vok = group(g, "TOLD_VALID", 0.5, 1.5)
+	lbl("VROT", "R", 2, g); val("%.0f", "TOLD_VROT", "R", 2, vok)
+	lbl("VMCO", "R", 3, g); val("%.0f", "TOLD_VMCO", "R", 3, vok)
+	lbl("T/O DATA", "R", 4, g)
+	text("COMPUTED", XR, data_y(4), BIG, "RightCenter", group(g, "TOLD_MANUALS", -0.5, 0.5))
+	text("MANUALS", XR, data_y(4), BIG, "RightCenter", group(g, "TOLD_MANUALS", 0.5, 1.5))
 	text("ICAO/RWY", XR, label_y(5), SMALL, "RightCenter", group(g, "TOLD_RWY_SRC", 2.5, 3.5))
 	text("DEP RWY (DEP/ARR)", XR, label_y(5), SMALL, "RightCenter", group(group(g, "TOLD_RWY_SRC", 0.5, 1.5), "TOLD_DB_PHASE", 0.5, 1.5))
 	text("ARR RWY (DEP/ARR)", XR, label_y(5), SMALL, "RightCenter", group(group(g, "TOLD_RWY_SRC", 0.5, 1.5), "TOLD_DB_PHASE", 1.5, 2.5))
@@ -508,50 +510,64 @@ do  -- TOLD INIT 1/2
 	text("RWY TYPED", XR, label_y(5), SMALL, "RightCenter", group(g, "TOLD_RWY_SRC", 1.5, 2.5))
 	text("----/--", XR, data_y(5), BIG, "RightCenter", group(g, "TOLD_RWY_SRC", 1.5, 2.5))
 	cells(PFX .. "TXR_", MCD_TXR_LEN, XR - MCD_TXR_LEN * adv(CAPS), data_y(5), BIG, CAPS, g, MCD_NAME_CHARS)
-	item("<T/O DATA", "L", data_y(6), g)
+	text("EFM NOT ACTIVE", 0, label_y(6), SMALL, "CenterCenter", group(g, "TOLD_VALID", -0.5, 0.5))
+	item("<T/O PERF", "L", data_y(6), g)
 	item("LDG DATA>", "R", data_y(6), g)
 end
 do  -- TOLD INIT 2/2
-	local g = new_page(72, "TOLD INIT", "2/2")
+	local g = new_page(72, "TOLD DATA 2", "2/3")
 	lbl("T/O THRUST", "L", 1, g); options({"MAX", "INT", "MCT", "DRT"}, XL, data_y(1), "TOLD_IN_RATING", {1, 2, 3, 4}, g)
 	lbl("ANTI SKID", "L", 2, g);  options({"ON", "OFF"}, XL, data_y(2), "TOLD_IN_ANTISKID_OFF", {0, 1}, g)
 	lbl("REVERSERS (LDG)", "L", 3, g); options({"4", "2", "0"}, XL, data_y(3), "TOLD_IN_REV", {4, 2, 0}, g)
 	lbl("FLAP INDEX", "L", 4, g); val("%.0f", "MCD_FLAP_INDEX", "L", 4, g)
-	lbl("T/O FLAPS", "R", 4, g); val("%.1f", "TOLD_TO_FLAPS_DEG", "R", 4, g)
-	item("<T/O DATA", "L", data_y(6), g)
+	lbl("RWY LENGTH", "R", 1, g)
+	val("%.0fFT", "TOLD_IN_RWY_LEN", "R", 1, g, {"TOLD_RWY_SET", 0.5, 1.5})
+	dashes("-----FT", "R", 1, g, {"TOLD_RWY_SET", -0.5, 0.5})
+	lbl("RWY HDG", "R", 3, g); val("%03.0f", "TOLD_IN_RWY_HDG", "R", 3, g)
+	lbl("SLOPE PCT", "R", 4, g); val("%+.1f", "TOLD_IN_SLOPE", "R", 4, g)
+	lbl("WING ANTI-ICE", "R", 2, g); options({"OFF", "ON"}, XR - 6 * adv(CAPS), data_y(2), "TOLD_IN_WING_AI", {0, 1}, g)
+	text("STD", XL, label_y(5), SMALL, "LeftCenter", group(g, "TOLD_NONSTD", -0.5, 0.5))
+	text("NON-STD", XL, label_y(5), SMALL, "LeftCenter", group(g, "TOLD_NONSTD", 0.5, 1.5))
+	item("<CONFIG", "L", data_y(5), g)
+	item("PERF FACTORS>", "R", data_y(5), g)
+	item("<T/O DATA 1", "L", data_y(6), g)
 	item("LDG DATA>", "R", data_y(6), g)
 end
 do  -- TAKEOFF DATA
-	local g = new_page(73, "TAKEOFF DATA")
+	local g = new_page(73, "TAKEOFF PERF")
 	lbl("T/O FLAPS", "L", 1, g); val("%.1f", "TOLD_TO_FLAPS_DEG", "L", 1, g)
 	lbl("THRUST", "R", 1, g)
 	for v, w in ipairs({"MAX", "INT", "MCT", "DRT"}) do
 		text(w, XR, data_y(1), BIG, "RightCenter", group(g, "TOLD_IN_RATING", v - 0.5, v + 0.5))
 	end
-	lbl("VR", "L", 2, g); val("%.0fKT", "TOLD_TO_VR", "L", 2, g)
-	lbl("VLOF", "R", 2, g); val("%.0fKT", "TOLD_TO_VLOF", "R", 2, g)
-	lbl("VS PWR OFF", "L", 3, g); val("%.0fKT", "TOLD_TO_VS", "L", 3, g)
-	lbl("REFUSAL", "R", 3, g)
-	val("%.0fKT", "TOLD_TO_REFUSAL", "R", 3, g, {"TOLD_REFUSAL_OK", 0.5, 1.5})
-	dashes("---KT", "R", 3, g, {"TOLD_REFUSAL_OK", -0.5, 0.5})
-	lbl("GND RUN", "L", 4, g); val("%.0fFT", "TOLD_TO_ROLL", "L", 4, g)
-	lbl("T/O DIST 50 FT", "R", 4, g); val("%.0fFT", "TOLD_TO_50", "R", 4, g)
-	lbl("ACCEL-STOP AT VR", "L", 5, g); val("%.0fFT", "TOLD_TO_ASD", "L", 5, g)
-	lbl("RWY EXCESS", "R", 5, g)
-	val("%.0fFT", "TOLD_TO_EXCESS", "R", 5, g, {"TOLD_RWY_SET", 0.5, 1.5})
-	dashes("-----FT", "R", 5, g, {"TOLD_RWY_SET", -0.5, 0.5})
-	item("<TOLD INIT", "L", data_y(6), g)
+	lbl("HEAD/CROSS WIND", "L", 2, g)
+	text("%+03.0f/", XL, data_y(2), BIG, "LeftCenter", g, {param = "TOLD_HW"})
+	text("%02.0fKT", XL + 4 * adv(CAPS), data_y(2), BIG, "LeftCenter", g, {param = "TOLD_XW_ABS"})
+	lbl("REFUSAL", "R", 2, g)
+	val("%.0fKT", "TOLD_TO_REFUSAL", "R", 2, g, {"TOLD_REFUSAL_OK", 0.5, 1.5})
+	dashes("---KT", "R", 2, g, {"TOLD_REFUSAL_OK", -0.5, 0.5})
+	lbl("GND RUN", "L", 3, g); val("%.0fFT", "TOLD_TO_ROLL", "L", 3, g)
+	lbl("T/O DIST 50 FT", "R", 3, g); val("%.0fFT", "TOLD_TO_50", "R", 3, g)
+	lbl("ACCEL-STOP AT VR", "L", 4, g); val("%.0fFT", "TOLD_TO_ASD", "L", 4, g)
+	lbl("RWY EXCESS", "R", 4, g)
+	val("%.0fFT", "TOLD_TO_EXCESS", "R", 4, g, {"TOLD_RWY_SET", 0.5, 1.5})
+	dashes("-----FT", "R", 4, g, {"TOLD_RWY_SET", -0.5, 0.5})
+	lbl("VLOF", "L", 5, g); val("%.0fKT", "TOLD_TO_VLOF", "L", 5, g)
+	lbl("VS PWR OFF", "R", 5, g); val("%.0fKT", "TOLD_TO_VS", "R", 5, g)
+	item("<T/O DATA 1", "L", data_y(6), g)
 	item("LDG DATA>", "R", data_y(6), g)
 	text("EFM NOT ACTIVE", 0, row_y(7), BIG, "CenterCenter", group(g, "TOLD_VALID", -0.5, 0.5))
 	text("GWT OVER MAX T/O WT", 0, label_y(6), SMALL, "CenterCenter", group(g, "TOLD_LIMIT", 0.5, 1.5))
 	text("CHECK WT-CG LIMITS", 0, label_y(6), SMALL, "CenterCenter", group(g, "TOLD_LIMIT", 1.5, 2.5))
 end
 do
-	local g = new_page(74, "LANDING DATA")
+	local g = new_page(74, "LANDING DATA 3", "3/3")
 	local XC = 0.30
 	text("FLAPS", XL, label_y(1), SMALL, "LeftCenter", g)
-	text("3/4", XC, label_y(1), SMALL, "RightCenter", g)
-	text("FULL", XR, label_y(1), SMALL, "RightCenter", g)
+	text("3/4", XC, label_y(1), SMALL, "RightCenter", group(g, "TOLD_LDG_FULL", 0.5, 1.5))
+	text(">3/4", XC, label_y(1), SMALL, "RightCenter", group(g, "TOLD_LDG_FULL", -0.5, 0.5))
+	text("FULL", XR, label_y(1), SMALL, "RightCenter", group(g, "TOLD_LDG_FULL", -0.5, 0.5))
+	text("FULL FLAPS<", XR, label_y(1), SMALL, "RightCenter", group(g, "TOLD_LDG_FULL", 0.5, 1.5))
 	local rows = {{"DEG", "FLAPS_DEG", "%.1f"}, {"VREF", "VREF", "%.0f"}, {"VTD", "VTD", "%.0f"},
 	              {"GND ROLL", "ROLL", "%.0fFT"}, {"FROM 50 FT", "50", "%.0fFT"}}
 	for i, r in ipairs(rows) do
@@ -563,8 +579,8 @@ do
 	bottom({{"GWT %.1f", "TOLD_GWT", 0.25}}, group(g, "TOLD_LIMIT", -0.5, 0.5))
 	bottom({{"GWT OVER MAX", nil, 0.25}}, group(g, "TOLD_LIMIT", 0.5, 1.5))
 	bottom({{"CHECK WT-CG", nil, 0.25}}, group(g, "TOLD_LIMIT", 1.5, 2.5))
-	item("<TOLD INIT", "L", data_y(6), g)
-	item("T/O DATA>", "R", data_y(6), g)
+	item("<T/O DATA 1", "L", data_y(6), g)
+	item("T/O PERF>", "R", data_y(6), g)
 	text("EFM NOT ACTIVE", 0, row_y(7), BIG, "CenterCenter", group(g, "TOLD_VALID", -0.5, 0.5))
 end
 
@@ -835,7 +851,7 @@ end
 
 -- 17 NAV SENSORS - IRS 2/2
 do
-	local g = new_page(17, "NAV SENSORS - IRS", "2/2")
+	local g = new_page(17, "NAV SENSORS - IRS", "2/5")
 	local mw = adv(0.85 * CAPS)
 	local C_MODE = XL + 3 * mw
 	local C_EL   = XL + 14 * mw                              -- right edges
@@ -954,6 +970,7 @@ do
 	for v, t in ipairs({"STBY", "TA ONLY", "FAIL", "TA/RA", "TEST"}) do
 		text(t, XL, data_y(4), BIG, "LeftCenter", group(g, "TCAS_MODE", v - 0.5, v + 0.5))
 	end
+	item("<TEST", "L", data_y(5), g)
 	item("<COMM INDEX", "L", data_y(6), g)
 	item("RETURN>", "R", data_y(6), g)
 end
@@ -1157,9 +1174,187 @@ do
 	item("SLOT ENABLE>", "R", data_y(6), g)
 end
 
+-- navigation / emitters / GPWS
+local function choice(side, i, param, words, values, g)
+	for v, w in ipairs(words) do
+		local s = (side == "L") and (">" .. w) or (w .. "<")
+		local x, al = (side == "L") and XL or XR, (side == "L") and "LeftCenter" or "RightCenter"
+		text(s, x, data_y(i), BIG, al, group(g, param, values[v] - 0.5, values[v] + 0.5))
+	end
+end
+local SA = {"ACTIVE", "STANDBY"}
+do  -- 110 NAV EMITTER CONTROL PG1 (Fig 1-271)
+	local g = new_page(110, "NAV EMITTER CONTROL PG1", "1/2")
+	for i, r in ipairs({{"RAD ALT1", "EMCON_RA1"}, {"DME1", "EMCON_DME1"}, {"WX RADAR", "EMCON_WX"},
+	                    {"TACAN", "EMCON_TAC"}, {"AERO-I", "EMCON_AERO"}}) do
+		lbl(r[1], "L", i, g)
+		choice("L", i, r[2], (r[1] == "TACAN") and {"ACTIVE", "RECEIVE"} or SA, {0, 1}, g)
+	end
+	for i, r in ipairs({{"RAD ALT2", "EMCON_RA2"}, {"DME2", "EMCON_DME2"}, {"SKE", "EMCON_SKE"}}) do
+		lbl(r[1], "R", i, g); choice("R", i, r[2], SA, {0, 1}, g)
+	end
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 111 NAV EMITTER CONTROL PG2 (ours)
+	local g = new_page(111, "NAV EMITTER CONTROL PG2", "2/2")
+	item("*ALL STANDBY", "L", data_y(1), g)
+	item("*ALL ACTIVE", "L", data_y(2), g)
+	text("EM CON ACTIVE", 0, row_y(9), BIG, "CenterCenter", group(g, "EMCON_ACTIVE", 0.5, 1.5))
+	item("RETURN>", "R", data_y(6), g)
+end
+do
+	local g = new_page(112, "COMM EMITTER CONTROL")
+	local IA = {"ALLOW", "INHIBIT"}
+	for i, r in ipairs({{"IFF", "EMCON_IFF"}, {"TCAS", "EMCON_TCAS"}, {"RADAR BEACON", "EMCON_BCN"},
+	                    {"TROOP UHF/SATCOM", "EMCON_TROOP"}, {"HF/COM AUTO XMIT", "EMCON_AUTO"}}) do
+		lbl(r[1], "L", i, g); choice("L", i, r[2], IA, {0, 1}, g)
+	end
+	lbl("MICS", "R", 1, g); choice("R", 1, "EMCON_MICS", IA, {0, 1}, g)
+	item("RETURN>", "R", data_y(6), g)
+end
+do
+	local g = new_page(113, "NAV SENSORS-TACAN/ADF", "3/5")
+	lbl("TACAN:R,T/R,AR,AT/R,OFF", "L", 1, g)
+	choice("L", 1, "TAC_PG_MODE", {"OFF", "R", "T/R", "AR", "AT/R"}, {0, 1, 2, 3, 4}, g)
+	lbl("ANT:A,U,L", "L", 2, g); choice("L", 2, "TAC_ANT", {"AUTO", "UPPER", "LOWER"}, {1, 2, 3}, g)
+	lbl("AGC:ON,OFF", "L", 3, g); choice("L", 3, "TAC_AGC", {"OFF", "ON"}, {0, 1}, g)
+	lbl("ADF:ANT,ADF,OFF", "L", 4, g); choice("L", 4, "ADF_PG_MODE", {"OFF", "ANT", "ADF"}, {0, 1, 2}, g)
+	lbl("ADF TONE", "L", 5, g); choice("L", 5, "ADF_TONE", {"OFF", "ON"}, {0, 1}, g)
+	lbl("TACAN", "R", 2, g)
+	item("TEST*", "R", data_y(2), group(g, "TAC_TEST", -0.5, 0.5))
+	text("IN PROGRESS", XR, data_y(2), BIG, "RightCenter", group(g, "TAC_TEST", 0.5, 1.5))
+	lbl("ADF", "R", 4, g)
+	item("TEST*", "R", data_y(4), group(g, "ADF_TEST", -0.5, 0.5))
+	text("IN PROGRESS: TEST", XR, data_y(4), BIG, "RightCenter", group(g, "ADF_TEST", 0.5, 1.5))
+	item("ABORT*", "R", data_y(5), g)
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 114 NAV SENSORS - MLS 4/5
+	local g = new_page(114, "NAV SENSORS-MLS", "4/5")
+	text("NOT INSTALLED", 0, row_y(7), BIG, "CenterCenter", g)
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 115 NAV SENSORS - CONTROL 5/5 (ours)
+	local g = new_page(115, "NAV SENSORS-CONTROL", "5/5")
+	lbl("GPS1", "L", 1, g); choice("L", 1, "GPS1_IN", {"OUT", "IN"}, {0, 1}, g)
+	lbl("GPS2", "L", 2, g); choice("L", 2, "GPS2_IN", {"OUT", "IN"}, {0, 1}, g)
+	lbl("DEAD RECKON", "L", 4, g); item("<MAG VAR", "L", data_y(4), g)
+	lbl("MAG VAR", "R", 4, g)
+	text("AUTO", XR, data_y(4), BIG, "RightCenter", group(g, "MAGVAR_MAN", -0.5, 0.5))
+	text("MANUAL", XR, data_y(4), BIG, "RightCenter", group(g, "MAGVAR_MAN", 0.5, 1.5))
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 116 DEAD RECKON - MAG VAR
+	local g = new_page(116, "DEAD RECKON-MAG VAR")
+	lbl("MAG VAR:AUTO,MAN", "L", 1, g); choice("L", 1, "MAGVAR_MAN", {"AUTO", "MAN"}, {0, 1}, g)
+	lbl("MANUAL VARIATION", "L", 2, g)
+	local m = group(g, "MAGVAR_MAN", 0.5, 1.5)
+	val("E%.1f", "MAGVAR_ABS", "L", 2, m, {"MAGVAR_DEG", 0, 999})
+	val("W%.1f", "MAGVAR_ABS", "L", 2, m, {"MAGVAR_DEG", -999, -0.001})
+	dashes("----.-", "L", 2, g, {"MAGVAR_MAN", -0.5, 0.5})
+	text("ENTER E12.5 / W3", XL, label_y(4), SMALL, "LeftCenter", g)
+	item("RETURN>", "R", data_y(6), g)
+end
+do
+	local g = new_page(26, "GPWS/TAWS CONTROL")
+	lbl("TAWS MODE", "L", 1, g); options({"NORMAL", "TACTICAL"}, XL, data_y(1), "GPWS_TAC", {0, 1}, g)
+	lbl("GPWS TAC ALT", "L", 2, g); val("%.0fFT", "GPWS_TAC_ALT", "L", 2, g)
+	lbl("TAWS MCH", "L", 3, g); val("%.0fFT", "TAWS_MCH", "L", 3, g)
+	lbl("FLAP OVRD", "L", 4, g); options({"OFF", "ON"}, XL, data_y(4), "GPWS_FLAP_OVRD", {0, 1}, g)
+	lbl("GPWS", "L", 5, g); options({"ON", "OFF"}, XL, data_y(5), "GPWS_OFF", {0, 1}, g)
+	lbl("GPWS/TAWS WARN", "R", 1, g); right_options({"ON", "OFF"}, data_y(1), "GPWS_WARN_OFF", {0, 1}, g)
+	lbl("STATUS", "R", 3, g)
+	for v, w in ipairs({"TAWS", "TAWS TAC", "TAWS RWY"}) do
+		text(w, XR, data_y(3), BIG, "RightCenter", group(g, "TAWS_MODE", v - 0.5, v + 0.5))
+	end
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 120 IFF MODES (CCU; ours)
+	local g = new_page(120, "IFF MODES")
+	lbl("MASTER", "L", 1, g); options({"NORM", "STBY"}, XL, data_y(1), "CNC_IFF_STB", {0, 1}, g)
+	lbl("MODE 3A", "L", 2, g); val("%04.0f", "CNC_IFF_CODE", "L", 2, g)
+	lbl("MODE C", "L", 3, g); options({"IN", "OUT"}, XL, data_y(3), "IFF_C_OUT", {0, 1}, g)
+	lbl("MODE S", "L", 4, g); options({"IN", "OUT"}, XL, data_y(4), "IFF_S_OUT", {0, 1}, g)
+	item("*EMERG", "L", data_y(5), group(g, "CNC_IFF_CODE", 7699.5, 7700.5), true)
+	item("*EMERG", "L", data_y(5), group(g, "CNC_IFF_CODE", -1, 7699.5))
+	item("*EMERG", "L", data_y(5), group(g, "CNC_IFF_CODE", 7700.5, 99999))
+	lbl("TCAS", "R", 1, g)
+	text("STBY", XR, data_y(1), BIG, "RightCenter", group(g, "TCAS_MODE", 0.5, 1.5))
+	text("TA ONLY", XR, data_y(1), BIG, "RightCenter", group(g, "TCAS_MODE", 1.5, 2.5))
+	text("TA/RA", XR, data_y(1), BIG, "RightCenter", group(g, "TCAS_MODE", 3.5, 4.5))
+	item("RETURN>", "R", data_y(6), g)
+end
+menu_page(121, "COMM INDEX 2", "2/2", {"<IFF MODES", "<COMM EMITTER", "<NAV EMITTER"},
+          {nil, nil, nil, nil, nil, "RETURN>"})
+do
+	local g = menu_page(30, "R/Z MENU", nil, {"<RZ DATA", "<RZ PROGRESS"}, {})
+	item("RETURN>", "R", data_y(6), g)
+	g = new_page(117, "RZ DATA")
+	lbl("RCVR TACAN CHAN", "L", 1, g)
+	val("%.0fX", "CNC_TAC_CHAN", "L", 1, g, {"CNC_TAC_Y", -0.5, 0.5})
+	val("%.0fY", "CNC_TAC_CHAN", "L", 1, g, {"CNC_TAC_Y", 0.5, 1.5})
+	lbl("A/A MODE", "L", 2, g); options({"AR", "AT/R"}, XL, data_y(2), "TAC_PG_MODE", {3, 4}, g)
+	lbl("AID CALLS", "R", 1, g); right_options({"OFF", "ON"}, data_y(1), "RZ_AID_CALLS", {0, 1}, g)
+	item("RETURN>", "R", data_y(6), g)
+	g = new_page(118, "RZ PROGRESS")
+	local lk = group(g, "TAC_AA_LOCK", 0.5, 1.5)
+	lbl("RANGE", "L", 1, g)
+	val("%.1fNM", "TAC_AA_DME", "L", 1, lk, {"TAC_AA_DME_OK", 0.5, 1.5})
+	dashes("---.-NM", "L", 1, g, {"TAC_AA_DME_OK", -0.5, 0.5})
+	lbl("BEARING", "R", 1, g)
+	val("%03.0f", "TAC_AA_BRG", "R", 1, lk, {"TAC_AA_BRG_OK", 0.5, 1.5})
+	dashes("---", "R", 1, g, {"TAC_AA_BRG_OK", -0.5, 0.5})
+	lbl("CLOSURE", "L", 2, g); val("%.0fKT", "RZ_CLOSURE", "L", 2, group(lk, "TAC_AA_DME_OK", 0.5, 1.5))
+	lbl("TIME TO GO", "R", 2, g); val("%.1fMIN", "RZ_TTG_MIN", "R", 2, group(lk, "RZ_TTG_MIN", 0.05, 9999))
+	text("NO TANKER", 0, row_y(9), BIG, "CenterCenter", group(g, "TAC_AA_LOCK", -0.5, 0.5))
+	item("RETURN>", "R", data_y(6), g)
+end
+do  -- 119 PROGRESS 2 (ours)
+	local g = new_page(119, "PROGRESS 2", "2/2")
+	local ok = group(g, "PG2_SAT_OK", 0.5, 1.5)
+	lbl("SAT", "L", 1, g); val("%+.0fC", "PG2_SAT", "L", 1, ok); dashes("---C", "L", 1, g, {"PG2_SAT_OK", -0.5, 0.5})
+	lbl("TAT", "R", 1, g); val("%+.0fC", "PG2_TAT", "R", 1, ok); dashes("---C", "R", 1, g, {"PG2_SAT_OK", -0.5, 0.5})
+	lbl("ISA DEV", "L", 2, g); val("%+.0fC", "PG2_ISA", "L", 2, ok)
+	lbl("MACH", "R", 2, g); val("%.3f", "PG2_MACH", "R", 2, g)
+	lbl("TAS", "L", 3, g); val("%.0fKT", "PG2_TAS", "L", 3, g)
+	lbl("GS", "R", 3, g); val("%.0fKT", "PG2_GS", "R", 3, g)
+	lbl("WIND T", "L", 4, g)
+	local w = group(g, "PG2_WIND_OK", 0.5, 1.5)
+	text("%03.0f/", XL, data_y(4), BIG, "LeftCenter", w, {param = "PG2_WIND_DIR"})
+	text("%.0fKT", XL + 4 * adv(CAPS), data_y(4), BIG, "LeftCenter", w, {param = "PG2_WIND_KT"})
+	dashes("---/--KT", "L", 4, g, {"PG2_WIND_OK", -0.5, 0.5})
+	lbl("TOTAL FF", "L", 5, g); val("%.0fPPH", "PG2_FF", "L", 5, g)
+	lbl("FUEL", "R", 5, g); val("%.1fK", "PG2_FOB", "R", 5, g)
+	item("RETURN>", "R", data_y(6), g)
+end
+-- 75 STD / NON-STD CONFIG, 77 PERF FACTORS (Systems/mcd_told.lua)
+do
+	local g = new_page(75, nil)
+	text("STD CONFIG", 0, row_y(1.2), BIG, "CenterCenter", group(g, "TOLD_NONSTD", -0.5, 0.5))
+	text("NON-STD CONFIG", 0, row_y(1.2), BIG, "CenterCenter", group(g, "TOLD_NONSTD", 0.5, 1.5))
+	lbl("ENGINE INOP", "L", 1, g); val("%.0f", "TOLD_IN_ENG_INOP", "L", 1, g)
+	lbl("SPOILERS", "L", 2, g); options({"YES", "NO"}, XL, data_y(2), "TOLD_IN_SPOILERS_INOP", {0, 1}, g)
+	lbl("ANTI-SKID", "L", 3, g); options({"OPER", "IN-OP"}, XL, data_y(3), "TOLD_IN_ANTISKID_OFF", {0, 1}, g)
+	lbl("BRAKES CAPPED", "L", 4, g); val("%.0f", "TOLD_IN_BRAKES_CAPPED", "L", 4, g)
+	lbl("LDG CONFIG", "R", 1, g); right_options({"3/4", "FULL"}, data_y(1), "TOLD_LDG_FULL", {0, 1}, g)
+	lbl("EOCS REQUIRED", "R", 2, g); right_options({"NO", "YES"}, data_y(2), "TOLD_EOCS", {0, 1}, g)
+	item("<TOLD DATA 2", "L", data_y(6), g)
+	item("RETURN>", "R", data_y(6), g)
+end
+do
+	local g = new_page(77, "PERF FACTORS")
+	lbl("DRAG INDEX", "L", 1, g); val("%.0f", "TOLD_IN_DRAG_INDEX", "L", 1, g)
+	lbl("FUEL FLOW FACTOR", "L", 2, g); val("%+.1f%%", "TOLD_FF_FACTOR", "L", 2, g)
+	lbl("TOGW PENALTY", "L", 3, g)
+	text("%.0fLB", XL, data_y(3), BIG, "LeftCenter", g, {param = "TOLD_PEN_LB"})
+	item("<TOLD DATA 2", "L", data_y(6), g)
+	item("RETURN>", "R", data_y(6), g)
+end
+
 -- placeholders
 local function strip(s) s = type(s) == "table" and s[1] or s; return (s:gsub("[<>]", "")) end
-local BUILT = {[25] = true, [28] = true}
+local BUILT = {[25] = true, [28] = true,
+               [26] = true, [30] = true}
 for i = 1, 6 do
 	if i > 2 and i ~= 4 and not BUILT[20 + i] then placeholder(20 + i, strip(MSN1_L[i])) end
 	if not BUILT[26 + i] then placeholder(26 + i, strip(MSN1_R[i])) end

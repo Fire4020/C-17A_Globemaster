@@ -65,6 +65,14 @@ local p_mins                     = P("APP_MINS_FT")
 local mins_armed, mins_due       = false, nil
 local p_thr = {P("THROTTLE_1"), P("THROTTLE_2"), P("THROTTLE_3"), P("THROTTLE_4")}
 
+local function ra_stby() return P("EMCON_RA1"):get() > 0.5 and P("EMCON_RA2"):get() > 0.5 end
+local function gpws_inhibit()
+	return P("GPWS_OFF"):get() > 0.5 or P("GPWS_WARN_OFF"):get() > 0.5 or ra_stby()
+end
+local function gpws_4a_ft()
+	if P("GPWS_TAC"):get() > 0.5 then return math.max(50, P("GPWS_TAC_ALT"):get()) end
+	return 500
+end
 local STALL_MARGIN = 2.5
 local VMO, MMO     = 350, 0.825
 local VLE          = 250      -- gear extended / operating
@@ -91,7 +99,7 @@ local WARNINGS = {
 		return st.takeoff and ra > 30 and ra < 1500 and st.max_alt - p_alt:get() > math.max(20, 0.1 * ra)
 	end, 1.5},
 	{"To_Low_Gear_Warning", function() -- mode 4A: low, slow, gear not down
-		return airborne() and not st.takeoff and p_ra:get() < 500 and p_gear:get() < 0.95
+		return airborne() and not st.takeoff and p_ra:get() < gpws_4a_ft() and p_gear:get() < 0.95
 			and p_ias:get() < 190 and st.vs < 0
 	end, 3.0},
 	{"Flaps_Warning", function()
@@ -112,6 +120,15 @@ local WARNINGS = {
 }
 
 local GPWS_MODES = {Sink_Rate = true, Sinking_Warning = true, To_Low_Gear_Warning = true, Flaps_Warning = true}
+for _i, w in ipairs(WARNINGS) do
+	if type(w) == "table" and GPWS_MODES[w[1]] then
+		local f, name = w[2], w[1]
+		w[2] = function()
+			if gpws_inhibit() or (name == "Flaps_Warning" and P("GPWS_FLAP_OVRD"):get() > 0.5) then return false end
+			return f()
+		end
+	end
+end
 local p_gpws_lt = P("GPWS_ALERT")
 
 local CALLOUTS = {2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10}
@@ -203,7 +220,7 @@ local function update_voice(t, powered)
 	if st.takeoff then st.max_alt = math.max(st.max_alt, alt) end
 	st.wow_prev = not air
 
-	local ra = p_ra:get()
+	local ra = ra_stby() and 99999 or p_ra:get()
 	for _, h in ipairs(CALLOUTS) do
 		if ra > h + math.max(5, 0.1 * h) then armed[h] = true end
 		if armed[h] and ra <= h and air and st.vs < 0 then armed[h] = nil; due[h] = t end

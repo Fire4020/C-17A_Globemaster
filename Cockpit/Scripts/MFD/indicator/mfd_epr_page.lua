@@ -28,6 +28,23 @@ for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do      -- thrust rating
 	         controllers = {{"parameter_in_range", 0, i - 0.5, i + 0.5}}})
 end
 
+mfd_text("***", -0.25, HDR_Y - 0.13, mfd_textdef(0.046), MFD_FONT.cyan, "LeftCenter", {element_params = {"ESD_MODE"},
+         controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
+do
+	local d, x = mfd_textdef(0.036), 0.73
+	for st, col in ipairs({"amber", "red"}) do
+		local c = {element_params = {"EGT_MAX_ST"}, controllers = {{"parameter_in_range", 0, st - 0.5, st + 0.5}}}
+		mfd_text("MAX EGT", x, 0.40, d, MFD_FONT[col], "LeftCenter", c)
+		mfd_ptext("EGT_MAX", "%.0f", x, 0.33, d, MFD_FONT[col], "LeftCenter", {"EGT_MAX_ST", st - 0.5, st + 0.5})
+	end
+	for st, t in ipairs({{"green", "TIME REM"}, {"amber", "TIME OVER"}, {"red", "TIME OVER"}}) do
+		local c = {"EGT_TIME_ST", st - 0.5, st + 0.5}
+		mfd_text(t[2], x, 0.23, d, MFD_FONT[t[1]], "LeftCenter", {element_params = {c[1]}, controllers = {{"parameter_in_range", 0, c[2], c[3]}}})
+		mfd_ptext("EGT_TIME_MIN", "%02.0f:", x + 0.10, 0.16, d, MFD_FONT[t[1]], "RightCenter", c)
+		mfd_ptext("EGT_TIME_SEC", "%02.0f", x + 0.10, 0.16, d, MFD_FONT[t[1]], "LeftCenter", c)
+	end
+end
+
 local function max_time(x, y, d)
 	local cy, y2 = MFD_FONT.cyan, y - 0.07
 	local function when(p) return {element_params = {p}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}} end
@@ -127,10 +144,22 @@ for e = 1, 4 do
 	local chev = at_param("EPR_CMD_" .. e, E_MIN, E_MAX)
 	mfd_line(cx, 0, cx + d, 0.025, LW * 1.4, MFD_MAT.cyan, {parent_element = chev})
 	mfd_line(cx, 0, cx + d, -0.025, LW * 1.4, MFD_MAT.cyan, {parent_element = chev})
-	-- labels under the tape
-	mfd_text("N1 MODE", x, Y_BOT - 0.10, LBL, MFD_FONT.cyan, "CenterCenter", {parent_element = live.name})
-	mfd_ptext("ENG_N1_" .. e, "%.1f", x, Y_BOT - 0.22, VAL, MFD_FONT.green, "CenterCenter", nil,
-	          {parent_element = live.name})
+	for st, col in pairs({[0] = "green", [1] = "amber"}) do
+		mfd_ptext("EPR_" .. e, "%.2f", x, Y_BOT - 0.10, VAL, MFD_FONT[col], "CenterCenter", nil,
+		          {element_params = {"EPR_" .. e, "EPR_ST_" .. e, "EEC_MODE_" .. e},
+		           controllers = {{"text_using_parameter", 0, 0}, {"parameter_in_range", 1, st - 0.5, st + 0.5},
+		                          {"parameter_in_range", 2, -0.5, 0.5}}})
+	end
+	for m, t in ipairs({"N1 MODE", "N2 MODE"}) do
+		mfd_text(t, x, Y_BOT - 0.10, LBL, MFD_FONT.cyan, "CenterCenter",
+		         {element_params = {"EEC_MODE_" .. e}, controllers = {{"parameter_in_range", 0, m - 0.5, m + 0.5}}})
+	end
+	for st, col in pairs({[0] = "green", [1] = "amber", [2] = "red"}) do
+		mfd_ptext("ENG_N1_" .. e, "%.1f", x, Y_BOT - 0.22, VAL, MFD_FONT[col], "CenterCenter", nil,
+		          {parent_element = live.name, element_params = {"ENG_N1_" .. e, "ENG_N1_ST_" .. e, "ENG_N1_SHOW"},
+		           controllers = {{"text_using_parameter", 0, 0}, {"parameter_in_range", 1, st - 0.5, st + 0.5},
+		                          {"parameter_in_range", 2, 0.5, 1.5}}})
+	end
 end
 
 local lim = at_param("EPR_LIMIT", 0.995, 1.805)
@@ -143,6 +172,7 @@ mfd_line(TAPE_X[1] - 0.12, 0, TAPE_X[4] + 0.06, 0, LW, MFD_MAT.cyan, {parent_ele
 mfd_text("R", TAPE_X[1] - 0.15, 0, LBL, MFD_FONT.cyan, "RightCenter", {parent_element = rl})
 
 mfd_text("EPR", 0, Y_BOT - 0.10, LBL, MFD_FONT.white)
-local any = mfd_group(0, 0, {element_params = {"ENG_ANY_RPM"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
+local any = mfd_group(0, 0, {element_params = {"ENG_ANY_RPM", "ENG_N1_SHOW"},
+                             controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, 0.5, 1.5}}})
 mfd_text("N1",   0, Y_BOT - 0.19, LBL, MFD_FONT.white, "CenterCenter", {parent_element = any.name})
 mfd_text("%RPM", 0, Y_BOT - 0.27, LBL, MFD_FONT.white, "CenterCenter", {parent_element = any.name})

@@ -5,7 +5,7 @@ SetScale(MILLYRADIANS)
 local sc      = GetScale()        -- metres per milliradian
 local D       = 17.4533           -- milliradians per degree
 local MOVE    = sc
-local TXT     = 1.0
+local TXT     = 1.10
 local GLASS_FX_TOP, GLASS_FX_BOT = 0.68, 1.15   -- half width at the top / bottom edge
 local GLASS_FY = 1.150                          -- half height
 local GLASS_OX, GLASS_OY = -0.02, -0.07   -- centre offset (+ = right / up)
@@ -35,6 +35,7 @@ local uid = 0
 local function nm(p) uid = uid + 1; return p .. "_" .. uid end
 
 local HUD_BRT_OPACITY = true
+local ADDITIVE = false
 
 local function common(e, parent, params, ctl, level)
 	if HUD_BRT_OPACITY then
@@ -46,7 +47,7 @@ local function common(e, parent, params, ctl, level)
 		params, ctl = p, c
 	end
 	e.collimated      = true
-	e.additive_alpha  = true
+	e.additive_alpha  = ADDITIVE
 	e.isdraw          = true
 	e.z_enabled       = false
 	e.use_mipfilter   = true
@@ -218,8 +219,8 @@ local HDG_W  =  6.4 * S           -- half width of the heading window
 local function win(x1, y1, x2, y2)
 	mask(ROOT, x1 * D, y1 * D, x2 * D, y2 * D, DL, true, h_clip_relations.INCREASE_IF_LEVEL)
 end
-win(SPD_X - 1.6, TAPE_Y + TAPE_H, SPD_X + 0.05, TAPE_Y - TAPE_H)
-win(ALT_X - 0.05, TAPE_Y + TAPE_H, ALT_X + 2.0, TAPE_Y - TAPE_H)
+win(SPD_X - 2.0, TAPE_Y + TAPE_H, SPD_X + 0.05, TAPE_Y - TAPE_H)
+win(ALT_X - 0.05, TAPE_Y + TAPE_H, ALT_X + 2.6, TAPE_Y - TAPE_H)
 win(-HDG_W, HDG_Y + 0.15, HDG_W, HDG_Y - 1.6)
 local TL = DL + 1                 -- tape contents clip level
 
@@ -245,16 +246,24 @@ local LADDER_FOV = 6.2            -- deg above / below the boresight
 local function fov(a) return {"HUD_PITCH"}, {{"parameter_in_range", 0, a - LADDER_FOV, a + LADDER_FOV}} end
 local fp, fc = fov(0)
 lines(LAD_P, {{-5.9 * S, 0, -RI, 0}, {RI, 0, 5.9 * S, 0}}, nil, fp, fc)   -- horizon
-for a = -30, 30, 5 do
+for a = -90, 90, 5 do
 	if a ~= 0 then
 		local segs = {}
 		local tab = (a > 0) and -0.35 * S or 0.35 * S
+		local ri = RI
+		if math.abs(a) > 30 then                     -- bent inner part, toward the horizon
+			local bx = RI + 0.6 * S
+			local by = a - ((a > 0) and 0.55 or -0.55) * S
+			segs[#segs + 1] = {-bx, a, -RI, by}
+			segs[#segs + 1] = { bx, a,  RI, by}
+			ri = bx
+		end
 		if a > 0 then
-			segs[#segs + 1] = {-RO, a, -RI, a}
-			segs[#segs + 1] = { RI, a,  RO, a}
+			segs[#segs + 1] = {-RO, a, -ri, a}
+			segs[#segs + 1] = { ri, a,  RO, a}
 		else
-			dashed(segs, -RO, -RI, a, 0.45 * S, 0.3 * S)
-			dashed(segs,  RI,  RO, a, 0.45 * S, 0.3 * S)
+			dashed(segs, -RO, -ri, a, 0.45 * S, 0.3 * S)
+			dashed(segs,  ri,  RO, a, 0.45 * S, 0.3 * S)
 		end
 		segs[#segs + 1] = {-RO, a, -RO, a + tab}
 		segs[#segs + 1] = { RO, a,  RO, a + tab}
@@ -265,6 +274,13 @@ for a = -30, 30, 5 do
 		text(LAD_P, -RO - 0.25, a + tab * 0.5, s, 0.36, "RightCenter", nil, nil, nil, only)
 		text(LAD_P,  RO + 0.25, a + tab * 0.5, s, 0.36, "LeftCenter",  nil, nil, nil, only)
 	end
+end
+for _i, a in ipairs({2.5, -2.5}) do
+	local segs, x2 = {}, RI + 1.3 * S
+	if a > 0 then segs = {{-x2, a, -RI, a}, {RI, a, x2, a}}
+	else dashed(segs, -x2, -RI, a, 0.45 * S, 0.3 * S); dashed(segs, RI, x2, a, 0.45 * S, 0.3 * S) end
+	local rp, rc = fov(a)
+	lines(LAD_P, segs, nil, rp, rc)
 end
 
 do
@@ -386,8 +402,7 @@ do
 end
 vtape("hud_hdg", 0, HDG_Y, "HUD_HDG", false, 1, -4, 4, 1.8, 2, -1, -0.75, "CenterCenter", "%02.0f", nil, "HUD_HDG_OK")
 text(ROOT, 0, HDG_Y - 0.75, "HDG", 0.40, "CenterCenter", DL, nil, nil, {"HUD_HDG_OK", 0})
-text(ROOT, 0, 2.2, "ATT", 0.45, "CenterCenter", DL, nil, nil, {"HUD_ATT_OK", 0})
-text(ROOT, 0, -3.2, "DO NOT TAXI", 0.45, "CenterCenter", DL, nil, nil, {"HUD_NO_TAXI", 1})
+text(ROOT, 0, 1.6, "ATT FAIL", 0.45, "CenterCenter", DL, nil, nil, {"HUD_ATT_OK", 0})
 do
 	local y = HDG_Y + 0.12                                         -- index (points down)
 	lines(ROOT, {{0, y, -0.25, y + 0.45}, {0, y, 0.25, y + 0.45}, {-0.25, y + 0.45, 0.25, y + 0.45}})
@@ -403,8 +418,6 @@ text(ROOT, 0, 2.15, "APPR", 0.36, "CenterCenter", DL, nil, nil, {"AFCS_APPR", 1}
 text(ROOT, 0, 2.15, "A/D", 0.36, "CenterCenter", DL, nil, nil, {"AFCS_AD", 1})
 text(ROOT, 0, 2.15, "TOGA", 0.36, "CenterCenter", DL, nil, nil, {"AFCS_TOGA", 1})
 text(ROOT,  2.3, -1.25, nil, 0.36, "LeftCenter",  DL, {"HUD_VS",  "%.0f"})
--- MC figure of merit (item 10, HUD only): approach / airdrop modes
-text(ROOT, -6.9, -6.1, "FOM 1", 0.36, "LeftCenter", DL, nil, nil, {"HUD_FOM_ON", 1})
 text(ROOT, -6.9, -6.8, nil, 0.36, "LeftCenter", DL, {"HUD_MACH1000", "M.%03.0f"}, {399.5, 999})   -- TO: from .400
 
 -- autopilot mode boxes (1, 3, 8)
@@ -412,28 +425,25 @@ local SPD_MODES  = {"SPD HOLD", "MACH HOLD", "SPD NAV", "EPR", "THR CLB", "THR I
 local VERT_MODES = {"ALT HOLD", "ALT CAP", "VERT SPD", "VNAV", "GS", "SPD", "ALT SEL", "TOGA"}
 local LAT_MODES  = {"ROLL", "HDG HOLD", "LNAV", "LOC", "TOGA", "VOR 1", "VOR 2", "TACAN"}
 local BOX_W, BOX_H = 2.45, 0.55          -- deg: box width, height of ONE row
-local function mode_box(cx, cy, list, p_active, p_armed)
+local mode_box
+mode_box = function(cx, cy, list, p_active, p_armed, p_show, p_box, armable)
 	local x1, x2 = cx - BOX_W / 2, cx + BOX_W / 2
 	local y0, y1, y2 = cy + BOX_H, cy, cy - BOX_H
-	lines(ROOT, {{x1, y0, x2, y0}, {x1, y2, x2, y2}, {x1, y0, x1, y2}, {x2, y0, x2, y2},
-	             {x1, y1, x2, y1}})                                       -- two rows
+	local G = group(nm("hud_fma"), ROOT, 0, 0, {p_show}, {{"parameter_in_range", 0, 0.5, 1.5}})
+	lines(G, {{x1, y1, x2, y1}})                                            -- reference line
+	lines(G, {{x1, y0, x2, y0}, {x1, y2, x2, y2}, {x1, y0, x1, y2}, {x2, y0, x2, y2}}, nil,
+	      {p_box}, {{"parameter_in_range", 0, 0.5, 1.5}})                   -- box
 	for i, m in ipairs(list) do
-		text(ROOT, cx, cy + BOX_H / 2, m, 0.34, "CenterCenter", DL, nil, nil, {p_active, i})
-		text(ROOT, cx, cy - BOX_H / 2, m, 0.30, "CenterCenter", DL, nil, nil, {p_armed, i})
+		text(G, cx, cy + BOX_H / 2, m, 0.34, "CenterCenter", DL, nil, nil, {p_active, i})
+		if p_armed and armable[i] then
+			text(G, cx, cy - BOX_H / 2, m, 0.30, "CenterCenter", DL, nil, nil, {p_armed, i})
+		end
 	end
 end
-mode_box(-5.2, 3.0, SPD_MODES,  "HUD_SPD_MODE",  "HUD_SPD_ARM")
-mode_box( 5.2, 3.0, VERT_MODES, "HUD_VERT_MODE", "HUD_VERT_ARM")
-mode_box(-5.6, HDG_Y + 0.85, LAT_MODES, "HUD_LAT_MODE", "HUD_LAT_ARM")
-
--- vertical speed scale (6)
-do
-	local X = ALT_X - 0.9            -- clear of the vertical speed readout
-	for _, k in ipairs({-2, -1, 1, 2}) do circle(ROOT, X, TAPE_Y + k * 0.92, 0.12) end
-	local V = group("hud_vs_ptr", ROOT, X, TAPE_Y, {"HUD_VS_PTR"}, {{"move_up_down_using_parameter", 0, D * MOVE}})
-	local r = 0.22
-	lines(V, {{-r, 0, 0, r}, {0, r, r, 0}, {r, 0, 0, -r}, {0, -r, -r, 0}})
-end
+mode_box(-5.2, 3.0, SPD_MODES,  "AP_SPD_MODE",  nil,           "AFCS_FMA_T",  "AFCS_ATS_BOX", {})
+mode_box( 5.2, 3.0, VERT_MODES, "AP_VERT_MODE", "AP_VERT_ARM", "AFCS_FMA_PR", "AFCS_AP_BOX", {[5] = true, [7] = true})
+mode_box(-5.6, HDG_Y + 0.85, LAT_MODES, "AP_LAT_MODE", "AP_LAT_ARM", "AFCS_FMA_PR", "AFCS_AP_BOX",
+         {[3] = true, [4] = true, [6] = true, [7] = true, [8] = true})
 
 -- selected heading bug (9)
 do
@@ -471,13 +481,222 @@ do
 	end
 end
 do
-	local B = group("hud_dtk_bug", ROOT, 0, HDG_Y, {"HUD_DTK_BUG", "HUD_HDG_OK", "FMS_XTK_OK"},
+	local B = group("hud_dtk_bug", ROOT, 0, HDG_Y, {"HUD_DTK_BUG", "HUD_HDG_OK", "FMS_XTK_OK", "SKE_GUIDE"},
 		{{"move_left_right_using_parameter", 0, D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5},
-		 {"parameter_in_range", 2, 0.5, 1.5}})
-	local r = 0.2
-	lines(B, {{0, 0.1, -r, 0.1 + r}, {-r, 0.1 + r, 0, 0.1 + 2 * r}, {0, 0.1 + 2 * r, r, 0.1 + r}, {r, 0.1 + r, 0, 0.1}}, TL)
+		 {"parameter_in_range", 2, 0.5, 1.5}, {"parameter_in_range", 0, -4.35, 4.35}, {"parameter_in_range", 3, -0.5, 0.5}})
+	local r, c = 0.22, 0.38
+	lines(B, {{-r, c, r, c}, {0, c - r, 0, c + r}}, TL)
+end
+
+-- TO 1C-17A-1 Fig 1-191 / 1-193: the rest
+local function when(parent, p, lo, hi) return group(nm("hud_w"), parent, 0, 0, {p}, {{"parameter_in_range", 0, lo, hi}}) end
+local DC1 = when(ROOT, P_DCLT, -0.5, 1.5)          -- declutter off or 1
+local DC_1 = when(ROOT, P_DCLT, 0.5, 1.5)          -- declutter 1 only
+local TAPES = when(ROOT, P_TAPES_ON, 0.5, 1.5)     -- declutter off
+-- a slashed box (fault / warning flag)
+local function flag(parent, x1, y1, x2, y2, level)
+	local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
+	local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
+	for i = 0, n - 1 do s[#s + 1] = {x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2} end
+	lines(parent, s, level)
+end
+-- a barber pole (vertical bar with diagonal slashes) from y0 to y1
+local function barber(parent, x1, x2, y0, y1, level)
+	local s = {{x1, y0, x1, y1}, {x2, y0, x2, y1}}
+	local step = (y1 > y0) and 0.3 or -0.3
+	for y = y0, y1 - step, step do s[#s + 1] = {x1, y, x2, y + step * 0.6} end
+	lines(parent, s, level)
+end
+local function diamond(parent, r) lines(parent, {{0, r, -r, 0}, {-r, 0, 0, -r}, {0, -r, r, 0}, {r, 0, 0, r}}) end
+
+-- attitude (item 3)
+do
+	local TOP, RR = 4.3 * S, 5.0 * S
+	local RC = TOP - RR
+	local function tick(a, len)
+		local r = math.rad(a)
+		return {RR * math.sin(r), RC + RR * math.cos(r), (RR + len) * math.sin(r), RC + (RR + len) * math.cos(r)}
+	end
+	for _i, set in ipairs({{{45, 60}, 0.52, 0.30 * S}, {{90, 180}, 1.05, 0.40 * S}}) do
+		for _j, rng in ipairs({{set[2], 7}, {-7, -set[2]}}) do
+			local g = when(ROOT, "HUD_ROLL", rng[1], rng[2])
+			local segs = {}
+			for _k, a in ipairs(set[1]) do segs[#segs + 1] = tick(a, set[3]); segs[#segs + 1] = tick(-a, set[3]) end
+			lines(g, segs)
+		end
+	end
+	for v, lim in ipairs({60, 33.25}) do
+		local g = when(ROOT, "PFD_BANKLIM", v - 1.5, v - 0.5)
+		local segs = {}
+		for _k, sgn in ipairs({1, -1}) do
+			for a = lim, lim + 4, 1 do
+				local r1, r2 = math.rad(sgn * a), math.rad(sgn * (a + 1))
+				local R = RR + 0.12 * S
+				segs[#segs + 1] = {R * math.sin(r1), RC + R * math.cos(r1), R * math.sin(r2), RC + R * math.cos(r2)}
+			end
+		end
+		lines(g, segs)
+	end
+	local PTR = group("hud_slip_ptr", ROOT, 0, RC, {"HUD_ROLL", "HUD_ATT_OK"}, {{"rotate_using_parameter", 0, 1}, ATT_OK})
+	local SL = group("hud_slip", PTR, 0, 0, {"PFD_SLIP"}, {{"move_left_right_using_parameter", 0, 0.5 * D * MOVE}})
+	local w, y1, y2 = 0.3 * S, RR - 0.55 * S - 0.06, RR - 0.55 * S - 0.24
+	lines(SL, {{-w, y1, w, y1}, {w, y1, w, y2}, {w, y2, -w, y2}, {-w, y2, -w, y1}})
 end
 do
-	local g = group("hud_dtg", ROOT, 0, 0, {P_DCLT}, {{"parameter_in_range", 0, -0.5, 1.5}})
-	text(g, 5.6, HDG_Y + 0.85, nil, 0.32, "CenterCenter", DL, {"FMS_DTG", "%.1f NM"}, {0.01, 99999})
+	local A = group("hud_accel", ROOT, 0, 0, {"PFD_ACCEL", "PFD_ACCEL_ON"},
+		{{"move_up_down_using_parameter", 0, 1.0 * D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5}})
+	local x = -1.3 * S - 0.1
+	lines(A, {{x, 0, x - 0.35, 0.2}, {x - 0.35, 0.2, x - 0.35, -0.2}, {x - 0.35, -0.2, x, 0}})
+end
+-- EFCS attitude mode (item 4): "ATT" left of the pitch FMA
+text(ROOT, 3.75, 3.0, "ATT", 0.34, "RightCenter", DL, nil, nil, {"EFCS_ATT_MODE", 1})
+
+-- messages (items 3, 12)
+do
+	local M = when(ROOT, "HUD_MSG_VIS", 0.5, 1.5)
+	for i, t in ipairs({"ALS", "TERRAIN", "WINDSHEAR", "TCAS", "EOCS", "DO NOT TAXI", "SLOWDOWN", false,
+	                    "GREEN LIGHT", "RED LIGHT", "DH", "MDA", "TOO LOW"}) do
+		if t then text(M, 0, 1.0, t, 0.5, "CenterCenter", DL, nil, nil, {"HUD_MSG", i})
+		else text(when(M, "HUD_MSG", i - 0.5, i + 0.5), 0, 1.0, nil, 0.5, "CenterCenter", DL, {"PFD_AD_TTG", "%.0f SEC"}) end
+	end
+end
+do
+	local X, Y = 1.8, -3.8
+	for i, t in ipairs({"TRAFFIC", "MONITOR", "MAINTAIN", "ADJUST", "HEADING", "ATTITUDE", "ALTITUDE", "AIRSPEED",
+	                    "RAD ALT", "NO CAT II", "OBST AHEAD", "OBST LEFT", "OBST RIGHT", "TER AHEAD", "WINDSHEAR"}) do
+		text(ROOT, X, Y, t, 0.36, "LeftCenter", DL, nil, nil, {"PFD_SPCL", i})
+	end
+	for _i, t in ipairs({{"CLIMB", 0.5, 1.5}, {"DESCEND", -1.5, -0.5}}) do
+		text(when(ROOT, "TCAS_RA_TXT", -0.5, 0.5), X, Y, t[1], 0.36, "LeftCenter", DL, nil, nil, {"TCAS_RA", t[2], t[3]})
+	end
+end
+
+-- lower right: RA, ALT REF, G, FOM
+do
+	local X = 6.9
+	local ba = when(ROOT, P_RABA, -0.5, 0.5)
+	local ra = when(ba, "PFD_RA_FAIL", -0.5, 0.5)
+	text(ra, X, -4.4, nil, 0.36, "RightCenter", DL, {"RADAR_ALT_FT", "RA %.0f"}, {-1, 2500})
+	local rf = when(ba, "PFD_RA_FAIL", 0.5, 1.5)
+	text(rf, X - 1.7, -4.4, "RA", 0.36, "RightCenter", DL)
+	flag(rf, X - 1.5, -4.62, X, -4.18)
+	text(when(ROOT, P_RABA, 0.5, 1.5), 6.4, 2.05, nil, 0.36, "RightCenter", DL, {"HUD_ALT", "BA %.0f"})
+	text(when(ROOT, "PFD_MINS_STATE", 0.5, 2.5), X, -4.95, nil, 0.36, "RightCenter", DL, {"APP_MINS_FT", "DH %.0fB"})
+	text(when(ROOT, "PFD_G_ST", 0.5, 2.5), X, -7.2, nil, 0.36, "RightCenter", DL, {"PFD_G", "%.1f G"})
+	text(ROOT, X, -7.75, "FOM 1", 0.32, "RightCenter", DL, nil, nil, {"HUD_FOM_ON", 1})
+end
+
+-- deviation scales (items 6, 8, 16)
+local VDI_X, LDI_Y, LTRK_X, DOT = ALT_X - 0.9, HDG_Y + 1.75, SPD_X + 1.5, 0.85
+do
+	local function scale(parent, cx, cy, horiz)
+		local segs = {}
+		local h = 0.16
+		if horiz then segs = {{cx - h, cy - h, cx + h, cy - h}, {cx + h, cy - h, cx + h, cy + h}, {cx + h, cy + h, cx - h, cy + h}, {cx - h, cy + h, cx - h, cy - h}}
+		else segs = {{cx - h, cy - h, cx + h, cy - h}, {cx + h, cy - h, cx + h, cy + h}, {cx + h, cy + h, cx - h, cy + h}, {cx - h, cy + h, cx - h, cy - h}} end
+		lines(parent, segs)
+		for _i, k in ipairs({-2, -1, 1, 2}) do
+			if horiz then circle(parent, cx + k * DOT, cy, 0.12) else circle(parent, cx, cy + k * DOT, 0.12) end
+		end
+	end
+	local function dia(parent, cx, cy, p, ok, horiz)
+		local axis = horiz and "move_left_right_using_parameter" or "move_up_down_using_parameter"
+		local g = group(nm("hud_dev"), parent, cx, cy, {p, ok}, {{axis, 0, DOT * D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5}})
+		diamond(g, 0.24)
+	end
+	scale(DC1, VDI_X, TAPE_Y, false)
+	dia(DC1, VDI_X, TAPE_Y, "PFD_VNAV_DEV", "PFD_VNAV_DEV_ON", false)
+	dia(when(DC1, "SKE_GUIDE", 0.5, 1.5), VDI_X, TAPE_Y, "SKE_DEV_V", "SKE_DEV_V_OK", false)
+	flag(when(DC1, "PFD_VDI_FLAG", 0.5, 1.5), VDI_X - 0.3, TAPE_Y - 0.3, VDI_X + 0.3, TAPE_Y + 0.3)
+	scale(DC1, 0, LDI_Y, true)
+	dia(DC1, 0, LDI_Y, "PFD_LNAV_DEV", "PFD_LNAV_DEV_ON", true)
+	dia(when(DC1, "SKE_GUIDE", 0.5, 1.5), 0, LDI_Y, "SKE_DEV_X", "SKE_DEV_X_OK", true)
+	flag(when(DC1, "PFD_LDI_FLAG", 0.5, 1.5), -0.3, LDI_Y - 0.3, 0.3, LDI_Y + 0.3)
+	-- guidance ID and distance (item 15)
+	local GX = -2.4
+	for i, t in ipairs({"MSN", "SKE", "V1", "V2", "TAC", "I1"}) do
+		text(DC1, GX, LDI_Y, t, 0.34, "RightCenter", DL, nil, nil, {"PFD_GID", i})
+	end
+	text(when(DC1, "PFD_GID", 0.5, 1.5), GX, LDI_Y - 0.55, nil, 0.34, "RightCenter", DL, {"FMS_DTG", "D %.1f"}, {0.01, 99999})
+	text(when(when(DC1, "PFD_GID", 2.5, 6.5), "ND_DIST_ON", 0.5, 1.5), GX, LDI_Y - 0.55, nil, 0.34, "RightCenter", DL,
+	     {"ND_SRC_DIST", "D %.1f"}, {0.01, 99999})
+	-- SKE along-track
+	local L = when(DC1, "SKE_GUIDE", 0.5, 1.5)
+	for _i, k in ipairs({-2, -1, 1, 2}) do text(L, LTRK_X, TAPE_Y + k * DOT, (k > 0) and "+" or "-", 0.36, "CenterCenter", DL) end
+	lines(L, {{LTRK_X - 0.16, TAPE_Y - 0.16, LTRK_X + 0.16, TAPE_Y - 0.16}, {LTRK_X + 0.16, TAPE_Y - 0.16, LTRK_X + 0.16, TAPE_Y + 0.16},
+	          {LTRK_X + 0.16, TAPE_Y + 0.16, LTRK_X - 0.16, TAPE_Y + 0.16}, {LTRK_X - 0.16, TAPE_Y + 0.16, LTRK_X - 0.16, TAPE_Y - 0.16}})
+	dia(L, LTRK_X, TAPE_Y, "SKE_DEV_L", "SKE_DEV_L_OK", false)
+	text(L, LTRK_X, TAPE_Y - 2.6 * DOT, "1K", 0.32, "CenterCenter", DL)
+	flag(when(L, "PFD_LTRK_FLAG", 0.5, 1.5), LTRK_X - 0.3, TAPE_Y - 0.3, LTRK_X + 0.3, TAPE_Y + 0.3)
+end
+
+-- heading extras (items 11, 12)
+do
+	local mk = when(ROOT, "PFD_MKR", 0.5, 3.5)
+	local y, h = HDG_Y + 0.95, 0.28
+	lines(mk, {{-h, y - h, h, y - h}, {h, y - h, h, y + h}, {h, y + h, -h, y + h}, {-h, y + h, -h, y - h}})
+	for i, t in ipairs({"O", "M", "I"}) do text(mk, 0, y, t, 0.34, "CenterCenter", DL, nil, nil, {"PFD_MKR", i}) end
+	local hr = when(ROOT, "HUD_HDG_OK", 0.5, 1.5)
+	for i, t in ipairs({"M", "T", "G"}) do text(hr, HDG_W + 0.45, HDG_Y - 0.75, t, 0.36, "LeftCenter", DL, nil, nil, {"PFD_HDG_REF", i - 1}) end
+	local chg = when(hr, "PFD_HDGSEL_CHG", 0.5, 1.5)
+	for _i, side in ipairs({{-99, -4.35, -HDG_W}, {4.35, 99, HDG_W}}) do
+		text(when(chg, "HUD_HDG_BUG", side[1], side[2]), side[3], HDG_Y - 1.35, nil, 0.34, "CenterCenter", DL, {"HDG_SEL", "%03.0f"})
+	end
+end
+
+-- airspeed scale extras (item 17)
+local KTD = 1.25 / 50
+local function kt_move(p) return {"move_up_down_using_parameter", 0, -KTD * D * MOVE} end
+do
+	local WIN = TAPE_H / KTD - 1                    -- kt to the window edge
+	local x0 = SPD_X + 0.08
+	local c = group("hud_ssel", TAPES, SPD_X, TAPE_Y, {"PFD_SSEL_KT", "PFD_SSEL_KT"}, {kt_move(), {"parameter_in_range", 1, -WIN, WIN}})
+	lines(c, {{0.08, 0, 0.45, 0.22}, {0.45, 0.22, 0.45, -0.22}, {0.45, -0.22, 0.08, 0}}, TL)
+	for _i, pk in ipairs({{WIN, 9999, TAPE_Y - TAPE_H + 0.3, -1}, {-9999, -WIN, TAPE_Y + TAPE_H - 0.3, 1}}) do
+		local g = when(TAPES, "PFD_SSEL_KT", pk[1], pk[2])
+		local y, d = pk[3], pk[4] * 0.2
+		lines(g, {{x0, y, x0 + 0.2, y - d}, {x0 + 0.2, y - d, x0 + 0.4, y}, {x0, y + d, x0 + 0.2, y}, {x0 + 0.2, y, x0 + 0.4, y + d}}, TL)
+	end
+	local shk = group("hud_shk", TAPES, SPD_X, TAPE_Y, {"PFD_SHK_KT", "PFD_SHK_ON"}, {kt_move(), {"parameter_in_range", 1, 0.5, 1.5}})
+	barber(shk, -0.14, -0.02, 0, 6, TL)
+	local vmx = group("hud_vmax", TAPES, SPD_X, TAPE_Y, {"PFD_VMAX_KT"}, {kt_move()})
+	barber(vmx, -0.14, -0.02, 0, -6, TL)
+	for _i, b in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do
+		local p = "PFD_BUG_" .. b
+		local g = group(nm("hud_bug"), TAPES, SPD_X, TAPE_Y, {p .. "_KT", p .. "_ON"}, {kt_move(), {"parameter_in_range", 1, 0.5, 1.5}})
+		lines(g, {{0, 0, 0.12, 0}}, TL)
+		text(g, 0.35, 0, b, 0.30, "CenterCenter", TL)
+	end
+	local gs = group("hud_gsref", TAPES, SPD_X, TAPE_Y, {"PFD_GSREF_KT", "PFD_GSREF_ON"}, {kt_move(), {"parameter_in_range", 1, 0.5, 1.5}})
+	lines(gs, {{-0.5, 0, 0.15, 0}}, TL)
+	text(gs, -0.6, 0, "GS", 0.30, "RightCenter", TL)
+	for _i, b in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do
+		local p = "PFD_STK_" .. b
+		local g = group(nm("hud_stk"), TAPES, 0, 0, {p}, {{"move_up_down_using_parameter", 0, -0.5 * D * MOVE}, {"parameter_in_range", 0, 0.5, 3.5}})
+		text(g, SPD_X - 1.6, TAPE_Y - TAPE_H, nil, 0.32, "LeftCenter", DL, {p .. "_KT", "%.0f " .. b})
+	end
+	for _i, b in ipairs({"G", "R", "C", "F", "S", "A", "M"}) do
+		local p = "HUD_STK1_" .. b
+		local g = group(nm("hud_stk1"), DC_1, 0, 0, {p}, {{"move_up_down_using_parameter", 0, -0.5 * D * MOVE}, {"parameter_in_range", 0, 0.5, 5.5}})
+		text(g, -6.6, 2.4, nil, 0.32, "LeftCenter", DL, {p .. "_KT", "%.0f " .. b})
+	end
+end
+
+-- altitude scale extras (item 7)
+local FTD = 1.25 / 500
+do
+	local WIN = TAPE_H / FTD - 10
+	local B = when(TAPES, P_RABA, -0.5, 0.5)
+	local c = group("hud_asel", B, ALT_X, TAPE_Y, {"PFD_ASEL_FT", "PFD_ASEL_FT"},
+		{{"move_up_down_using_parameter", 0, FTD * D * MOVE}, {"parameter_in_range", 1, -WIN, WIN}})
+	lines(c, {{-0.08, 0, -0.45, 0.22}, {-0.45, 0.22, -0.45, -0.22}, {-0.45, -0.22, -0.08, 0}}, TL)
+	for _i, pk in ipairs({{WIN, 1e6, TAPE_Y + TAPE_H - 0.3, 1}, {-1e6, -WIN, TAPE_Y - TAPE_H + 0.3, -1}}) do
+		local g = when(B, "PFD_ASEL_FT", pk[1], pk[2])
+		local x0, y, d = ALT_X - 0.48, pk[3], pk[4] * 0.2
+		lines(g, {{x0, y - d, x0 + 0.2, y}, {x0 + 0.2, y, x0 + 0.4, y - d}, {x0, y - 2 * d, x0 + 0.2, y - d}, {x0 + 0.2, y - d, x0 + 0.4, y - 2 * d}}, TL)
+	end
+	local ar = group("hud_aref", TAPES, ALT_X, TAPE_Y, {"PFD_AREF_FT", "PFD_AREF_ON"},
+		{{"move_up_down_using_parameter", 0, FTD * D * MOVE}, {"parameter_in_range", 1, 0.5, 1.5}})
+	lines(ar, {{-0.1, 0, 0.6, 0}}, TL)
+	for i, t in ipairs({"M", "D", "T"}) do text(ar, -0.35, 0, t, 0.30, "CenterCenter", TL, nil, nil, {"PFD_AREF_LTR", i}) end
 end

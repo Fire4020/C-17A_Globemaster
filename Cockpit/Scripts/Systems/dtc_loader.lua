@@ -214,6 +214,17 @@ local function apply_ed_dtc(cart, found)
 			cart.waypoints = plan_order(pts)
 			L("flight plan from ED DTC plan " .. lp .. " (" .. tostring(p.name) .. "): " .. #pts .. " points")
 		end
+		cart.da = ""
+		if type(p) == "table" and type(p.da) == "table" and lp < 7 then
+			local a = p.da
+			local function code(v, len)
+				v = tostring(v or ""):upper():gsub("[^%u%d]", ""):sub(1, len)
+				return (v ~= "") and v or "-"
+			end
+			local function dist(v) v = num(v); return (v and v >= 1 and v <= 30) and math.floor(v + 0.5) or -1 end
+			cart.da = table.concat({code(a.dep, 4), code(a.dep_rwy, 5), code(a.arr, 4), code(a.arr_rwy, 5),
+			                        a.dep_pt and 1 or 0, a.arr_pt and 1 or 0, dist(a.dep_dist), dist(a.faf_dist)}, "|")
+		end
 		local tp = type(d.FPLN.plans) == "table" and d.FPLN.plans[7]
 		if type(tp) == "table" and type(tp.waypoints) == "table" then
 			cart.tact = {}
@@ -514,6 +525,10 @@ function M.from_efm()
 		cart.waypoints = plan_order(pts)
 		cart.load_route = false
 	end
+	if n("DTC_FPLN_SKIP") < 0.5 then
+		local da = get_param("DTC_FPLN_DA")
+		cart.da = (type(da) == "string") and da or ""
+	end
 	-- the tactical points (plan 7; EFM DTC_TACT_*)
 	if n("DTC_FPLN_SKIP") < 0.5 and n("DTC_TACT_HAS") > 0.5 then
 		cart.tact = {}
@@ -554,6 +569,14 @@ function M.mission_dtc_changed()
 	mission_fp = fp
 	L("in-mission DTC: DCS updated the cockpit DTC data (rearm window closed) - loading it")
 	return v
+end
+
+-- departure / arrival -> parameters
+function M.publish_da(cart)
+	if type(cart.da) ~= "string" then return end
+	get_param_handle("DTC_WPT_DA"):set(cart.da)
+	local gen = get_param_handle("DTC_DA_GEN")
+	gen:set((tonumber(gen:get()) or 0) + 1)
 end
 
 -- flight plan -> parameters

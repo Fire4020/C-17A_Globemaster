@@ -85,6 +85,7 @@ end
 -- flight plan on the formats
 local NM = 1852
 local A_MFD = 0.86
+local ND_REF, ND_K = 0.44, 1.16
 local OUT = {}
 local function out(name, v)
 	OUT[name] = OUT[name] or get_param_handle(name)
@@ -239,7 +240,7 @@ local function nav_block(x, z, c, s, k, ry, extra)
 		if want[it.k] and n < 40 then
 			local dn, de = (it.x - x) / NM, (it.z - z) / NM
 			local px, py = (-dn * s + de * c) * k, (dn * c + de * s) * k
-			if px > -0.98 and px < 0.98 and ry + py > -0.84 and ry + py < 0.84 then
+			if px > -1.0 and px < 1.0 and ry + py > -0.94 and ry + py < 0.94 then
 				n = n + 1
 				out_t[n] = string.format("%s %.4f %.4f %s", it.k, px, py, it.id)
 			end
@@ -269,7 +270,7 @@ local function tact_block(x, z, c, s, k, ry)
 			local dn, de = (t.x - x) / NM, (t.z - z) / NM
 			local px, py = (-dn * s + de * c) * k, (dn * c + de * s) * k
 			local r = (t.k == "T") and t.rad * k or 0
-			if px > -1.0 - r and px < 1.0 + r and ry + py > -0.86 - r and ry + py < 0.86 + r then
+			if px > -1.0 - r and px < 1.0 + r and ry + py > -0.94 - r and ry + py < 0.94 + r then
 				out_t[#out_t + 1] = string.format("%s %.4f %.4f %.4f %d %d %s", t.k, px, py, r,
 					(t.top > 0 and alt_ft > t.top) and 1 or 0, (S.DATA == 1) and t.top or 0, (S.DATA == 1) and t.id or "~")
 			end
@@ -277,6 +278,126 @@ local function tact_block(x, z, c, s, k, ry)
 	end
 	if #out_t == 0 then return "" end
 	return " Z " .. #out_t .. " " .. table.concat(out_t, " ")
+end
+local function map_extras(pts, x, z, hdg, k, ry, pri)
+	local labels, segs = {}, {}
+	local c, s = math.cos(hdg), math.sin(hdg)
+	local function disp(wx, wz)
+		local dn, de = (wx - x) / NM, (wz - z) / NM
+		return (-dn * s + de * c) * k, (dn * c + de * s) * k
+	end
+	local function dirv(b)
+		local n, e = math.cos(math.rad(b)), math.sin(math.rad(b))
+		return -n * s + e * c, n * c + e * s
+	end
+	local function seg(x1, y1, x2, y2, col)
+		if math.max(math.abs(x1), math.abs(y1), math.abs(x2), math.abs(y2)) < 3 then
+			segs[#segs + 1] = string.format("%.4f %.4f %.4f %.4f %d", x1, y1, x2, y2, col)
+		end
+	end
+	local function glass(px, py) return px > -0.98 and px < 0.98 and ry + py > -0.92 and ry + py < 0.92 end
+	if pri and pnum("FPL_HOLD_ON") > 0.5 then
+		local fx, fy = disp(pnum("FPL_HOLD_X"), pnum("FPL_HOLD_Z"))
+		local crs, turn = pnum("FPL_HOLD_CRS"), (pnum("FPL_HOLD_TURN") < 0) and -1 or 1
+		local R, L = pnum("FPL_HOLD_R") * k, pnum("FPL_HOLD_L") * k
+		if S.MAPRNG > 80 then R, L = 0.035, 0.14 end
+		local ux, uy = dirv(crs)                     -- inbound course
+		local vx, vy = dirv(crs + 90 * turn)
+		local ex, ey = fx - L * ux, fy - L * uy      -- start of the inbound leg
+		seg(ex, ey, fx, fy, 1)
+		seg(fx + 2 * R * vx, fy + 2 * R * vy, ex + 2 * R * vx, ey + 2 * R * vy, 1)
+		local function half(ox, oy, sg)              -- a half circle round (ox, oy), 4 pieces
+			local px, py
+			for i = 0, 4 do
+				local t = math.pi * i / 4
+				local qx = ox + sg * R * (-vx * math.cos(t) + ux * math.sin(t))
+				local qy = oy + sg * R * (-vy * math.cos(t) + uy * math.sin(t))
+				if px then seg(px, py, qx, qy, 1) end
+				px, py = qx, qy
+			end
+		end
+		half(fx + R * vx, fy + R * vy, 1); half(ex + R * vx, ey + R * vy, -1)
+	end
+	local function along(d)
+		local a = {f = 0, r = 0}
+		local order = {pts.w[1]}
+		for i = 3, 10 do order[#order + 1] = pts.w[i] end
+		for _i, w in ipairs(order) do
+			local lf, lr = w.f - a.f, w.r - a.r
+			local len = math.sqrt(lf * lf + lr * lr)
+			if d <= len and len > 0 then return (a.r + lr * d / len) * k, (a.f + lf * d / len) * k end
+			d = d - len; a = w
+		end
+	end
+	local function soft(d, name)
+		local px, py = along(d)
+		if px and glass(px, py) then
+			for _i, q in ipairs({{0.007, 0}, {0, 0.007}, {-0.007, 0}, {0, -0.007}, {0.007, 0}}) do
+				seg(px, py, px + q[1], py + q[2], 1)          -- a small filled dot
+			end
+			labels[#labels + 1] = string.format("G %.4f %.4f %s", px - 0.020 - 0.029 * #name, py + 0.005, name)
+		end
+	end
+	if pri and pts.w[1] then
+		if pnum("MCD_VNAV_TOD_ON") > 0.5 then soft(pnum("MCD_VNAV_TOD"), "TD") end
+		local crz = pnum("MCD_VNAV_CRZ")
+		local alt = (sensor("getBarometricAltitude") or 0) * 3.28084
+		local vs = (sensor("getVerticalVelocity") or 0) * 196.85
+		local gs = pnum("ND_GS")
+		if crz > 1000 and alt < crz - 300 and vs >= 300 and gs > 60 then
+			soft((crz - alt) / vs * gs / 60, "TC")
+		end
+	end
+	if pri and S.MAPRNG <= 80 and pnum("AD_SLOW_ON") > 0.5 then
+		local px, py = disp(pnum("AD_SLOW_X"), pnum("AD_SLOW_Z"))
+		local un, ue = pnum("AD_SLOW_DX"), pnum("AD_SLOW_DZ")
+		local ux, uy = -un * s + ue * c, un * c + ue * s
+		local nx, ny = -uy, ux
+		if glass(px, py) then
+			for _i, o in ipairs({0.012, -0.012}) do
+				local tx, ty = px + ux * o, py + uy * o
+				seg(tx - ux * 0.02 + nx * 0.016, ty - uy * 0.02 + ny * 0.016, tx, ty, 1)
+				seg(tx - ux * 0.02 - nx * 0.016, ty - uy * 0.02 - ny * 0.016, tx, ty, 1)
+			end
+		end
+	end
+	if S.ARPT == 1 then
+		for n = 1, 2 do
+			local q = "FPL_RWY" .. n .. "_"
+			if pnum(q .. "ON") > 0.5 then
+				local tx, ty = disp(pnum(q .. "X"), pnum(q .. "Z"))
+				if glass(tx, ty) then
+					local ux, uy = dirv(pnum(q .. "HDG"))
+					local len = math.max(pnum(q .. "LEN") / 6076.12 * k, 0.08)
+					local hw = math.max(len * 0.03, 0.009)
+					local px, py = -uy * hw, ux * hw
+					local ex, ey = tx + ux * len, ty + uy * len
+					seg(tx + px, ty + py, ex + px, ey + py, 1); seg(tx - px, ty - py, ex - px, ey - py, 1)
+				end
+			end
+		end
+	end
+	if pri and S.DATA == 1 then
+		for i = 1, 10 do
+			local w = pts.w[i]
+			if w and w.n > 0 then
+				local px, py = w.r * k, w.f * k
+				local alt, spd = pnum("FPL_WPT_" .. w.n .. "_ALT"), pnum("FPL_WPT_" .. w.n .. "_SPD")
+				if glass(px, py) and (alt > 0 or spd > 0) then
+					local tx, ty = px + 0.035, py - 0.034
+					if alt > 0 then
+						local t = (alt >= 18000) and string.format("FL%03d", math.floor(alt / 100 + 0.5)) or string.format("%d", alt)
+						labels[#labels + 1] = string.format("G %.4f %.4f %s", tx, ty, t)
+						local wd = 0.029 * #t - 0.006
+						seg(tx, ty + 0.026, tx + wd, ty + 0.026, 0); seg(tx, ty - 0.026, tx + wd, ty - 0.026, 0)
+						ty = ty - 0.062
+					end
+					if spd > 0 then labels[#labels + 1] = string.format("G %.4f %.4f %d", tx, ty, spd) end
+				end
+			end
+		end
+	end
+	return labels, segs
 end
 local tex_seq = 0
 local TEX_HOLD, life_t = 10, 0
@@ -313,7 +434,7 @@ local function xz_of(lat, lon, x, z)
 	end
 	return x, z
 end
-local GRID_TOP = 0.66                                -- top of the gridded area (units)
+local GRID_TOP = 0.76                                -- top of the gridded area (units)
 local GRID_STEPS = {1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 300, 600}   -- minutes of arc
 local function grid_step(m)
 	for _i, v in ipairs(GRID_STEPS) do if v >= m then return v end end
@@ -330,7 +451,7 @@ local function chart_grid(cx, cz, k)
 	if grid_cache.key == key then return grid_cache.lines, grid_cache.labels end
 	local la0, lo0 = geo_of(cx, cz)
 	if not la0 then return " L 0", {} end
-	local hx, hy = 0.98 / k, 0.84 / k                       -- NM to the glass edges
+	local hx, hy = 1.0 / k, 0.94 / k                       -- NM to the glass edges
 	local cl = math.max(0.15, math.cos(math.rad(la0)))
 	local dlat, dlon = grid_step(hy * 2 / 5), grid_step(hx * 2 / 5 / cl)   -- about five lines each way
 	local function P(lat, lon)                                -- -> units east / north of the centre
@@ -342,7 +463,7 @@ local function chart_grid(cx, cz, k)
 	end
 	local segs, labels = {}, {}
 	local function seg(a, b)
-		local x1, y1, x2, y2 = trim(a[1], a[2], b[1], b[2], -0.98, 0.98, -0.84, GRID_TOP)
+		local x1, y1, x2, y2 = trim(a[1], a[2], b[1], b[2], -1.0, 1.0, -0.94, GRID_TOP)
 		if x1 then segs[#segs + 1] = string.format("%.4f %.4f %.4f %.4f", x1, y1, x2, y2) end
 	end
 	local function cross(pts, ax, v)
@@ -365,7 +486,7 @@ local function chart_grid(cx, cz, k)
 			end
 			for i = 1, 6 do seg(pts[i], pts[i + 1]) end
 			local y = cross(pts, 1, -0.95)
-			if y and y > -0.80 and y < 0.48 then
+			if y and y > -0.86 and y < 0.55 then
 				labels[#labels + 1] = string.format("G -0.95 %.4f %s", y + 0.025, grid_label(m, "N", "S"))
 			end
 		end
@@ -380,8 +501,8 @@ local function chart_grid(cx, cz, k)
 		end
 		for i = 1, 2 do seg(pts[i], pts[i + 1]) end
 		local x = cross(pts, 2, GRID_TOP)
-		if x and x > -0.80 and x < 0.80 and math.abs(x) > 0.16 then   -- clear of the heading readout
-			labels[#labels + 1] = string.format("G %.4f 0.7000 %s", x + 0.012, grid_label(math.floor(lon * 60 + 0.5), "E", "W"))
+		if x and x > -0.28 and x < 0.80 and math.abs(x) > 0.16 then
+			labels[#labels + 1] = string.format("G %.4f 0.7900 %s", x + 0.012, grid_label(math.floor(lon * 60 + 0.5), "E", "W"))
 		end
 	end
 	grid_cache = {key = key, lines = " L " .. #segs .. ((#segs > 0) and (" " .. table.concat(segs, " ")) or ""), labels = labels}
@@ -461,22 +582,43 @@ local function route()
 	local fpln_pri  = (S.FPLN == 1 or S.FPLN == 2)
 	local fpln_prov = (S.FPLN == 2 or S.FPLN == 3)
 	local fpln = fpln_pri or fpln_prov
-	project("MAP" .. SFX, pts, 0.95 / S.MAPRNG, S.NDREF - 1, fpln_pri)
+	project("MAP" .. SFX, pts, ND_K / S.MAPRNG, S.NDREF - 1, fpln_pri, (S.NDREF - 1) * ND_REF)
 	local has_mod = mod.w[1] ~= nil
-	project("MAP" .. SFX .. "M", mod, 0.95 / S.MAPRNG, S.NDREF - 1, fpln_prov and has_mod)
+	project("MAP" .. SFX .. "M", mod, ND_K / S.MAPRNG, S.NDREF - 1, fpln_prov and has_mod, (S.NDREF - 1) * ND_REF)
 	local taws = (S.RDR == 2)
 	out("PPI" .. SFX .. "_TAWS", taws and 1 or 0)
-	project("PPI" .. SFX, pts, (taws and 0.50 or 0.62) / S.MAPRNG, 0, S.PPIPLN == 1, taws and 0.12 or -0.043)
-	project("PPI" .. SFX .. "M", mod, (taws and 0.50 or 0.62) / S.MAPRNG, 0, S.PPIPLN == 1 and has_mod, taws and 0.12 or -0.043)
+	project("PPI" .. SFX, pts, (taws and 1.55 or 1.74) / S.MAPRNG, 0, S.PPIPLN == 1, taws and -0.78 or -0.86)
+	project("PPI" .. SFX .. "M", mod, (taws and 1.55 or 1.74) / S.MAPRNG, 0, S.PPIPLN == 1 and has_mod, taws and -0.78 or -0.86)
+	do
+		local step = ({[5] = 1, [10] = 2, [20] = 5, [40] = 10, [80] = 20, [160] = 40, [320] = 80})[S.MAPRNG] or S.MAPRNG / 4
+		for k = 1, 5 do out("PPI" .. SFX .. "_RL" .. k, k * step) end
+	end
 	project("SKP" .. SFX, pts, 0.17 / (S.INTVL / 6076.12), S.SKEREF - 1, S.PPIPLN == 1)   -- PPI SKE rings
+	do
+		local q = (MFCP_N == 2) and "SKER_CARP_" or "SKE_CARP_"
+		local on = x and hdg and pnum("AD_ON") > 0.5
+		if on then
+			local k = 0.17 / S.INTVL * 3.28084           -- units per metre
+			local dn, de = pnum("AD_CARP_X") - x, pnum("AD_CARP_Z") - z
+			local c, s = math.cos(hdg), math.sin(hdg)
+			local px, py = (-dn * s + de * c) * k, (dn * c + de * s) * k
+			local ry = (S.SKEREF - 1) * 0.45 * 0.86
+			on = math.abs(px) < 0.98 and ry + py > -0.92 and ry + py < 0.92
+			out(q .. "X", px); out(q .. "Y", py)
+			local rot = math.deg(atan2(pnum("AD_DIR_Z"), pnum("AD_DIR_X")) - hdg)
+			out(q .. "ROT", (rot + 540) % 360 - 180)
+		end
+		out(q .. "ON", on and 1 or 0)
+	end
 	if life_t <= TEX_HOLD then return end
 	tex_seq = tex_seq + 1
-	local map_k, ppi_k = 0.95 / S.MAPRNG, (taws and 0.50 or 0.62) / S.MAPRNG
-	local nd_ry = (S.NDREF - 1) * 0.45 * A_MFD
+	local map_k, ppi_k = ND_K / S.MAPRNG, (taws and 1.55 or 1.74) / S.MAPRNG
+	local nd_ry = (S.NDREF - 1) * ND_REF
 	local map_on = side_shows(6)
 	local chart = (not map_on) and side_shows(13) and x ~= nil and hdg ~= nil
 	local nd_blk, nd_names, navs, grid = nil, nil, " # 0", ""
 	local drops = ""
+	local ex_labels, ex_segs                        -- map_extras(): the ND MAP only
 	if chart then
 		local snap = S.MAPRNG * 0.25 * NM
 		local cx, cz = math.floor(x / snap + 0.5) * snap, math.floor(z / snap + 0.5) * snap
@@ -486,7 +628,7 @@ local function route()
 			local ci = math.max(1, math.min(count, a + (math.max(1, pnum("MCD_LEGS_PG")) - 1) * 5))
 			cx, cz = pnum("FPL_WPT_" .. ci .. "_X"), pnum("FPL_WPT_" .. ci .. "_Z")
 		end
-		local ck = 0.84 / S.MAPRNG
+		local ck = 2.0 / S.MAPRNG
 		local cpts = route_pts("FPL_", cx, cz, 1, 0)
 		local cmod = has_mod and route_pts("FPL_MOD_", cx, cz, 1, 0) or {w = {}, l = {}}
 		nd_blk, nd_names = tex_block(cpts, cmod, ck, 0, fpln, fpln_prov and has_mod, fpln_pri)
@@ -498,14 +640,15 @@ local function route()
 		local ax, ay = (z - cz) / NM * ck, (x - cx) / NM * ck
 		out("CHT" .. SFX .. "_AC_X", ax); out("CHT" .. SFX .. "_AC_Y", ay)
 		out("CHT" .. SFX .. "_AC_ROT", -hdg)
-		out("CHT" .. SFX .. "_AC_ON", (math.abs(ax) < 0.95 and math.abs(ay) < 0.82) and 1 or 0)
+		out("CHT" .. SFX .. "_AC_ON", (math.abs(ax) < 0.97 and math.abs(ay) < 0.90) and 1 or 0)
 	else
 		out("CHT" .. SFX .. "_AC_ON", 0)
 		nd_blk, nd_names = tex_block(pts, mod, map_k, nd_ry, fpln and map_on, fpln_prov and has_mod, fpln_pri)
 		drops = drop_block(pts, map_k, nd_ry, fpln_pri and map_on)
 		if x and hdg and map_on then
 			nav_parse()
-			navs = nav_block(x, z, math.cos(hdg), math.sin(hdg), map_k, nd_ry) .. tuned_block(x, z, hdg, map_k)
+			ex_labels, ex_segs = map_extras(pts, x, z, hdg, map_k, nd_ry, fpln_pri)
+			navs = nav_block(x, z, math.cos(hdg), math.sin(hdg), map_k, nd_ry, ex_labels) .. tuned_block(x, z, hdg, map_k)
 			       .. tact_block(x, z, math.cos(hdg), math.sin(hdg), map_k, nd_ry)
 		end
 	end
@@ -533,7 +676,7 @@ local function route()
 		local X = {}
 		local function add(f1, r1, f2, r2, col)
 			local x1, y1, x2, y2 = r1 * map_k, f1 * map_k, r2 * map_k, f2 * map_k
-			if math.max(math.abs(x1), math.abs(y1), math.abs(x2), math.abs(y2)) < 3 and #X < 24 then
+			if math.max(math.abs(x1), math.abs(y1), math.abs(x2), math.abs(y2)) < 3 and #X < 14 then
 				X[#X + 1] = string.format("%.4f %.4f %.4f %.4f %d", x1, y1, x2, y2, col)
 			end
 		end
@@ -576,9 +719,10 @@ local function route()
 				end
 			end
 		end
+		for _i, g in ipairs(ex_segs or {}) do if #X < 64 then X[#X + 1] = g end end
 		if #X > 0 then xs = " X " .. #X .. " " .. table.concat(X, " ") end
 	end
-	local ppi_blk = tex_block(pts, mod, ppi_k, taws and 0.12 or -0.043, S.PPIPLN == 1 and side_shows(7), has_mod)
+	local ppi_blk = tex_block(pts, mod, ppi_k, taws and -0.78 or -0.86, S.PPIPLN == 1 and side_shows(7), has_mod)
 	out("RTE" .. SFX .. "_TEX", tex_seq
 		.. "|" .. nd_blk .. " " .. ((map_on or chart) and act_name or "~")
 		.. " @ " .. #nd_names .. ((#nd_names > 0) and (" " .. table.concat(nd_names, " ")) or "")

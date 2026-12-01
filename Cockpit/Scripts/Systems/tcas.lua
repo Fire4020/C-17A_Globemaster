@@ -94,6 +94,13 @@ local ta_called = {}                 -- id -> true once called out
 local aural, last_aural_t = 0, -99
 local ra_until, ra_sense = {}, {}
 local ra_now, ra_call, ra_call_id = 0, 0, 0
+local ra_txt = 0
+local ra_kind, ra_t0 = {}, {}
+local ra_key = 0
+local function alim(msl)             -- ft (TCAS II ALIM by altitude)
+	if msl < 5000 then return 300 elseif msl < 10000 then return 350 elseif msl < 20000 then return 400 end
+	return 600
+end
 local low_ta = false
 local ZONE = {[0] = {-2700, 2700}, [1] = {-2700, 8700}, [2] = {-8700, 2700}}
 local clock = 0
@@ -101,6 +108,15 @@ local file_t = 0
 local life_t = 0
 local START_HOLD = 10
 
+local TEST_S = 8
+local TEST_LIST = {
+	{cls = 4, rng = 2.0 * NM, brg = math.rad(90),  dh = 200,   vs = -600, fl = 0},
+	{cls = 3, rng = 2.0 * NM, brg = math.rad(270), dh = -200,  vs = 600,  fl = 0},
+	{cls = 2, rng = 3.6 * NM, brg = math.rad(30),  dh = -1000, vs = 0,    fl = 0},
+	{cls = 1, rng = 3.6 * NM, brg = math.rad(330), dh = 1000,  vs = -600, fl = 0},
+}
+local test_seen, test_t = nil, 0
+local write_targets
 local function clear_targets()
 	for i = 1, MAXT do
 		out("TCAS_T" .. i .. "_CLS", 0)
@@ -142,10 +158,27 @@ function update()
 	out("TCAS_VV_Y", (vs_fpm < 0) and -y or y)
 
 	local powered = pnum("BUS_AV_AC_2") > 0.5
-	if not powered or life_t < START_HOLD then out("TCAS_MODE", 0); clear_targets(); return end
-	if pnum("WOW") > 0.5 or pnum("CNC_IFF_STB") > 0.5 then
+	if not powered or life_t < START_HOLD then out("TCAS_MODE", 0); clear_targets(); test_t = 0; return end
+	do
+		local req = pnum("TCAS_TEST")
+		if test_seen and req ~= test_seen then test_t = TEST_S end
+		test_seen = req
+	end
+	if test_t > 0 then
+		test_t = test_t - DT
+		ra_now = 0; ra_txt = 0; ra_key = 0; out("TCAS_RA_ZONE", 0)
+		out("TCAS_MODE", 5); out("TCAS_RA", 0); out("TCAS_RA_ON", 0); out("TCAS_RA_TXT", 0)
+		for _i, t in ipairs(TEST_LIST) do t.fl = math.floor((pnum("TCAS_FL") * 100 + t.dh) / 100 + 0.5) end
+		write_targets(TEST_LIST)
+		out("TCAS_TA", 0)
+		if test_t <= 0 then clear_targets() end
+		return
+	end
+	if pnum("WOW") > 0.5 or pnum("CNC_IFF_STB") > 0.5 or pnum("IFF_C_OUT") > 0.5 or pnum("IFF_S_OUT") > 0.5
+	   or pnum("EMCON_TCAS") > 0.5 then
 		out("TCAS_MODE", 1); clear_targets(); ta_until = {}; ta_called = {}; ra_until = {}; ra_sense = {}
-		ra_now = 0; out("TCAS_RA", 0); out("TCAS_RA_ON", 0); return
+		ra_now = 0; ra_txt = 0; ra_key = 0; ra_kind = {}; ra_t0 = {}
+		out("TCAS_RA", 0); out("TCAS_RA_ON", 0); out("TCAS_RA_TXT", 0); out("TCAS_RA_ZONE", 0); return
 	end
 	file_t = file_t + DT
 	if file_t >= 0.5 then file_t = 0; read_file() end
@@ -171,7 +204,7 @@ function update()
 	local th = thresholds(agl, msl)
 	local dmod = th.dmod * NM
 	out("TCAS_FL", math.floor(msl / 100 + 0.5))
-	local best_ra, best_rng = 0, math.huge
+	local best_ra, best_rng, best_kind = 0, math.huge, nil
 
 	local ground_msl = oy - agl / FT
 	local list = {}
@@ -198,18 +231,26 @@ function update()
 				local r_ok = rng <= rdm or (rdot < 0 and (rdm * rdm - rng * rng) / (rng * rdot) <= rt)
 				local a_ok = math.abs(dh) <= rz or (dh * dhdot < 0 and -dh / dhdot <= rt)
 				if r_ok and a_ok and rng <= 6 * NM then
+					local tc = (rdot < 0) and math.min(rt, -rng / rdot) or 0
+					local miss = dh + dhdot * tc
 					if not ra_sense[t.id] then
-						local tc = (rdot < 0) and math.min(rt, -rng / rdot) or 0
-						ra_sense[t.id] = (dh + dhdot * tc > 0) and -1 or 1
+						ra_sense[t.id] = (miss > 0) and -1 or 1          -- above us -> descend, else climb
+						ra_kind[t.id] = (math.abs(miss) >= alim(msl)) and "P" or "C"
+						ra_t0[t.id] = clock
 					end
+					local sense, k = ra_sense[t.id], ra_kind[t.id]
+					local ok_side = (miss * sense < 0)                       -- it ends up on the side wanted
+					if k == "P" and (not ok_side or math.abs(miss) < alim(msl)) then ra_kind[t.id] = "C"
+					elseif k == "C" and clock - (ra_t0[t.id] or clock) >= 6 and ok_side
+					       and math.abs(miss) >= alim(msl) + 200 then ra_kind[t.id] = "A" end
 					ra_until[t.id] = clock + 4
 				end
 			else
 				ra_until[t.id] = nil
 			end
 			local is_ra = (ra_until[t.id] or 0) > clock
-			if not is_ra then ra_sense[t.id] = nil
-			elseif rng < best_rng then best_rng, best_ra = rng, ra_sense[t.id] end
+			if not is_ra then ra_sense[t.id] = nil; ra_kind[t.id] = nil; ra_t0[t.id] = nil
+			elseif rng < best_rng then best_rng, best_ra, best_kind = rng, ra_sense[t.id], ra_kind[t.id] end
 			local cls
 			if is_ra then cls = 4
 			elseif is_ta then cls = 3
@@ -231,18 +272,39 @@ function update()
 		end
 	end
 	out("TCAS_AURAL", aural)
-	if best_ra ~= ra_now then
-		if best_ra ~= 0 then ra_call_id = (best_ra > 0) and 1 or 2 else ra_call_id = 3 end
+	local kind = (best_ra ~= 0) and (best_kind or "C") or nil
+	local key = best_ra * (({P = 1, C = 2, A = 3})[kind] or 0)
+	if key ~= ra_key then
+		if best_ra == 0 then ra_call_id = 3
+		elseif kind == "C" then ra_call_id = (best_ra > 0) and 1 or 2
+		else ra_call_id = (kind == "P") and 4 or 5 end
 		ra_call = ra_call + 1
-		ra_now = best_ra
+		if kind == "C" then ra_txt = (pnum("TCAS_VV") * best_ra >= 1500) and 2 or 0
+		elseif kind == "P" then ra_txt = 1 elseif kind == "A" then ra_txt = 3 else ra_txt = 0 end
+		ra_key = key
 	end
-	out("TCAS_RA", ra_now); out("TCAS_RA_VS", ra_now * 1500); out("TCAS_RA_ON", math.abs(ra_now))
+	ra_now = (kind == "C") and best_ra or 0                  -- TCAS_RA: corrective CLIMB / DESCEND only
+	out("TCAS_RA_TXT", ra_txt)
+	out("TCAS_RA", ra_now); out("TCAS_RA_VS", ra_now * 1500); out("TCAS_RA_ON", (best_ra ~= 0) and 1 or 0)
+	local zone_v = 0
+	if kind == "C" then zone_v = best_ra
+	elseif kind == "P" then zone_v = (best_ra > 0) and 3 or 4
+	elseif kind == "A" then zone_v = (best_ra > 0) and 5 or 6 end
+	out("TCAS_RA_ZONE", zone_v)
+	local req = (kind == "C") and 1500 or 0
+	local dog = (req > 3000) and best_ra or 0
+	out("TCAS_DOG", dog); out("TCAS_DOG_MET", (dog ~= 0 and pnum("TCAS_VV") * best_ra >= req) and 1 or 0)
 	out("TCAS_RA_CALL", ra_call); out("TCAS_RA_CALL_ID", ra_call_id)
 	table.sort(list, function(p, q)
 		if p.cls ~= q.cls then return p.cls > q.cls end
 		return p.rng < q.rng
 	end)
 
+	write_targets(list)
+end
+
+-- the targets in list (sorted) to the formats' slots
+write_targets = function(list)
 	local any_ta = false
 	for i = 1, MAXT do
 		local t = list[i]
@@ -274,10 +336,10 @@ function update()
 				out("TCAS" .. s .. "_T" .. i .. "_ON", on)
 				local rng_sel = pnum("MFCP_" .. n .. "_MAPRNG"); if rng_sel <= 0 then rng_sel = 40 end
 				local bcn = pnum("MFCP_" .. n .. "_BCN")
-				local k = 0.95 / rng_sel
+				local k = 1.16 / rng_sel
 				local nx, ny = math.sin(t.brg) * t.rng / NM * k, math.cos(t.brg) * t.rng / NM * k
-				local ry = (pnum("MFCP_" .. n .. "_NDREF") - 1) * 0.45 * 0.86
-				local non = t.cls <= 2 and (bcn == 1 or bcn == 3) and math.abs(nx) < 0.93 and ry + ny > -0.80 and ry + ny < 0.78
+				local ry = (pnum("MFCP_" .. n .. "_NDREF") - 1) * 0.44
+				local non = t.cls <= 2 and (bcn == 1 or bcn == 3) and math.abs(nx) < 0.95 and ry + ny > -0.86 and ry + ny < 0.84
 				out("NDT" .. s .. "_T" .. i .. "_X", nx); out("NDT" .. s .. "_T" .. i .. "_Y", ny)
 				out("NDT" .. s .. "_T" .. i .. "_ON", non and 1 or 0)
 			end
