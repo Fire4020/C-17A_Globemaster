@@ -442,6 +442,7 @@ end
 
 function M.load_key()
 	if M.efm_active() then
+		set_param("DTC_LOAD_FROM", ((tonumber(get_param("C17_CREW_REMOTE")) or 0) > 0.5) and 1 or 0)
 		set_param("DTC_LOAD_REQ", (tonumber(get_param("DTC_LOAD_REQ")) or 0) + 1)
 		L("DTC LOAD: asked the EFM to load the slot ('" .. tostring(get_param("DTC_SLOT_NAME")) .. "')")
 		return nil

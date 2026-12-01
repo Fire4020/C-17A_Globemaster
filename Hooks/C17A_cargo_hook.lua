@@ -721,6 +721,75 @@ local WH_ROUTES = {
 	{"mission",   function(code) return net.dostring_in("mission", "return a_do_script(" .. string.format("%q", code) .. ")") end},
 }
 local wh_route = nil                                -- the one that works
+local REMOTE_WH_CLIENT = [[
+	local P = package and package.loaded and package.loaded["CargoResourcePayloadEdit"]
+	if type(P) ~= "table" or type(P.requestWarehouseState) ~= "function" then return "error|DCS's crate editor is not loaded, so the warehouse cannot be read on this PC" end
+	local function clean(s) return (tostring(s):gsub("[|\r\n]", " ")) end
+	local side = 0
+	pcall(function() side = tonumber(net.get_player_info(net.get_my_player_id(), "side")) or 0 end)
+	local me, ground = nil, 1
+	pcall(function() local s = Export.LoGetSelfData(); if type(s) == "table" and type(s.Position) == "table" then me = s.Position end end)
+	pcall(function() local v = Export.LoGetVectorVelocity(); if type(v) == "table" then ground = math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < 2 and 1 or 0 end end)
+	local name, dist = nil, nil
+	if me then pcall(function()
+		local T = require("terrain")
+		for _k, a in pairs(T.GetTerrainConfig("Airdromes") or {}) do
+			local r = type(a) == "table" and a.abandoned ~= true and a.reference_point
+			if r then
+				local d = math.sqrt((r.x - me.x) ^ 2 + (r.y - me.z) ^ 2)
+				if not dist or d < dist then dist, name = d, a.display_name or (a.names and a.names.en) end
+			end
+		end
+	end) end
+	local st = nil
+	pcall(function() st = P.requestWarehouseState() end)
+	if type(st) ~= "table" then return "base||0|" .. side .. "|" .. side end
+	if not dist or dist > 8000 or not name or name == "" then
+		if ground ~= 1 then return "base||0|" .. side .. "|" .. side end
+		name, dist = "the warehouse here", 0
+	end
+	local out = {"base|" .. clean(name) .. "|" .. math.floor(dist) .. "|" .. side .. "|" .. side, "me|" .. ground}
+	local l = {}
+	for _i, k in ipairs({"jet_fuel", "gasoline", "methanol_mixture", "diesel"}) do l[#l + 1] = string.format("%.1f", (tonumber(st[k]) or 0) * 1000) end
+	out[#out + 1] = "liq|" .. table.concat(l, "|")
+	out[#out + 1] = "ulq|0|0|0|0"
+	local uw, ua = st.unlimitedMunitions and true or false, st.unlimitedAircrafs and true or false
+	out[#out + 1] = "unl|" .. (uw and 1 or 0) .. "|" .. (ua and 1 or 0)
+	local map = {}
+	pcall(function() local res = get_all_available_resource_for_warehouse(); if type(res) == "table" and type(res.resourceMap) == "table" then map = res.resourceMap end end)
+	local byws = {}
+	for k, o in pairs(map) do
+		if type(o) == "table" and type(o.wsType) == "table" then byws[tostring(o.wsType[1]) .. "." .. tostring(o.wsType[2]) .. "." .. tostring(o.wsType[3]) .. "." .. tostring(o.wsType[4])] = k end
+	end
+	local rows = {}
+	local function row(tag, k, n)
+		local w, disp, fly = 0, "", nil
+		pcall(function() w = tonumber(P.getWeightOfEntry(k)) or 0 end)
+		pcall(function()
+			local obj = Objects and Objects[k]
+			if obj and obj.DisplayName then disp = tostring(obj.DisplayName); fly = obj.HumanCockpit and true or false
+			elseif type(map[k]) == "table" then disp = tostring(get_weapon_display_name_by_wstype(map[k].wsType) or "") end
+		end)
+		if tag == "a" and fly == false then return end      -- (aircraft: only those a player can fly)
+		rows[#rows + 1] = string.format("%s|%s|%.0f|%.1f|%s", tag, clean(k), n, w, clean(disp))
+	end
+	local function weapon(k) return type(k) == "string" and k:sub(1, 8) == "weapons." end
+	if uw or ua then
+		for k, o in pairs(map) do
+			local t = type(o) == "table" and o.wsType
+			if type(k) == "string" and type(t) == "table" and not (t[1] == 0 and t[2] == 0) then
+				if weapon(k) and uw then row("w", k, 1000000) elseif not weapon(k) and ua then row("a", k, 1000000) end
+			end
+		end
+	end
+	if not uw then for ws, o in pairs(st.weapons or {}) do local n = type(o) == "table" and tonumber(o.amount) or 0; if n > 0 then row("w", byws[tostring(ws)] or tostring(ws), n) end end end
+	if not ua then for k, o in pairs(st.aircrafts or {}) do local n = type(o) == "table" and tonumber(o.amount) or 0; if n > 0 then row("a", tostring(k), n) end end end
+	table.sort(rows)
+	local left = 0
+	for i = 1, #rows do if i <= 3000 then out[#out + 1] = rows[i] else left = left + 1 end end
+	if left > 0 then out[#out + 1] = "more|" .. left end
+	return table.concat(out, "\n")
+]]
 local function supply_call(code, who)
 	local tried = {}
 	code = "if not C17A_SUPPLY then return 'nolib' end\nC17A_SUPPLY.who = " .. (who and string.format("%q", who) or "nil") .. "\n" .. code
@@ -787,6 +856,9 @@ local function mp_client_tick(now)
 	for i = #MP.waiting, 1, -1 do
 		local w = MP.waiting[i]
 		if MP.ok then info("to the server: " .. w.kind .. " " .. tostring(w.n)); mp_post(w.text); table.remove(MP.waiting, i)
+		elseif SHARED.driven and now - w.t > 4 and (w.kind == "make" or w.kind == "edit" or w.kind == "vcargo" or w.kind == "vunit" or w.kind == "left") then
+			info("to the server, unanswered: " .. w.kind .. " " .. tostring(w.n)); mp_post(w.text); table.remove(MP.waiting, i)
+			if w.kind == "make" or w.kind == "edit" then supply_result = "result|" .. tostring(w.n) .. "|sent to the server (its answer cannot be read on this PC)" end
 		elseif now - w.t > 15 then
 			table.remove(MP.waiting, i)
 			warn("the server did not answer: " .. w.kind .. " was not done (does the server have the C-17 cargo hook?)")
@@ -839,9 +911,23 @@ local function request(kind, a, b, c)
 	if role() == "client" then mp_request(kind, a, b, c); return nil end
 	return carry_out(kind, nil, a, b, c)
 end
+local wh_client_failed = false
 local function write_warehouse()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
 	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
+	if role() == "client" then
+		local st = list_state or find_state()
+		local r, r2 = nil, nil
+		if st then r, r2 = remote(st, REMOTE_WH_CLIENT) end
+		if not (r and r2 == "true" and (r:sub(1, 5) == "base|" or r:sub(1, 6) == "error|")) then
+			if not wh_client_failed then wh_client_failed = true; warn("the warehouse could not be read on this client: " .. tostring(r) .. " / " .. tostring(r2)) end
+			return
+		end
+		wh_beat = wh_beat + 1
+		local f = io.open(WAREHOUSE, "w")
+		if f then f:write("beat " .. wh_beat .. "\nroute client\n" .. (supply_result and (supply_result .. "\n") or "") .. r .. "\n"); f:close() end
+		return
+	end
 	local text, why = supply_call("return C17A_SUPPLY.read()")
 	if text and text:sub(1, 5) ~= "base|" and text:sub(1, 6) ~= "error|" then why = "unexpected answer: " .. text:sub(1, 120); text = nil end
 	if not text then
@@ -934,7 +1020,7 @@ local callbacks, running, next_t = {}, false, 0
 function callbacks.onSimulationStart()
 	running = true
 	os.remove(REQUEST); os.remove(LIST); os.remove(WAREHOUSE)
-	wh_next_t, wh_beat, wh_failed, wh_route = 0, 0, false, nil
+	wh_next_t, wh_beat, wh_failed, wh_route, wh_client_failed = 0, 0, false, nil, false
 	weights, flyable, supply_result = nil, nil, nil
 	os.remove(SUPPLYREQ)
 	list_state, list_beat, list_failed, aboard = nil, 0, false, {}
@@ -963,8 +1049,30 @@ function callbacks.onChatMessage(msg, _from)
 	end
 end
 function callbacks.onSimulationStop() running = false end
+local function chat_tap()
+	if SHARED.tapped then return end
+	local C = package.loaded["mul_chat"]
+	if type(C) ~= "table" or type(C.onChatMessage) ~= "function" then return end
+	SHARED.tapped = true
+	local shown = C.onChatMessage
+	C.onChatMessage = function(msg, from, ...)
+		if SHARED.tap_on and type(msg) == "string" then
+			if msg:sub(1, 4) == "c17#" then
+				if role() == "server" and type(from) == "number" then pcall(mp_server_message, from, msg) end
+				return
+			elseif msg:sub(1, 5) == "C-17 " then
+				pcall(callbacks.onChatMessage, msg, from)
+				if msg:sub(1, 24) == "C-17 cargo server: ready" or msg:match("^C%-17 supply #%d+: ") then return end
+			end
+		end
+		return shown(msg, from, ...)
+	end
+	info("chat messages are taken from DCS's chat window (the hook is not called by DCS)")
+end
 function callbacks.onSimulationFrame()
 	if not SHARED.driven then SHARED.frame_t = DCS.getRealTime() end
+	SHARED.tap_on = SHARED.driven and true or false
+	if SHARED.driven then pcall(chat_tap) end
 	if not running then return end
 	local t = DCS.getRealTime()
 	if t < next_t then return end
