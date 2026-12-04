@@ -49,4 +49,8 @@ add("MAIN", join(each("LG_%s_DOWN", {"NOSE", "FWD_L", "FWD_R", "AFT_L", "AFT_R"}
                  {"LG_HANDLE_LT", "SLAT_EXTEND_LT", "SLAT_DISAG_LT", "AAR_DISC_LT", "AAR_LATCHED_LT", "AAR_READY_LT",
                   "AAR_AMPL_OVRD_LT", "THRUST_LOSS_LT", "WACS_FAIL", "GPWS_ALERT"}))
 
+-- pilots' ADS panel (Systems/ads_panel.lua)
+add("ADS", {"ADS_RED_LT", "ADS_ARM_LT", "ADS_READY_LT", "ADS_DRG_LT", "ADS_JUMP_LT", "ADS_REL_LT",
+            "ADS_AIRDROP_POS_LT", "ADS_JUMP_POS_L_LT", "ADS_JUMP_POS_R_LT"})
+
 function lamp_param(name) return ANNUNCIATORS[name] and ("LT_" .. name) or name end

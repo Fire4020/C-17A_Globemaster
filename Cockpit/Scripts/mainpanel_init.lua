@@ -327,4 +327,21 @@ do
 	end
 end
 
+do
+	for _, l in ipairs({{"ADS_RED_LT", 1151}, {"ADS_ARM_LT", 1152}, {"ADS_READY_LT", 1153}, {"ADS_DRG_LT", 1154},
+	                    {"ADS_JUMP_LT", 1155}, {"ADS_REL_LT", 1156}, {"ADS_AIRDROP_POS_LT", 1157},
+	                    {"ADS_JUMP_POS_L_LT", 1158}, {"ADS_JUMP_POS_R_LT", 1159}}) do
+		local g          = CreateGauge("parameter")
+		g.parameter_name = lamp_param(l[1])
+		g.arg_number     = l[2]
+		g.input          = {0.0, 1.0}
+		g.output         = {0.0, 1.0}
+	end
+	local g          = CreateGauge("parameter")
+	g.parameter_name = "ADS_RAMP_SW"
+	g.arg_number     = 426
+	g.input          = {-1.0, 1.0}
+	g.output         = {-1.0, 1.0}
+end
+
 need_to_be_closed = true -- close Lua state after init

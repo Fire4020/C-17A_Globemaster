@@ -60,6 +60,8 @@ creators[devices.FCS_ACTR]       = {"avLuaDevice", LockOn_Options.script_path ..
 creators[devices.OBIGGS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/obiggs.lua"}
 creators[devices.PRESSURIZATION] = {"avLuaDevice", LockOn_Options.script_path .. "Systems/pressurization.lua"}
 creators[devices.LIGHTS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/lights.lua"}
+creators[devices.WALK]           = {"avLuaDevice", LockOn_Options.script_path .. "Systems/walk.lua"}
+creators[devices.ADS]            = {"avLuaDevice", LockOn_Options.script_path .. "Systems/ads_panel.lua"}
 creators[devices.NVG]            = {"avNightVisionGoggles"}
 local USE_ED_MLWS = true
 if USE_ED_MLWS then
@@ -83,7 +85,7 @@ creators[devices.MFD_4]       = {"avLuaDevice", LockOn_Options.script_path .. "S
 dofile(LockOn_Options.common_script_path .. "KNEEBOARD/declare_kneeboard_device.lua")
 
 local CREW_SYNC_ON = true
-local CREW_SYNC_SKIP = {[devices.PAPER] = true, [devices.SOUNDS] = true}
+local CREW_SYNC_SKIP = {[devices.PAPER] = true, [devices.SOUNDS] = true, [devices.WALK] = true}
 if CREW_SYNC_ON then
 	for id, c in pairs(creators) do
 		if c[1] == "avLuaDevice" and not CREW_SYNC_SKIP[id] then c[1] = "C17SyncLuaDevice" end

@@ -596,6 +596,18 @@ do
 	elements["IP_Knob_Overhead_AAR_FLOOD"] = knob("UPPER FUSELAGE FLOOD LIGHT - OFF / BRT", device_commands.Button_27, 389)
 end
 
+-- Pilots' ADS panel
+do
+	local ads = devices.ADS
+	elements["IP_Button_ADS_RED_LT"]       = default_button(_("RED LT - start / reset / stop the airdrop sequence"), ads, device_commands.Button_1, 420)
+	elements["IP_Cover_ADS_Ready_Drogue"]  = default_2_position_tumb(_("READY / DRG guard - OPEN / CLOSED"), ads, device_commands.Button_2, 421)
+	elements["IP_Button_ADS_Ready_Drogue"] = default_button(_("READY / DRG - amber light (heavy equipment: drogue)"), ads, device_commands.Button_3, 423)
+	elements["IP_Cover_ADS_Jump_Release"]  = default_2_position_tumb(_("JUMP / REL guard - OPEN / CLOSED"), ads, device_commands.Button_4, 422)
+	elements["IP_Button_ADS_Jump_Release"] = default_button(_("JUMP / REL - green light, release (MAN mode)"), ads, device_commands.Button_5, 424)
+	elements["IP_Switch_ADS_Mode"]         = default_2_position_tumb(_("ADS MODE - MAN / AUTO"), ads, device_commands.Button_6, 425)
+	elements["IP_Switch_Ramp_Pos"]         = click_sensor_lr(_("DOOR & RAMP - OPEN (left) / CLOSE (right); OFF by itself"), ads, device_commands.Button_7, 1103)
+end
+
 local DUMMY_SHIFT = -500
 for _name, e in pairs(elements) do
 	if type(e.arg) == "table" then
