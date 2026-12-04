@@ -33,6 +33,7 @@ declare_plugin(self_ID,
 	InputProfiles =
 	{
 		["c-17"] = current_mod_path .. '/Input/C-17A',
+		["c-17-loadmaster"] = current_mod_path .. '/Input/C-17A_Loadmaster',
 	},
 
 	LogBook =

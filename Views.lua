@@ -9,11 +9,15 @@ local SEATS = {
 	[3] = {pos = {-0.8799,  0.0,    1.5417 }, az = 28.16, side = true }, -- navigator  (View3)
 	[4] = {pos = {-2.5558, -2.0886, 2.0509 }, az = 120.0, side = true }, -- loadmaster (View4)
 	[5] = {pos = {-0.4274,  0.0,    0.5320 }, az = 0,     side = false},
+	[6] = {pos = {-0.8734,  0.0,   -0.4458 }, az = -28.16, side = true }, -- extra crew seat (View6)
+	[7] = {pos = {-2.5558, -2.0886, 2.0509 }, az = 120.0, side = true, walk = true},
 }
 
 local Y_DOWN, Y_UP = 0.10, 0.05
+local WALK_BOX = {x = {-80.0, 12.0}, y = {-36.0, 6.0}, z = {-25.0, 25.0}, roll = 90.0}
 local function dof(s)
 	local p = s.pos
+	if s.walk then return WALK_BOX end
 	if s.side then
 		return {x = {p[1] - 0.25, p[1] + 0.25}, y = {p[2] - Y_DOWN, p[2] + Y_UP},
 		        z = {p[3] - 0.25, p[3] + 0.25}, roll = 90.0}
@@ -31,10 +35,10 @@ local function seat(s)
 		CockpitLocalPointAzimuth = s.az,
 		CameraAngleRestriction   = {false, 90.0, 0.5},
 		-- navigator / loadmaster: 90 deg left and right of the seat facing
-		CameraAngleLimits        = {s.side and math.min(YAW_MAX, s.az + 90) or YAW_MAX, -90.0, 90.0},
+		CameraAngleLimits        = s.walk and {360, -90.0, 90.0} or {s.side and math.min(YAW_MAX, math.abs(s.az) + 90) or YAW_MAX, -90.0, 90.0},
 		EyePoint                 = {0.0, 0.0, 0.0},
-		ShoulderSize             = 0.25,
-		Allow360rotation         = false,
+		ShoulderSize             = s.walk and 0.0 or 0.25,
+		Allow360rotation         = s.walk and true or false,
 		limits_6DOF              = dof(s),
 	}
 end

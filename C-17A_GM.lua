@@ -182,6 +182,22 @@ C_17A_GM = {
 		can_be_playable = true,
 		role = "observer",
 		role_display_name = "Observer (AFCS panel view)"
+	}, {
+		bailout_arg = -1,
+		drop_canopy_name = 0,
+		ejection_seat_name = 0,
+		pos = { 16.922, 1.848, -0.984 },
+		can_be_playable = false,
+		role = "acm",
+		role_display_name = "Additional crew member"
+	}, {
+		bailout_arg = -1,
+		drop_canopy_name = 0,
+		ejection_seat_name = 0,
+		pos = { 15.240, -0.240, 1.513 },
+		can_be_playable = false,
+		role = "loadmaster_walk",
+		role_display_name = "Loadmaster (walking)"
 	} },
 	crew_stations = "Hybrid",
 
@@ -218,6 +234,7 @@ C_17A_GM = {
 		{id = "DTC_LOAD_ROUTE", control = 'checkbox', label = _('Load flight plan from route'), defValue = true, playerOnly = true},
 		{id = "RAMP_TOES", control = 'checkbox', label = _('Ramp toes installed'), defValue = true, arg = 28, boolean_arg = true},
 		{id = "RAMP_DOWN_START", control = 'checkbox', label = _('Ramp down at start'), defValue = false},
+		{id = "ALERT", control = 'checkbox', label = _('Alert aircraft'), defValue = false},
 	},
 
 	-- countermeasures

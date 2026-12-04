@@ -45,7 +45,8 @@ dev(devices.ENGINE_CONTROLS, 121, 'STBY ENG EPR RTG knob - (MAN)', 'Engines', ni
 add({kb = key('G'), down = 68, name = _('Landing gear up/down'), category = _('Systems')})
 add({down = 430, name = _('Landing gear up'),   category = _('Systems')})
 add({down = 431, name = _('Landing gear down'), category = _('Systems')})
-add({kb = key('F'),            down = 72,  name = _('Flaps cycle (UP / 1/2 / 3/4 / FULL)'), category = _('Systems')})
+add({kb = key('F'),            down = gc.WALK_USE, name = _('Flaps cycle (UP / 1/2 / 3/4 / FULL); loadmaster / extra crew seat: get up and walk'), category = _('Systems')})
+add({down = 72,  name = _('Flaps cycle (UP / 1/2 / 3/4 / FULL), flaps only'), category = _('Systems')})
 add({kb = key('F', {'LShift'}), down = 145, name = _('Flaps up one step'),   category = _('Systems')})
 add({kb = key('F', {'LCtrl'}),  down = 146, name = _('Flaps down one step'), category = _('Systems')})
 dev(devices.FLAP_CONTROL, 1, 'Flap index decrease (lever up, hold = faster)', 'Systems', key('F', {'LAlt', 'LShift'}), -1, true)
@@ -156,6 +157,9 @@ for i = 1, 8 do add({down = gc['PAPER_ITEM_' .. i], name = _('Paperweight wheel 
 add({down = gc.PAPER_HEAD,   name = _('Paperweight wheel head selection on/off'), category = _('Paper')})
 add({down = gc.PAPER_RELOAD, name = _('Paperweight reload brain (scripts)'),      category = _('Paper')})
 
+-- the walking loadmaster
+add({kb = key('W', {'RShift'}), down = gc.WALK_TOGGLE, name = _('Loadmaster: get up and walk (loadmaster or extra crew seat)'), category = _('Loadmaster')})
+
 -- night vision goggles
 if E.nvg then
 	add({kb = key('H', {'RShift'}), down = E.nvg, once = true, name = _('Night vision goggles on / off'), category = _('Night Vision')})
@@ -166,8 +170,12 @@ if E.nvg_up and E.nvg_down then
 end
 
 -- crew seats
-for n, nm in ipairs({'Pilot', 'Copilot', 'Navigator', 'Loadmaster', 'AFCS Panel View'}) do
-	add({kb = key(tostring(n)), down = E.seat, value_down = n, name = _('Occupy ' .. nm .. ' Seat'), category = _('Crew Control')})
+for n, nm in ipairs({'Pilot', 'Copilot', 'Navigator', 'Loadmaster', 'AFCS Panel View', 'Extra Crew'}) do
+	if n == 4 and gc.WALK_LM_SEAT then
+		add({kb = key(tostring(n)), down = gc.WALK_LM_SEAT, name = _('Occupy ' .. nm .. ' Seat'), category = _('Crew Control')})
+	else
+		add({kb = key(tostring(n)), down = E.seat, value_down = n, name = _('Occupy ' .. nm .. ' Seat'), category = _('Crew Control')})
+	end
 end
 
 return K
