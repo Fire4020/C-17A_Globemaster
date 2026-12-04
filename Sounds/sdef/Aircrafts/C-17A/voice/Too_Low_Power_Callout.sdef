@@ -1,0 +1,5 @@
+-- GPWS "Too low, power" (mode 5B) - needs voice/Too_Low_Power_Callout.ogg
+wave         = "Effects/Aircrafts/C-17A/voice/Too_Low_Power_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

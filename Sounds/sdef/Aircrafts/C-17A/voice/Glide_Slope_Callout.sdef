@@ -1,0 +1,5 @@
+-- GPWS "Glide slope" (mode 5A) - needs voice/Glide_Slope_Callout.ogg (Systems/cockpit_sounds.lua uses it once it is there)
+wave         = "Effects/Aircrafts/C-17A/voice/Glide_Slope_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

@@ -1,0 +1,5 @@
+-- WACS / GPWS voice: GPWS "Terrain, fly up" (modes 2A / 2B) (DeltaSim C-17, MSFS)
+wave         = "Effects/Aircrafts/C-17A/voice/Terrain_Fly_Up_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

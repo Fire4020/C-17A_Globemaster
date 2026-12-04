@@ -1,5 +1,4 @@
--- TCAS aural alert "TRAFFIC, TRAFFIC" (Systems/tcas.lua, played by Systems/cockpit_sounds.lua
--- once TCAS_SOUND = true there). Needs Sounds/Effects/Aircrafts/C-17A/voice/TCAS_Traffic.ogg
+-- TCAS aural alert "TRAFFIC, TRAFFIC" (Systems/tcas.lua TCAS_AURAL, played by Systems/cockpit_sounds.lua)
 wave         = "Effects/Aircrafts/C-17A/voice/TCAS_Traffic"
 gain         = 1.0
 inner_radius = 1

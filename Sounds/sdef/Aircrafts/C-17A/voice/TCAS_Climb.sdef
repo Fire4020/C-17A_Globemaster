@@ -1,0 +1,5 @@
+-- TCAS RA "Climb, climb" - needs voice/TCAS_Climb.ogg
+wave         = "Effects/Aircrafts/C-17A/voice/TCAS_Climb"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

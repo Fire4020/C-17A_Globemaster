@@ -1,0 +1,5 @@
+-- TCAS "Clear of conflict" - needs voice/TCAS_Clear_Of_Conflict.ogg
+wave         = "Effects/Aircrafts/C-17A/voice/TCAS_Clear_Of_Conflict"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

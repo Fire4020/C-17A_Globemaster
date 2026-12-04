@@ -1,0 +1,5 @@
+-- TCAS RA "Monitor vertical speed" - needs voice/TCAS_Monitor_Vertical_Speed.ogg
+wave         = "Effects/Aircrafts/C-17A/voice/TCAS_Monitor_Vertical_Speed"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

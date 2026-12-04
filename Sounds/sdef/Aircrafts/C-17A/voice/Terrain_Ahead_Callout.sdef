@@ -1,0 +1,5 @@
+-- TAWS caution "TERRAIN AHEAD" (TO 1C-17A-1 Fig 1-220B; Systems/cockpit_sounds.lua)
+wave         = "Effects/Aircrafts/C-17A/voice/Terrain_Ahead_Callout"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5

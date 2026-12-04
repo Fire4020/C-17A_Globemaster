@@ -1,0 +1,5 @@
+-- TCAS RA "Descend, descend" - needs voice/TCAS_Descend.ogg
+wave         = "Effects/Aircrafts/C-17A/voice/TCAS_Descend"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5
