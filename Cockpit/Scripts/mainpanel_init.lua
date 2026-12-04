@@ -337,6 +337,13 @@ do
 		g.input          = {0.0, 1.0}
 		g.output         = {0.0, 1.0}
 	end
+	for _, l in ipairs({{"ADS_BAY_RED", 1214}, {"ADS_BAY_AMBER", 1215}, {"ADS_BAY_GREEN", 1216}}) do
+		local g          = CreateGauge("parameter")
+		g.parameter_name = l[1]
+		g.arg_number     = l[2]
+		g.input          = {0.0, 1.0}
+		g.output         = {0.0, 1.0}
+	end
 	local g          = CreateGauge("parameter")
 	g.parameter_name = "ADS_RAMP_SW"
 	g.arg_number     = 426

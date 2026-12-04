@@ -104,6 +104,9 @@ function update()
 	out("ADS_AIRDROP_POS_LT", (on and ramp_in_position()) and 1 or 0)
 	out("ADS_JUMP_POS_L_LT", 0)
 	out("ADS_JUMP_POS_R_LT", 0)
+	out("ADS_BAY_RED", (on and S.seq == 1) and 1 or 0)
+	out("ADS_BAY_AMBER", (on and S.seq == 2) and 1 or 0)
+	out("ADS_BAY_GREEN", (on and S.seq == 3) and 1 or 0)
 end
 
 function post_initialize()
