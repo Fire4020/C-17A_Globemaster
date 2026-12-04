@@ -9,6 +9,7 @@ local DIR = (lfs.writedir():gsub("[/\\]+$", ""):match("^(.*[/\\])[^/\\]+$") or l
 lfs.mkdir(DIR)
 local REQUEST, LIST = DIR .. "C17A_cargo_hookreq.txt", DIR .. "C17A_cargo_hooklist.txt"
 local WAREHOUSE = DIR .. "C17A_cargo_warehouse.txt"
+local EXTRAS = DIR .. "C17A_cargo_crates.txt"
 
 local LOG = false
 local function warn(msg)
@@ -744,105 +745,6 @@ local WH_ROUTES = {
 	{"mission",   function(code) return net.dostring_in("mission", "return a_do_script(" .. string.format("%q", code) .. ")") end},
 }
 local wh_route = nil                                -- the one that works
-local REMOTE_WH_CLIENT = [[
-	local P = package and package.loaded and package.loaded["CargoResourcePayloadEdit"]
-	if type(P) ~= "table" or type(P.requestWarehouseState) ~= "function" then return "error|DCS's crate editor is not loaded, so the warehouse cannot be read on this PC" end
-	local function clean(s) return (tostring(s):gsub("[|\r\n]", " ")) end
-	local side = 0
-	pcall(function() side = tonumber(net.get_player_info(net.get_my_player_id(), "side")) or 0 end)
-	local me, ground = nil, 1
-	pcall(function() local s = Export.LoGetSelfData(); if type(s) == "table" and type(s.Position) == "table" then me = s.Position end end)
-	pcall(function() local v = Export.LoGetVectorVelocity(); if type(v) == "table" then ground = math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < 2 and 1 or 0 end end)
-	local name, dist = nil, nil
-	if me then pcall(function()
-		local T = require("terrain")
-		for _k, a in pairs(T.GetTerrainConfig("Airdromes") or {}) do
-			local r = type(a) == "table" and a.abandoned ~= true and a.reference_point
-			if r then
-				local d = math.sqrt((r.x - me.x) ^ 2 + (r.y - me.z) ^ 2)
-				if not dist or d < dist then dist, name = d, a.display_name or (a.names and a.names.en) end
-			end
-		end
-	end) end
-	local st = nil
-	pcall(function() st = P.requestWarehouseState() end)
-	if type(st) ~= "table" then
-		if not SERVER then return "base||0|" .. side .. "|" .. side end
-		st = {}
-	end
-	if not SERVER and (not dist or dist > 8000 or not name or name == "") then
-		if ground ~= 1 then return "base||0|" .. side .. "|" .. side end
-		name, dist = "the warehouse here", 0
-	end
-	local out = {"base|" .. clean(name) .. "|" .. math.floor(dist or 0) .. "|" .. side .. "|" .. side, "me|" .. ground}
-	local l = {}
-	for _i, k in ipairs({"jet_fuel", "gasoline", "methanol_mixture", "diesel"}) do l[#l + 1] = string.format("%.1f", (tonumber(st[k]) or 0) * 1000) end
-	out[#out + 1] = "liq|" .. table.concat(l, "|")
-	out[#out + 1] = "ulq|0|0|0|0"
-	local uw, ua = st.unlimitedMunitions and true or false, st.unlimitedAircrafs and true or false
-	out[#out + 1] = "unl|" .. (uw and 1 or 0) .. "|" .. (ua and 1 or 0)
-	local map = {}
-	pcall(function() local res = get_all_available_resource_for_warehouse(); if type(res) == "table" and type(res.resourceMap) == "table" then map = res.resourceMap end end)
-	local byws = {}
-	for k, o in pairs(map) do
-		if type(o) == "table" and type(o.wsType) == "table" then byws[tostring(o.wsType[1]) .. "." .. tostring(o.wsType[2]) .. "." .. tostring(o.wsType[3]) .. "." .. tostring(o.wsType[4])] = k end
-	end
-	local rows = {}
-	-- a weapon's name for the list: this PC's list may know weapons by type number only; the
-	-- Supply tab sorts them by the "weapons.<group>." in the name, and the server finds the item
-	-- by the number after "#" (SUPPLY_LIB real)
-	local function wname(k)
-		if type(k) == "string" and k:sub(1, 8) == "weapons." then return k end
-		local t = type(map[k]) == "table" and map[k].wsType
-		if type(t) ~= "table" then return k end
-		local g = "other"
-		if t[1] == 4 then g = ({[4] = "missiles", [5] = "bombs", [6] = "shells", [7] = "nurs"})[t[2] ] or (t[2] == 15 and (t[3] == 46 and "gunmounts" or "containers")) or "other"
-		elseif t[1] == 1 and t[2] == 3 and t[3] == 43 then g = "droptanks" end
-		return "weapons." .. g .. ".#" .. tostring(t[1]) .. "." .. tostring(t[2]) .. "." .. tostring(t[3]) .. "." .. tostring(t[4])
-	end
-	local function is_air(k) local t = type(map[k]) == "table" and map[k].wsType; return type(t) == "table" and t[1] == 1 and (t[2] == 1 or t[2] == 2) end
-	local function row(tag, k, n, as)
-		local w, disp, fly = 0, "", nil
-		pcall(function() w = tonumber(P.getWeightOfEntry(k)) or 0 end)
-		pcall(function()
-			local obj = Objects and Objects[k]
-			if obj and obj.DisplayName then disp = tostring(obj.DisplayName); fly = obj.HumanCockpit and true or false
-			elseif type(map[k]) == "table" then disp = tostring(get_weapon_display_name_by_wstype(map[k].wsType) or "") end
-		end)
-		if tag == "a" and fly == false then return end      -- (aircraft: only those a player can fly)
-		rows[#rows + 1] = string.format("%s|%s|%.0f|%.1f|%s", tag, clean(as or (tag == "w" and wname(k)) or k), n, w, clean(disp))
-	end
-	local function weapon(k) return type(k) == "string" and k:sub(1, 8) == "weapons." end
-	if SERVER then
-		-- the server's answer (mp_wh_answer): its lines as they are, its "w|name|count" / "a|..."
-		-- rows given weight and name here; what has no limit there is listed from this PC's own list
-		out, rows, uw, ua, st = {}, {}, false, false, {}
-		for line in SERVER:gmatch("[^\n]+") do
-			local tag, k, n, ws = line:match("^([wa])|([^|]*)|([%d%.]+)|?([%d%.]*)$")
-			if tag then row(tag, byws[ws] or k, tonumber(n) or 0, k)
-			else
-				local a, b = line:match("^unl|(%d)|(%d)")
-				if a then uw, ua = (a == "1"), (b == "1") end
-				out[#out + 1] = line
-			end
-		end
-	end
-	if uw or ua then
-		for k, o in pairs(map) do
-			local t = type(o) == "table" and o.wsType
-			if type(k) == "string" and type(t) == "table" and not (t[1] == 0 and t[2] == 0) then
-				if is_air(k) then if ua then row("a", k, 1000000) end elseif uw then row("w", k, 1000000) end
-			end
-		end
-	end
-	if not uw then for ws, o in pairs(st.weapons or {}) do local n = type(o) == "table" and tonumber(o.amount) or 0; if n > 0 then row("w", byws[tostring(ws)] or tostring(ws), n) end end end
-	if not ua then for k, o in pairs(st.aircrafts or {}) do local n = type(o) == "table" and tonumber(o.amount) or 0; if n > 0 then row("a", tostring(k), n) end end end
-	table.sort(rows)
-	local left = 0
-	for i = 1, #rows do if i <= 3000 then out[#out + 1] = rows[i] else left = left + 1 end end
-	if left > 0 then out[#out + 1] = "more|" .. left end
-	return table.concat(out, "\n")
-]]
 local function supply_call(code, who)
 	local tried = {}
 	code = "if not C17A_SUPPLY or C17A_SUPPLY.version ~= 2 then return 'nolib' end\nC17A_SUPPLY.who = " .. (who and string.format("%q", who) or "nil") .. "\n" .. code
@@ -931,24 +833,58 @@ local function mp_player_aircraft(id)
 	if not uname or uname == "" then return nil, "the server does not know your aircraft's name" end
 	return uname
 end
-local function mp_wh_answer(id, who, n)
-	local text = supply_call("return C17A_SUPPLY.read()", who)
-	if type(text) ~= "string" or text:sub(1, 5) ~= "base|" then return end
-	local lines, items, left = {}, 0, 0
-	for line in text:gmatch("[^\n]+") do
-		local tag, name, count = line:match("^([wa])|([^|]*)|([%d%.]+)|")
-		if tag then
-			if (tonumber(count) or 0) < 1000000 then
-				if items < 400 then items = items + 1; lines[#lines + 1] = tag .. "|" .. name .. "|" .. count .. (tag == "w" and ("|" .. (line:match("|([%d%.]+)$") or "0")) or "") else left = left + 1 end
-			end
-		elseif line:sub(1, 5) ~= "more|" then lines[#lines + 1] = (line:gsub(";", ",")) end
+-- SKE link between players' C-17s
+local SKE = {tx = DIR .. "ske_tx.txt", rx = DIR .. "ske_rx.txt", sent = nil, sent_t = -100, next_t = 0,
+             peers = {}, rx_seq = 0, dirty = true, line = nil, alive_t = -100}
+local function ske_store(unit, payload)
+	SKE.peers[unit] = {p = payload, t = DCS.getRealTime()}
+	SKE.dirty = true
+end
+local function ske_write(now)
+	local rows = {}
+	for unit, e in pairs(SKE.peers) do
+		if now - e.t > 30 then SKE.peers[unit] = nil; SKE.dirty = true
+		else rows[#rows + 1] = (unit:gsub("[\t\r\n]", " ")) .. "\t" .. e.p end
 	end
-	if left > 0 then lines[#lines + 1] = "more|" .. left end
-	local e = enc(table.concat(lines, ";"))
-	local parts = math.max(1, math.ceil(#e / 150))
-	if parts > 150 then return end
-	for i = 1, parts do mp_answer(id, string.format("C-17 wh #%s#%d#%d#%s", tostring(tonumber(n) or 0), i, parts, e:sub((i - 1) * 150 + 1, i * 150))) end
-	info("warehouse sent to player " .. tostring(id) .. ": " .. parts .. " message(s)")
+	if not SKE.dirty then return end
+	SKE.dirty = false
+	SKE.rx_seq = SKE.rx_seq + 1
+	local f = io.open(SKE.rx, "w")
+	if f then f:write(SKE.rx_seq .. "\n" .. table.concat(rows, "\n") .. "\n"); f:close() end
+end
+local function ske_relay(from_id, unit, payload)
+	local list, me = nil, nil
+	pcall(function() list = net.get_player_list() end)
+	pcall(function() me = net.get_my_player_id() end)
+	for _i, pid in ipairs(list or {}) do
+		if pid ~= from_id and mp_player_aircraft(pid) then
+			if pid == me then ske_store(unit, payload)
+			else mp_answer(pid, "C-17 ske " .. enc(unit) .. "#" .. payload) end
+		end
+	end
+end
+local function ske_tick(now, as)
+	if now < SKE.next_t then return end
+	SKE.next_t = now + 0.5
+	local f = io.open(SKE.tx, "r")
+	if f then
+		local line = f:read("*l") or ""
+		f:close()
+		if line ~= SKE.line then SKE.line, SKE.alive_t = line, now end
+		local unit, payload = line:match("^%d+\t([^\t]*)\t([%d,]+)$")
+		if unit and now - SKE.alive_t < 15 and (payload ~= SKE.sent or now - SKE.sent_t > 10) then
+			if as == "server" then
+				local me = nil
+				pcall(function() me = net.get_my_player_id() end)
+				SKE.sent, SKE.sent_t = payload, now
+				ske_relay(me, unit, payload)
+			elseif as == "client" then
+				if MP.ok then SKE.sent, SKE.sent_t = payload, now; mp_post("ske#" .. payload)
+				elseif MP.hello_t < 0 then MP.hello_t = now; info("asking the server whether it runs the C-17 cargo hook (SKE)"); mp_post("hello") end
+			end
+		end
+	end
+	ske_write(now)
 end
 local function mp_server_message(id, msg)
 	local mid, part, parts, text = msg:match("^c17#(%d+)#(%d+)#(%d+)#(.*)$")
@@ -967,12 +903,14 @@ local function mp_server_message(id, msg)
 	pcall(function() name = tostring(net.get_player_info(id, "name")) end)
 	if kind == "hello" then info("player " .. name .. " asked whether the hook is here"); mp_answer(id, "C-17 cargo server: ready"); return end
 	local who, why = mp_player_aircraft(id)
-	info("from player " .. name .. " (" .. tostring(who or why) .. "): " .. tostring(kind) .. " " .. tostring(f[2]))
+	if kind ~= "ske" then info("from player " .. name .. " (" .. tostring(who or why) .. "): " .. tostring(kind) .. " " .. tostring(f[2])) end
+	if kind == "ske" and not who then return end
 	if not who then
 		if kind == "make" or kind == "edit" then mp_answer(id, "C-17 supply #" .. tostring(f[2]) .. ": " .. why) else mp_answer(id, "C-17 cargo: " .. why) end
 		return
 	end
-	if kind == "wh" then pcall(mp_wh_answer, id, who, f[2])
+	if kind == "ske" then
+		if tostring(f[2]):match("^[%d,]+$") and #f[2] < 60 then ske_relay(id, who, f[2]) end
 	elseif kind == "vcargo" or kind == "vunit" or kind == "left" then carry_out(kind, who, f[2])
 	elseif kind == "vwatch" then if tostring(f[2]):sub(1, 4) == "[V] " then carry_out(kind, who, f[2]) end
 	elseif kind == "make" or kind == "edit" then
@@ -984,30 +922,13 @@ local function request(kind, a, b, c)
 	if role() == "client" then mp_request(kind, a, b, c); return nil end
 	return carry_out(kind, nil, a, b, c)
 end
-local wh_client_failed = false
 local function write_warehouse()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
 	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
 	if role() == "client" then
-		local st = list_state or find_state()
-		local r, r2 = nil, nil
-		local now = DCS.getRealTime()
-		local server_text = (MP.wh_text and now - (MP.wh_t or -1000) < 200) and MP.wh_text or nil
-		if st then r, r2 = remote(st, "local SERVER = " .. (server_text and string.format("%q", server_text) or "nil") .. "\n" .. REMOTE_WH_CLIENT) end
-		if r and r2 == "true" and r:sub(1, 5) == "base|" and r:sub(1, 6) ~= "base||" then
-			local empty = r:find("\nliq|0.0|0.0|0.0|0.0\n", 1, true) and r:find("\nunl|0|0", 1, true) and not r:find("\n[wa]|")
-			if (server_text or empty) and now - (MP.wh_req_t or -100) > 60 then
-				MP.wh_req_t = now; MP.wh_n = (MP.wh_n or 0) + 1
-				mp_request("wh", MP.wh_n)
-			end
-		end
-		if not (r and r2 == "true" and (r:sub(1, 5) == "base|" or r:sub(1, 6) == "error|")) then
-			if not wh_client_failed then wh_client_failed = true; warn("the warehouse could not be read on this client: " .. tostring(r) .. " / " .. tostring(r2)) end
-			return
-		end
 		wh_beat = wh_beat + 1
-		local f = io.open(WAREHOUSE, "w")
-		if f then f:write("beat " .. wh_beat .. "\nroute " .. (server_text and "server" or "client") .. "\n" .. (supply_result and (supply_result .. "\n") or "") .. r .. "\n"); f:close() end
+		local f = io.open(EXTRAS, "w")
+		if f then f:write("beat " .. wh_beat .. "\n" .. (supply_result and (supply_result .. "\n") or "")); f:close() end
 		return
 	end
 	local text, why = supply_call("return C17A_SUPPLY.read()")
@@ -1036,11 +957,77 @@ local function write_warehouse()
 		text = table.concat(lines, "\n")
 	end
 	wh_beat = wh_beat + 1
-	local f = io.open(WAREHOUSE, "w")
+	local keep = {}
+	for line in text:gmatch("[^\n]+") do
+		local tag = line:match("^(%a+)|")
+		if tag == "crate" or tag == "ci" or tag == "cl" then keep[#keep + 1] = line end
+	end
+	local f = io.open(EXTRAS, "w")
 	if f then
-		f:write("beat " .. wh_beat .. "\n" .. (wh_route and ("route " .. WH_ROUTES[wh_route][1] .. "\n") or "") .. (supply_result and (supply_result .. "\n") or "") .. text .. "\n")
+		f:write("beat " .. wh_beat .. "\n" .. (supply_result and (supply_result .. "\n") or "") .. table.concat(keep, "\n") .. "\n")
 		f:close()
 	end
+end
+local TYPES_FILE = DIR .. "C17A_cargo_types.txt"
+local REMOTE_MAKE = [[
+	local P = package and package.loaded and package.loaded["CargoResourcePayloadEdit"]
+	if type(P) ~= "table" or type(P.createNewCargo) ~= "function" then return "nofn" end
+	local payload = {aircrafts = {}, weapons = {}, jet_fuel = 0, gasoline = 0, methanol_mixture = 0, diesel = 0}
+	local FUEL = {"jet_fuel", "gasoline", "methanol_mixture", "diesel"}
+	local netto = 0
+	for line in SPEC:gmatch("[^\n]+") do
+		local item, n, kg = line:match("^i|([^|]*)|([%d%.]+)|([%d%.]+)$")
+		if item then
+			n, kg = tonumber(n) or 0, tonumber(kg) or 0
+			if n > 0 then
+				local ws = TYPES[item] or item:match("#([%d%.]+)$") or item:match("^type ([%d%.]+)$")
+				if ws then payload.weapons[ws] = {amount = n}
+				elseif item:sub(1, 8) == "weapons." then return "this PC does not know the type number of " .. item
+				else payload.aircrafts[item] = {amount = n} end
+				netto = netto + n * kg
+			end
+		else
+			local i, k = line:match("^l|(%d)|([%d%.]+)$")
+			local fuel = i and FUEL[tonumber(i) + 1]
+			if fuel and tonumber(k) > 0 then payload[fuel] = tonumber(k) / 1000; netto = netto + tonumber(k) end
+		end
+	end
+	local weight = math.max(netto, TARE > 0 and TARE or 150)
+	local ok, res = pcall(P.createNewCargo, CTYPE, LABEL, payload, weight)
+	if not ok then return "DCS's crate function failed: " .. tostring(res) end
+	if res then return string.format("made %s, %.0f kg", LABEL, weight) end
+	local why = "DCS did not make the crate"
+	pcall(function()
+		local t = P.getAllowedAttemptsToCreate()
+		local dt = t and (t - P.getAbsoluteModelTime())
+		if dt and dt > 0 then why = why .. string.format(" (the next one is allowed in %d s)", dt) end
+	end)
+	return why
+]]
+-- nil: DCS's function is not there (then the old way)
+local function engine_make(rest, spec)
+	local st = list_state or find_state()
+	if not st then return nil end
+	local ctype, tare, label = tostring(rest):match("^([^|]*)|([%d%.]+)|(.*)$")
+	if not ctype then return "the request was not understood" end
+	local types = {}
+	local f = io.open(TYPES_FILE, "r")
+	if f then
+		for line in f:lines() do
+			local name, ws = line:match("^([^\t]+)\t([%d%.]+)")
+			if name and spec:find("|" .. name .. "|", 1, true) then types[#types + 1] = string.format("[%q] = %q", name, ws) end
+		end
+		f:close()
+	end
+	SHARED.make_n = (SHARED.make_n or 0) + 1
+	label = (label:gsub("[%c|]", " "))
+	local name = string.format("[S] %02d %s", SHARED.make_n, label ~= "" and label or "supplies")
+	local code = string.format("local CTYPE, TARE, LABEL, SPEC = %q, %s, %q, %q\nlocal TYPES = {%s}\n", ctype, tostring(tonumber(tare) or 0), name, spec or "", table.concat(types, ", ")) .. REMOTE_MAKE
+	local r, r2 = remote(st, code)
+	if not r or r2 ~= "true" then warn("DCS's crate function could not be called: " .. tostring(r) .. " / " .. tostring(r2)); return nil end
+	if r == "nofn" then return nil end
+	info("crate through DCS's own function: " .. r)
+	return r
 end
 local function supply_request()
 	local f = io.open(SUPPLYREQ, "r")
@@ -1050,7 +1037,8 @@ local function supply_request()
 	local head, spec = all:match("^([^\n]*)\n?(.*)$")
 	local n, what, rest = (head or ""):match("^(%d+) (%a+) (.*)$")
 	local answer = nil
-	if what == "make" or what == "edit" then
+	if what == "make" then answer = engine_make(rest, spec or "") end
+	if answer == nil and (what == "make" or what == "edit") then
 		if role() == "client" then
 			request(what, n, rest, spec)
 			answer = "sent to the server ..."
@@ -1060,6 +1048,7 @@ local function supply_request()
 	wh_next_t = 0                                       -- and the warehouse is read again at once
 end
 local aboard = {}
+local efm_beat, efm_t = -1, -100
 local function write_list()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
 	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
@@ -1082,8 +1071,21 @@ local function write_list()
 		local sr, sr2 = remote(list_state, REMOTE_SUPPLY)
 		supply_row = (sr and sr2 == "true" and sr:sub(1, 7) == "supply|") and sr or nil
 	end
-	local f = io.open(LIST, "w")
-	if f then f:write("beat " .. list_beat .. "\n" .. r .. "\n" .. (supply_row and (supply_row .. "\n") or "") .. "end\n"); f:close() end
+	local theirs = false
+	local lf = io.open(LIST, "r")
+	if lf then
+		local l1, l2 = lf:read("*l"), lf:read("*l")
+		lf:close()
+		if l2 == "by efm" then
+			local b = tonumber((l1 or ""):match("^beat (%d+)")) or -1
+			if b ~= efm_beat then efm_beat = b; efm_t = now end
+		end
+	end
+	theirs = (now - efm_t) < 3
+	if not theirs then
+		local f = io.open(LIST, "w")
+		if f then f:write("beat " .. list_beat .. "\n" .. r .. "\n" .. (supply_row and (supply_row .. "\n") or "") .. "end\n"); f:close() end
+	end
 	local on_board = {}
 	for tag, name in r:gmatch("(%a+)|[^|\n]*|[^|\n]*|([^\n]*)") do
 		if tag == "board" then on_board[name] = true end
@@ -1101,15 +1103,16 @@ end
 local callbacks, running, next_t = {}, false, 0
 function callbacks.onSimulationStart()
 	running = true
-	os.remove(REQUEST); os.remove(LIST); os.remove(WAREHOUSE)
-	wh_next_t, wh_beat, wh_failed, wh_route, wh_client_failed = 0, 0, false, nil, false
+	os.remove(REQUEST); os.remove(LIST); os.remove(EXTRAS)
+	wh_next_t, wh_beat, wh_failed, wh_route = 0, 0, false, nil
 	weights, flyable, supply_result = nil, nil, nil
 	os.remove(SUPPLYREQ)
 	list_state, list_beat, list_failed, aboard = nil, 0, false, {}
 	list_find_t = 0
 	supply_row, supply_next_t = nil, 0
 	MP.ok, MP.hello_t, MP.waiting, MP.inbox = false, -100, {}, {}
-	MP.wh_text, MP.wh_box, MP.wh_req_t = nil, nil, -100
+	os.remove(SKE.rx)
+	SKE.peers, SKE.sent, SKE.sent_t, SKE.dirty, SKE.line, SKE.alive_t = {}, nil, -100, false, nil, -100
 	info("mission started, running as: " .. role())
 end
 function callbacks.onPlayerTrySendChat(id, msg, _to)
@@ -1120,18 +1123,9 @@ function callbacks.onPlayerTrySendChat(id, msg, _to)
 end
 function callbacks.onChatMessage(msg, _from)
 	if type(msg) ~= "string" or msg:sub(1, 5) ~= "C-17 " then return end
-	local wn, part, parts, wtext = msg:match("^C%-17 wh #(%d+)#(%d+)#(%d+)#(.*)$")
-	if wn then                                          -- the server's warehouse, in pieces
-		part, parts = tonumber(part), tonumber(parts)
-		local box = MP.wh_box
-		if not box or box.n ~= wn then box = {n = wn, p = {}, c = 0}; MP.wh_box = box end
-		if part and parts and part >= 1 and part <= parts and not box.p[part] then box.p[part] = wtext; box.c = box.c + 1 end
-		if parts and box.c >= parts then
-			MP.wh_text = (dec(table.concat(box.p)):gsub(";", "\n"))
-			MP.wh_t = DCS.getRealTime(); MP.wh_box = nil; MP.ok = true
-			wh_next_t = 0
-		end
-		return
+	do
+		local u, p = msg:match("^C%-17 ske ([^#]*)#([%d,]+)$")
+		if u then ske_store(dec(u), p); return end
 	end
 	if msg:sub(1, 24) == "C-17 cargo server: ready" then
 		if not MP.ok then info("the server runs the C-17 cargo hook") end
@@ -1141,7 +1135,6 @@ function callbacks.onChatMessage(msg, _from)
 	local n, text = msg:match("^C%-17 supply #(%d+): (.*)$")
 	if n then
 		supply_result = "result|" .. n .. "|" .. text:gsub("[|\r\n]", " ")
-		MP.wh_req_t = -100
 		wh_next_t = 0
 	end
 end
@@ -1153,7 +1146,7 @@ local function chat_tap()
 	SHARED.tapped = true
 	local shown = C.onChatMessage
 	C.onChatMessage = function(msg, from, ...)
-		if type(msg) == "string" and msg:sub(1, 9) == "C-17 wh #" then
+		if type(msg) == "string" and msg:sub(1, 9) == "C-17 ske " then
 			if SHARED.tap_on then pcall(callbacks.onChatMessage, msg, from) end
 			return
 		end
@@ -1172,6 +1165,10 @@ local function chat_tap()
 end
 function callbacks.onSimulationFrame()
 	if not SHARED.driven then SHARED.frame_t = DCS.getRealTime() end
+	if not SHARED.driven then
+		local tick = rawget(_G, "c17_gui_tick")
+		if type(tick) == "function" then SHARED.gui_t = DCS.getRealTime(); pcall(tick) end
+	end
 	SHARED.tap_on = SHARED.driven and true or false
 	pcall(chat_tap)
 	if not running then return end
@@ -1180,6 +1177,7 @@ function callbacks.onSimulationFrame()
 	next_t = t + 0.05                                   -- requests: looked for 20 times a second
 	local as = role()
 	if as == "client" then mp_client_tick(t) end
+	if as ~= "local" then pcall(ske_tick, t, as) end
 	if as == "server" then
 		for key, box in pairs(MP.inbox) do if t - box.t > 30 then MP.inbox[key] = nil end end
 		local okt, utype = pcall(DCS.getPlayerUnitType)
