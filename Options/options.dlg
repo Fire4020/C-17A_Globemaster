@@ -86,6 +86,48 @@ dialog = {
 					},
 					["type"] = "Static",
 				},
+				["CrewChiefLabel"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 200,
+							["x"] = 50,
+							["y"] = 130,
+						},
+						["enabled"] = true,
+						["text"] = "$CREW_CHIEF",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticOptionsCaptionSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["CrewChiefComboList"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 300,
+							["x"] = 250,
+							["y"] = 130,
+						},
+						["enabled"] = true,
+						["text"] = "",
+						["tooltip"] = "The crew chief outside the parked aircraft. Off: nobody there, chocks come out at once",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "comboListSkin_options",
+						},
+					},
+					["type"] = "ComboList",
+				},
 				["PaperHeadSelectComboList"] = {
 					["params"] = {
 						["bounds"] = {
