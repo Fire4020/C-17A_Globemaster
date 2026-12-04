@@ -360,7 +360,7 @@ end
 local DX, VX = 0.52, 0.92                   -- labels / right edge of the values
 mfd_text("VV", DX, -0.39, MD, GR, "LeftCenter");  mfd_ptext("HUD_VS", "%.0f", VX, -0.39, MD, GR, "RightCenter")
 mfd_text("TCAS", 0, AY + 0.13, mfd_textdef(0.060), MFD_FONT.red, "CenterCenter",
-         {element_params = {"TCAS_RA_ON"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}}})
+         {element_params = {"TCAS_RA_ON", "TCAS_GUIDE"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, -0.5, 0.5}}})
 mfd_text("CLIMB", DX, -0.32, MD, MFD_FONT.amber, "LeftCenter",
          {element_params = {"TCAS_RA", "TCAS_RA_TXT"}, controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, -0.5, 0.5}}})
 mfd_text("DESCEND", DX, -0.32, MD, MFD_FONT.amber, "LeftCenter",

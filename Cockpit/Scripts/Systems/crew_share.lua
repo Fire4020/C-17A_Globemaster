@@ -155,6 +155,37 @@ function M.move(device, command, value)
 	pcall(function() device:performClickableAction(command, value, true) end)
 end
 
+local UP_PERIOD = 0.12
+local up_tx, up_rx = get_param_handle("CREW_UP_TX"), get_param_handle("CREW_UP_RX")
+local up_handlers, up_pending, up_next, up_n = {}, {}, 0, 0
+local hold_until_up = nil
+local up_got = up_rx:get()
+local up_id = math.floor((os.clock() * 1000) % 100000)
+function M.on_up(name, fn) up_handlers[name] = fn end
+function M.up(name, value)
+	up_pending[name] = {v = value}
+	hold_until_up = now() + 1.5
+end
+local function up_update(t, peers)
+	local text = up_rx:get()
+	if type(text) == "string" and text ~= "" and text ~= up_got then
+		up_got = text
+		local ok, m = pcall(M.from_text, text)
+		if ok and type(m) == "table" and type(m.n) == "string" and up_handlers[m.n] then
+			hold_until_up = t + 1.5
+			pcall(up_handlers[m.n], m.v)
+		end
+	end
+	if t < up_next then return end
+	local name = next(up_pending)
+	if not name then return end
+	local item = up_pending[name]; up_pending[name] = nil
+	if peers == 0 then return end
+	up_next = t + UP_PERIOD
+	up_n = up_n + 1
+	up_tx:set(M.to_text({n = name, v = item.v, q = up_id * 100000 + up_n}))
+end
+
 -- the channels
 local channels = {}
 local hold_until = -1
@@ -174,6 +205,9 @@ end
 function M.update()
 	local follow = M.follow()
 	local t = now()
+	up_update(t, tonumber(p_peers:get()) or 0)
+	if hold_until_up and hold_until_up > hold_until then hold_until = hold_until_up end
+	hold_until_up = nil
 	for _i, c in ipairs(channels) do
 		if follow then
 			local text = c.rx:get()

@@ -32,3 +32,9 @@ global_commands = {
 	PAPER_HEAD_PITCH = 10332,
 }
 for i = 1, 8 do global_commands["PAPER_ITEM_" .. i] = 10320 + i end
+for i, k in ipairs({"WALK_TOGGLE", "WALK_FWD", "WALK_FWD_STOP", "WALK_BACK", "WALK_BACK_STOP", "WALK_LEFT", "WALK_LEFT_STOP",
+                    "WALK_RIGHT", "WALK_RIGHT_STOP", "WALK_JUMP", "WALK_CROUCH", "WALK_CROUCH_STOP",
+                    "WALK_SEAT_1", "WALK_SEAT_2", "WALK_SEAT_3", "WALK_SEAT_4", "WALK_SEAT_5", "WALK_NOP",
+                    "WALK_USE", "WALK_SEAT_6", "WALK_LM_SEAT"}) do
+	global_commands[k] = 10340 + i
+end

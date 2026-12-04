@@ -6,6 +6,7 @@ make_default_activity(0.2)
 local p_event  = get_param_handle("C17_CHOCKS_EVENT")
 local p_covers = get_param_handle("C17_COVERS_STATE")
 local p_wow    = get_param_handle("WOW")
+local p_chief_off, p_alert = get_param_handle("C17_CHIEF_OFF"), get_param_handle("C17_ALERT")
 
 dev:listen_event("WheelChocksOn")
 dev:listen_event("WheelChocksOff")
@@ -35,17 +36,19 @@ local function ground_air_cmd(command)
 	return true
 end
 
-local ARG_COVERS, ARG_CHOCKS = 40, 499
-local covers, drawn, chocks_drawn = false, nil, nil
-local p_chocks = get_param_handle("C17_CHOCKS_STATE")
+local ARG_COVERS, ARG_CHOCKS, ARG_CHOCKS_R = 40, 499, 498
+local covers, drawn, chocks_drawn, chocks_r_drawn = false, nil, nil, nil
+local p_chocks_l, p_chocks_r = get_param_handle("C17_CHOCKS_L"), get_param_handle("C17_CHOCKS_R")   -- from the EFM: each side's chock
 
 local function draw()
 	p_covers:set(covers and 1 or 0)
 	if not set_aircraft_draw_argument_value then return end
 	local v = covers and 1 or 0
 	if drawn ~= v then set_aircraft_draw_argument_value(ARG_COVERS, v); drawn = v end
-	local c = (p_chocks:get() > 0.5) and 1 or 0
+	local c = (p_chocks_l:get() > 0.5) and 1 or 0
 	if chocks_drawn ~= c then set_aircraft_draw_argument_value(ARG_CHOCKS, c); chocks_drawn = c end
+	local r = (p_chocks_r:get() > 0.5) and 1 or 0
+	if chocks_r_drawn ~= r then set_aircraft_draw_argument_value(ARG_CHOCKS_R, r); chocks_r_drawn = r end
 end
 
 function post_initialize()
@@ -54,6 +57,17 @@ function post_initialize()
 	extpwr = (birth == "GROUND_COLD")
 	p_extpwr:set(extpwr and 1 or 0)
 	p_covers:set(covers and 1 or 0)
+	-- the crew chief's two settings
+	local off = false
+	if get_plugin_option_value then
+		local ok, v = pcall(get_plugin_option_value, "C17A", "CrewChief", "local")
+		if ok and (v == 0 or v == false) then off = true end
+	end
+	p_chief_off:set(off and 1 or 0)
+	local ok, a = false, nil
+	if get_aircraft_property then ok, a = pcall(get_aircraft_property, "ALERT") end
+	if (not ok or a == nil) and get_aircraft_property_or_nil then ok, a = pcall(get_aircraft_property_or_nil, "ALERT") end
+	p_alert:set((ok and (a == true or a == 1)) and 1 or 0)
 end
 
 function CockpitEvent(event, val)
@@ -80,7 +94,17 @@ function SetCommand(command, value)
 	end
 end
 
+local p_expired = get_param_handle("C17_EXPIRED")
+local expired_t = 0
+
 function update()
+	if p_expired:get() > 0.5 then
+		expired_t = expired_t - 0.2
+		if expired_t <= 0 then
+			expired_t = 20
+			pcall(print_message_to_user, "C-17A test build has expired (Dec 25 2026). Please get the current version.", 15)
+		end
+	end
 	if extpwr and p_wow:get() < 0.5 then extpwr = false end   -- airborne: the cord is gone
 	p_extpwr:set(extpwr and 1 or 0)
 	if p_wow:get() < 0.5 then gnd_air.connected = false; gnd_air.flowing = false end

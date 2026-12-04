@@ -10,7 +10,12 @@ if ok_lfs and type(lfs) == "table" and lfs.writedir and io then
 	pcall(lfs.mkdir, d)
 	LOG = d .. "C17A_hook_loader.log"
 end
-local function say(text) end
+local LOGGING = false
+local function say(text)
+	if not (LOG and LOGGING) then return end
+	local f = io.open(LOG, "a")
+	if f then f:write(os.date("%H:%M:%S") .. "  " .. text .. "\n"); f:close() end
+end
 
 local DCS = rawget(_G, "DCS")
 if type(DCS) ~= "table" or type(DCS.setUserCallbacks) ~= "function" then say("no DCS.setUserCallbacks in this Lua state: the hook is not started here"); return end
@@ -36,6 +41,65 @@ local function rigs_write()
 	say("rigs: " .. #rows .. " written to C17A_drop_systems.txt")
 end
 
+local gui = { state = "new", told = nil }
+local function gui_say(text) if gui.told ~= text then gui.told = text; say("crate DLL: " .. text) end end
+local function gui_load()
+	gui.state = "failed"
+	local copy = (dir .. "/bin/C17A_EFM.dll"):gsub("/", "\\")
+	if type(package) ~= "table" or type(package.loadlib) ~= "function" then gui_say("package.loadlib is not available"); return end
+	local open, why = package.loadlib(copy, "luaopen_C17A_gui")
+	if not open then gui_say("the DLL could not be loaded: " .. tostring(why)); return end
+	local ok, err = pcall(open)
+	if not ok then gui_say("the DLL's start failed: " .. tostring(err)); return end
+	if type(rawget(_G, "c17_gui_tick")) ~= "function" then gui_say("the DLL loaded but gave no c17_gui_tick (an older build?)"); return end
+	gui.state = "ready"
+	gui_say("loaded " .. copy)
+end
+local function gui_tick(unit)
+	if unit ~= "C-17A_GM" then return end
+	if gui.state == "new" then gui_load() end
+	if gui.state ~= "ready" then return end
+	local H = package.loaded["C17A_cargo_hook"]
+	if type(H) == "table" and type(H.gui_t) == "number" and DCS.getRealTime() - H.gui_t < 1 then return end
+	local ok, err = pcall(c17_gui_tick)
+	if not ok then gui_say("the tick failed: " .. tostring(err)); gui.state = "failed" end
+end
+
+local wprof = { on = false, stack = nil }
+local WALK_PROFILE = "c-17-loadmaster"
+local function wprof_say(text)
+	if not (LOG and LOGGING) then return end
+	local f = io.open((LOG:gsub("C17A_hook_loader%.log$", "walk_profile.log")), "a")
+	if f then f:write(os.date("%H:%M:%S") .. "  " .. text .. "\n"); f:close() end
+end
+local function walk_profile_tick(unit)
+	wprof.unit = unit or wprof.unit
+	if unit ~= "C-17A_GM" then rawset(_G, "C17_WALK_ACTIVE", false) end
+	local want = rawget(_G, "C17_WALK_ACTIVE") == true
+	if want == wprof.on then return end
+	wprof.on = want
+	local ok, err = pcall(function()
+		local Input = rawget(_G, "Input") or require("Input")
+		if want then
+			wprof.stack = Input.getLayerStack()
+			local layer = require("Input.Data").getUnitMarker() .. WALK_PROFILE
+			local have = false
+			for _i, n in ipairs(Input.getLoadedLayers() or {}) do if n == layer then have = true end end
+			if not have then require("Input.Loader").createUnitLayer(WALK_PROFILE, dir .. "/Input/C-17A_Loadmaster") end
+			Input.setTopLayer(layer)
+			wprof_say("walking: layer " .. layer .. (have and " (was loaded)" or " (made)") .. " on top; before: "
+				.. (type(wprof.stack) == "table" and table.concat(wprof.stack, ", ") or tostring(wprof.stack)))
+		elseif wprof.stack then
+			Input.setLayerStack(wprof.stack)
+			wprof_say("sat down: the layers put back (" .. tostring(rawget(_G, "C17_WALK_LAG_MS")) .. " ms after the camera was let go)")
+			wprof.stack = nil
+		end
+	end)
+	if not ok then wprof_say("failed: " .. tostring(err)) end
+end
+
+rawset(_G, "c17_walk_profile_now", function() if wprof.unit == "C-17A_GM" then pcall(walk_profile_tick, wprof.unit) end end)
+
 local t0, started, driving, told = os.clock(), false, false, nil
 local function start()
 	started = true
@@ -55,6 +119,8 @@ local function tick()
 		end
 		local unit = nil
 		pcall(function() unit = DCS.getPlayerUnitType() end)
+		pcall(gui_tick, unit)
+		pcall(walk_profile_tick, unit)
 		local H = package.loaded["C17A_cargo_hook"]
 		if type(H) ~= "table" or type(H.callbacks) ~= "table" then return end
 		local in_c17 = (unit == "C-17A_GM")

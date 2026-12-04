@@ -427,6 +427,7 @@ function update()
 	own.x, own.alt, own.z, own.hdg = x or 0, y or 0, z or 0, hdg or 0
 	taws_mode_update(DT)
 	out("TAWS_MODE", TW.mode)
+	out("TAWS_APT_NM", TW.apt_nm)
 	local emcon = S.emcon or pnum("EMCON_WX") > 0.5
 	own.ground = (Terrain and x) and height(own.x, own.z) or 0
 	local have_world = Terrain ~= nil and x ~= nil

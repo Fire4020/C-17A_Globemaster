@@ -26,6 +26,7 @@ local SCREEN = {L = 1, R = 3, ADV = 2, WARN = 2, CUE = 4}
 
 local p_power, p_test, p_fail = P("WACS_POWER"), P("WACS_TEST"), P("WACS_FAIL")
 local p_silenced = P("WACS_AURAL_SILENCED")
+local p_sil_n = P("AURAL_SIL_N")
 local p_mc, p_mw = P("MASTER_CAUTION"), P("MASTER_WARNING")
 local p_pos = {}
 local LIVE = {}
@@ -283,6 +284,7 @@ function SetCommand(command, value)
 		if not pending then mc_lit = false end
 	elseif command == CMD_SILENCE and value > 0 then     -- AURAL SILENCE: stops the WACS FAIL aural
 		if p_fail:get() > 0.5 then silenced = true end
+		p_sil_n:set((tonumber(p_sil_n:get()) or 0) + 1)
 		local ske = GetDevice and devices and devices.SKE and GetDevice(devices.SKE)
 		if ske then pcall(function() ske:SetCommand(device_commands.Button_30, 1) end) end
 	end

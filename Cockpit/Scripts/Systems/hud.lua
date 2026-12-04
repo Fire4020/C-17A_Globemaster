@@ -75,7 +75,7 @@ local P_FD = {}
 for _, n in ipairs({"AFCS_FD_LAT", "AFCS_FD_ROLL", "AFCS_FD_VERT", "AFCS_FD_FPA", "FMS_DTK", "FMS_XTK",
                     "FMS_XTK_OK", "FMS_VDEV", "FMS_VDEV_OK", "FMS_VNAV_MODE", "SKE_GUIDE", "AFCS_SPD_TGT",
                     "AFCS_FMA_PR", "AFCS_APPR", "ILS_OK", "ILS_LOC_DEV", "ILS_GS_OK", "ILS_GS_DEV", "AFCS_NAV_L",
-                    "AFCS_FD_L", "AFCS_FD_R"}) do
+                    "AFCS_FD_L", "AFCS_FD_R", "TCAS_GUIDE"}) do
 	P_FD[n] = get_param_handle(n)
 end
 local function fd(n) return tonumber(P_FD[n]:get()) or 0 end
@@ -126,7 +126,7 @@ function PX.hud_msg(out, t)
 	local warn = math.floor(n("PFD_WARN") + 0.5)          -- 1 ALS 2 TERRAIN 3 WINDSHEAR 4 EOCS
 	local code, flash = 0, true
 	if warn >= 1 and warn <= 3 then code = warn
-	elseif n("TCAS_RA_ON") > 0.5 then code = 4
+	elseif n("TCAS_RA_ON") > 0.5 and n("TCAS_GUIDE") < 0.5 then code = 4   -- gone once TCAS guidance is selected
 	elseif warn == 4 then code = 5
 	else
 		flash = false
@@ -326,6 +326,8 @@ function update()
 		local spcl = 0
 		if adp("TCAS_RA_ON") > 0.5 then
 			spcl = ({[1] = 2, [2] = 3, [3] = 4})[math.floor(adp("TCAS_RA_TXT") + 0.5)] or 0
+		elseif adp("TAWS_OBST") > 10.5 then spcl = math.floor(adp("TAWS_OBST") + 0.5)   -- 11 OBST AHEAD 12 LEFT 13 RIGHT
+		elseif adp("TAWS_CAUT") > 0.5 then spcl = 14      -- TER AHEAD (Systems/cockpit_sounds.lua)
 		elseif adp("TCAS_TA") > 0.5 then spcl = 1 end
 		out("PFD_SPCL", spcl)
 		PX.hud_msg(out, clock)
@@ -456,8 +458,9 @@ function update()
 		local roll_deg = roll * R2D * ROLL_SIGN
 		local fpa = (ias > 40) and (pitch - aoa) or pitch
 		local fd_l, fd_r = fd("AFCS_FD_L") > 0.5, fd("AFCS_FD_R") > 0.5
-		out("HUD_FD_LAT", (lat and fd_l) and 1 or 0); out("HUD_FD_VERT", (vert and fd_l) and 1 or 0)
-		out("HUD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("HUD_CP_FD_VERT", (vert and fd_r) and 1 or 0)
+		local tg = fd("TCAS_GUIDE") > 0.5
+		out("HUD_FD_LAT", (lat and fd_l) and 1 or 0); out("HUD_FD_VERT", (vert and (fd_l or tg)) and 1 or 0)
+		out("HUD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("HUD_CP_FD_VERT", (vert and (fd_r or tg)) and 1 or 0)
 		out("HUD_FD_ROLL", clamp((fd("AFCS_FD_ROLL") - roll_deg) * 0.12, -3, 3))
 		out("HUD_FD_PITCH", clamp(fd("AFCS_FD_FPA") - fpa, -5, 5))
 		local acc = (ias - (ias_prev or ias)) / DT
@@ -468,8 +471,8 @@ function update()
 		out("HUD_WORM_ON", (won and fd_l) and 1 or 0); out("HUD_CP_WORM_ON", (won and fd_r) and 1 or 0)
 		out("HUD_WORM", won and clamp((ias - tgt) / 20 + ias_acc / 2, -1, 1) or 0)
 		out("HUD_WORM_SIDE", (won and ias < BACKSIDE_KT) and 1 or 0)
-		out("PFD_FD_LAT", (lat and fd_l) and 1 or 0); out("PFD_FD_VERT", (vert and fd_l) and 1 or 0)
-		out("PFD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("PFD_CP_FD_VERT", (vert and fd_r) and 1 or 0)
+		out("PFD_FD_LAT", (lat and fd_l) and 1 or 0); out("PFD_FD_VERT", (vert and (fd_l or tg)) and 1 or 0)
+		out("PFD_CP_FD_LAT", (lat and fd_r) and 1 or 0); out("PFD_CP_FD_VERT", (vert and (fd_r or tg)) and 1 or 0)
 		out("PFD_FD_X", clamp((fd("AFCS_FD_ROLL") - roll_deg) * 0.006, -0.18, 0.18))
 		out("PFD_FD_Y", clamp((fd("AFCS_FD_FPA") - fpa) * 0.029, -0.20, 0.20))
 		local dtk = ((fd("FMS_DTK") - hdg + 540) % 360) - 180

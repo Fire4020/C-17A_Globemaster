@@ -27,6 +27,7 @@ dev:listen_command(CMD_CANOPY)
 
 local p_upper, p_lower, p_toes = get_param_handle("RAMP_UPPER"), get_param_handle("RAMP_LOWER"), get_param_handle("RAMP_TOES")
 local p_state = get_param_handle("RAMP_STATE")
+local p_target = get_param_handle("RAMP_TARGET")
 local p_wow   = get_param_handle("WOW")
 
 local t, target = 0.0, 0.0
@@ -68,6 +69,7 @@ local function apply()
 		set_arg(ARG_DOOR, clamp01(lo / LOWER_LEVEL))
 	end
 	p_upper:set(up); p_lower:set(lo); p_toes:set(toes and 1 or 0)
+	p_target:set(target > 0 and 1 or 0)
 	-- 0 closed, 1 fully open, 0.75 level (airborne stop), 0.5 moving
 	p_state:set((t <= 0) and 0 or ((t >= T_TOTAL) and 1 or ((t == T_LEVEL) and 0.75 or 0.5)))
 end

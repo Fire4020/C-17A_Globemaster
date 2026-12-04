@@ -184,8 +184,8 @@ do
 	text("cnc_fci_minus", SX, FY, "-", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_XMIT_PREP", 2}})
 	text("cnc_fci_plus",  SX, FY, "+", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_XMIT_PREP", 6}})
 	-- arrows: a stem and a head (meshes)
-	local function arrow(id, code, dx, dy)
-		local params = {"SKE_ON", "SKE_XMIT_PREP"}
+	local function arrow(id, code, dx, dy, SX, prm)
+		local params = {"SKE_ON", prm}
 		local ctl = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, code - 0.5, code + 0.5}}
 		local L, T, Hh = 0.0022, 0.00035, 0.0011
 		local x1, y1, x2, y2 = SX - dx * L, FY - dy * L, SX + dx * L, FY + dy * L
@@ -200,7 +200,15 @@ do
 		e.element_params = params; e.controllers = ctl; e.parent_element = PARENT
 		Add(e)
 	end
-	arrow("l", 1, -1, 0); arrow("d", 3, 0, -1); arrow("u", 5, 0, 1); arrow("r", 7, 1, 0)
+	arrow("l", 1, -1, 0, SX, "SKE_XMIT_PREP"); arrow("d", 3, 0, -1, SX, "SKE_XMIT_PREP")
+	arrow("u", 5, 0, 1, SX, "SKE_XMIT_PREP"); arrow("r", 7, 1, 0, SX, "SKE_XMIT_PREP")
+	-- received: the same symbols after REC
+	local RX = -W + 0.0170
+	text("cnc_fci_re", -W + 0.0105, FY, "E", SK, GREEN, "LeftCenter", {{"SKE_ON", 1}, {"SKE_REC_E", 1}})
+	text("cnc_fci_rminus", RX, FY, "-", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_REC_PREP", 2}})
+	text("cnc_fci_rplus",  RX, FY, "+", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_REC_PREP", 6}})
+	arrow("rl", 1, -1, 0, RX, "SKE_REC_PREP"); arrow("rd", 3, 0, -1, RX, "SKE_REC_PREP")
+	arrow("ru", 5, 0, 1, RX, "SKE_REC_PREP"); arrow("rr", 7, 1, 0, RX, "SKE_REC_PREP")
 end
 
 -- LSK labels (fixed, green)

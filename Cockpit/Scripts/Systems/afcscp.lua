@@ -345,6 +345,7 @@ function SetCommand(command, value)
 	elseif n == 38 then                                     -- TOGA (throttle button)
 		if value > 0 then toga() end
 	elseif n == 33 then                                     -- AP disconnect (stick): again silences
+		if value > 0 and pnum("TCAS_RA_ON") > 0.5 then A.tcas = true end
 		if A.ap then ap_off(true) else A.ap_warn = false end
 	elseif n == 34 then                                     -- ATS disconnect (throttle)
 		A.ats_disc_n = (A.ats_disc_n or 0) + 1; out("ATS_DISC_PRESS", A.ats_disc_n)
@@ -355,15 +356,16 @@ function SetCommand(command, value)
 		switch_to = (S.ap == 1) and 0 or 1
 	else
 		if value == 0 then return end
+		if pnum("C17_CREW_REMOTE") > 0.5 then return end
 		local k = steps(n, value)
 		if k == 0 then return end
 		if n == 25 then
-			if S.is_mach then S.mach = clamp(S.mach + 0.01 * k, 0.20, 0.90)
-			else S.spd = clamp(S.spd + k, 100, 450) end
-		elseif n == 26 then S.alt = clamp(S.alt + 100 * k, 0, 50000); AL.armed = true; AL.knob_t = t_now
-		elseif n == 27 then S.hdg = wrap360(S.hdg + k)
-		elseif n == 28 then S.path = clamp(math.floor((S.path + 0.1 * k) * 10 + 0.5) / 10, 1.0, 9.9)
-		elseif n == 30 then S.vs = clamp(S.vs + 100 * k, -6000, 6000) end
+			if S.is_mach then S.mach = clamp(S.mach + 0.01 * k, 0.20, 0.90); crew.up("afcs_mach", S.mach)
+			else S.spd = clamp(S.spd + k, 100, 450); crew.up("afcs_spd", S.spd) end
+		elseif n == 26 then S.alt = clamp(S.alt + 100 * k, 0, 50000); AL.armed = true; AL.knob_t = t_now; crew.up("afcs_alt", S.alt)
+		elseif n == 27 then S.hdg = wrap360(S.hdg + k); crew.up("afcs_hdg", S.hdg)
+		elseif n == 28 then S.path = clamp(math.floor((S.path + 0.1 * k) * 10 + 0.5) / 10, 1.0, 9.9); crew.up("afcs_path", S.path)
+		elseif n == 30 then S.vs = clamp(S.vs + 100 * k, -6000, 6000); crew.up("afcs_vs", S.vs) end
 	end
 	publish_panel()
 end
@@ -505,6 +507,14 @@ local function alt_alert()
 	AL.prev_d = d
 end
 
+for _i, key in ipairs({"spd", "mach", "alt", "hdg", "path", "vs"}) do
+	crew.on_up("afcs_" .. key, function(v)
+		if type(v) ~= "number" then return end
+		S[key] = v
+		if key == "alt" then AL.armed = true; AL.knob_t = t_now end
+		publish_panel()
+	end)
+end
 crew.channel(1,
 	function()
 		return {S = S, B = B, A = crew.without(A, {toga_t = true}),
@@ -608,6 +618,15 @@ function update()
 		A.bank_cmd, A.vs_cmd = 0, 0
 		if B.APPR == 1 and not F.air then B.APPR = 0 end
 	end
+	if pnum("TCAS_RA_ON") < 0.5 then A.tcas = false end
+	if A.tcas then
+		local z = math.floor(pnum("TCAS_RA_ZONE") + 0.5)
+		local v = guide and A.vs_cmd or F.vs
+		if z == 1 then v = 1500 elseif z == -1 then v = -1500
+		elseif z == 3 then v = math.max(v, 0) elseif z == 4 then v = math.min(v, 0)
+		elseif z == 5 then v = 250 elseif z == 6 then v = -250 end
+		A.vs_cmd = clamp(v, -6000, 6000)
+	end
 	local lever, ias_tgt = thrust()
 	alt_alert()
 	crew.update()
@@ -624,7 +643,8 @@ function update()
 	out("ATS_LEVER_CMD", lever)
 	-- to the displays
 	out("AFCS_FD_LAT", (fd_on and A.lat ~= "") and 1 or 0)
-	out("AFCS_FD_VERT", (fd_on and A.vert ~= "") and 1 or 0)
+	out("AFCS_FD_VERT", ((fd_on and A.vert ~= "") or A.tcas) and 1 or 0)
+	out("TCAS_GUIDE", A.tcas and 1 or 0)
 	out("AFCS_FD_ROLL", A.bank_cmd)
 	out("AFCS_FD_FPA", math.atan2(A.vs_cmd, math.max(F.gs, 100) * 101.27) * R2D)
 	out("AFCS_SPD_TGT", A.ats and ias_tgt or pnum("FMS_SPD_TGT"))

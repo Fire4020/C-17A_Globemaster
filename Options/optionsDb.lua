@@ -20,4 +20,8 @@ return
 		DbOption.Item(_('Head (look at an item)')):Value(1),
 		DbOption.Item(_('Keys only')):Value(0),
 	}),
+	CrewChief = DbOption.new():setValue(1):combo({
+		DbOption.Item(_('Animated (walks round, pulls the chocks)')):Value(1),
+		DbOption.Item(_('Off (chocks removed at once)')):Value(0),
+	}),
 }

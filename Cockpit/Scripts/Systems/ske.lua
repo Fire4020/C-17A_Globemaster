@@ -151,6 +151,61 @@ local function xmit_sel() return S.power == 2 and pget("EMCON_SKE") < 0.5 end
 local function can_xmit() return xmit_sel() and warm >= WARMUP and role() <= 2 end
 local function valid_slot(v) return v and v >= 1 and v <= 19 and v ~= 10 end
 
+-- link to other players' C-17s
+local LINK = {peers = {}, rx_seq = nil, t = 0, tx_seq = 0, tx_last = nil, tx_t = 99, tone = 0, own_key = {0, 0, 0}, rec_key = {0, 0, 0}}
+local function bit(v, k) return math.floor(v / 2 ^ (k - 1)) % 2 == 1 end
+local function link_read()
+	if not (DIR and io and io.open) then return end
+	local fh = io.open(DIR .. "ske_rx.txt", "rb")
+	if not fh then LINK.peers, LINK.rx_seq = {}, nil; return end
+	local text = fh:read("*a") or ""; fh:close()
+	local seq = text:match("^(%d+)")
+	if not seq or seq == LINK.rx_seq then return end
+	LINK.rx_seq = seq
+	local peers = {}
+	for line in text:gmatch("[^\n]+") do
+		local unit, nums = (line:gsub("\r", "")):match("^([^\t]+)\t([%d,]+)$")
+		if unit then
+			local f = {}
+			for v in nums:gmatch("%d+") do f[#f + 1] = tonumber(v) end
+			if #f >= 7 then
+				peers[unit] = {freq = f[1], slot = f[2], xmit = f[3], prep = f[4], e = f[5], spc = f[6], role = f[7]}
+			end
+		end
+	end
+	LINK.peers = peers
+end
+local function link_write(xmit)
+	if not (DIR and io and io.open) or not data.own or (data.own.unit or "") == "" then return end
+	local spc = 0
+	for k = 1, 4 do if spc_t[k] > 0 then spc = spc + 2 ^ (k - 1) end end
+	local p = string.format("%d,%d,%d,%d,%d,%d,%d", S.freq, S.own_slot or 0, xmit and 1 or 0,
+		(xmit and (prep_t > 0 or e_t > 0)) and prep or 0, (xmit and e_t > 0) and 1 or 0, xmit and spc or 0, role())
+	LINK.tx_t = LINK.tx_t + DT
+	if (p ~= LINK.tx_last and LINK.tx_t >= 0.3) or LINK.tx_t >= 5 then
+		LINK.tx_last, LINK.tx_t, LINK.tx_seq = p, 0, LINK.tx_seq + 1
+		local fh = io.open(DIR .. "ske_tx.txt", "wb")
+		if fh then fh:write(LINK.tx_seq .. "\t" .. (tostring(data.own.unit):gsub("[\t\r\n]", " ")) .. "\t" .. p .. "\n"); fh:close() end
+	end
+end
+local function link_slots()
+	for _i, u in ipairs(data.units) do
+		local p = LINK.peers[u.unit]
+		if p and p.slot ~= slot_of[u.id] and valid_slot(p.slot) and p.slot ~= S.own_slot then
+			for id2, sl in pairs(slot_of) do
+				if sl == p.slot and id2 ~= u.id then slot_of[id2] = slot_of[u.id] end
+			end
+			slot_of[u.id] = p.slot
+		end
+	end
+end
+local function link_tone(old, prep_, e_, spc_)
+	local new = (prep_ > 0 and prep_ ~= old[1]) or (e_ > old[2])
+	for k = 1, 4 do if bit(spc_, k) and not bit(old[3], k) then new = true end end
+	old[1], old[2], old[3] = prep_, e_, spc_
+	if new then LINK.tone = LINK.tone + 1 end
+end
+
 function SetCommand(command, value)
 	local n = CMD[command]
 	if not n then return end
@@ -205,7 +260,9 @@ function update()
 	data.age = data.age + DT
 	read_file()
 	local live = on and not testing and xmit_sel() and not data.nodata and data.age < 5 and data.own ~= nil
-	if live then assign_slots() end
+	LINK.t = LINK.t + DT
+	if LINK.t >= 0.5 then LINK.t = 0; link_read() end
+	if live then assign_slots(); link_slots() end
 
 	-- FCI timers
 	prep_t, e_t = math.max(0, prep_t - DT), math.max(0, e_t - DT)
@@ -229,7 +286,9 @@ function update()
 		for _i, u in ipairs(data.units) do
 			local f, r, up = rel(own, u, own.hdg)
 			local slant = math.sqrt(f * f + r * r + up * up)
-			if slant <= MAX_RNG then
+			-- a player's C-17: only while it transmits on our frequency
+			local p = LINK.peers[u.unit]
+			if slant <= MAX_RNG and (not p or (p.xmit == 1 and p.freq == S.freq)) then
 				local s = slot_of[u.id]
 				if s then
 					rx[s] = true; nrx = nrx + 1
@@ -282,6 +341,19 @@ function update()
 	if not aural then silence = false end
 	out("SKE_PROX_AURAL", (aural and not silence) and 1 or 0)
 
+	local rp, re, rs = 0, 0, 0
+	if live and lead_u then
+		local p = LINK.peers[lead_u.unit]
+		if p then rp, re, rs = p.prep, p.e, p.spc end
+	end
+	link_tone(LINK.rec_key, rp, re, rs)
+	do
+		local spc = 0
+		for k = 1, 4 do if spc_t[k] > 0 then spc = spc + 2 ^ (k - 1) end end
+		link_tone(LINK.own_key, (prep_t > 0) and prep or 0, (e_t > 0) and 1 or 0, spc)
+	end
+	out("SKE_REC_PREP", rp); out("SKE_REC_E", re); out("SKE_FCI_TONE", LINK.tone)
+
 	-- lead guidance
 	local r_ = role()
 	local lead_ok = live and lead ~= nil and r_ >= 2
@@ -322,9 +394,9 @@ function update()
 	local warn = 0
 	if not on or (xmit_sel() and not testing and (data.nodata or data.age >= 5)) then warn = 1
 	elseif testing then warn = 2
-	elseif spc_t[1] > 0 then warn = 3
-	elseif spc_t[3] > 0 or spc_t[4] > 0 then warn = 4
-	elseif spc_t[2] > 0 then warn = 5 end
+	elseif spc_t[1] > 0 or bit(rs, 1) then warn = 3
+	elseif spc_t[3] > 0 or spc_t[4] > 0 or bit(rs, 3) or bit(rs, 4) then warn = 4
+	elseif spc_t[2] > 0 or bit(rs, 2) then warn = 5 end
 	out("SKE_WARN", warn)
 
 	-- state for the MCD / CNC
@@ -345,6 +417,7 @@ function update()
 	out("SKE_XMIT_E", e_t > 0 and 1 or 0)
 	out("SKE_XMIT", (prep_t > 0 or e_t > 0) and 1 or 0)
 	out("SKE_GS", data.gs or 0)
+	link_write(on and not testing and xmit_sel())
 end
 
 function post_initialize()
