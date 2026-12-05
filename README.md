@@ -8,9 +8,9 @@ This is a community-developed, unofficial modification for DCS World. It is not 
 
 ## Note
 Some features are required to have the Hooks installed into the users game and some require the Hooks to also be installed on the server.
-These include Cargo Loading, TCAS, SKE and Paperweights look based selection.
+These includes Cargo Loading.
 
-Server needs the hooks for TCAS, SKE, IRCM, Cargo.
+Server needs the hooks for IRCM and Cargo.
 
 ## Features
 * Full Exterior and Cockpit Models
@@ -21,6 +21,8 @@ Server needs the hooks for TCAS, SKE, IRCM, Cargo.
 * Cargo and Logistics System (DCS Logistics intergrated) 
 * Airdrop/CARP (Limted Functionality)
 * DTC Support (DCS DTC System)
+* Animated Crew Chief
+* Animated Loadmaster 
 * SRS Support
 
 
