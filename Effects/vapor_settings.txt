@@ -1,12 +1,9 @@
-# Wing vapor settings - saved changes show in DCS within 2 s
-# when it shows: lift coefficient (slow / high AoA) or G (pulls), whichever is more
 cl_on 1.0         # starts (cruise ~0.5, approach ~1.5-2)
 cl_full 1.8       # full
 nz_on 1.6         # g where it starts in a pull
 nz_full 2.5       # g where it's full
 ias_on 100        # kt: none slower
 ias_full 140      # kt
-# how much moisture (DCS gives no humidity)
 moist_base 0.25   # clear air
 moist_rain 0.6    # added in rain
 moist_cloud 0.5   # added in cloud
@@ -18,4 +15,4 @@ cold_factor 0.3
 # how it shows
 opacity_max 0.9
 lag_s 0.5         # s to fade in / out
-log 0             # 1: Saved Games\DCS_C17\vapor.log once a second
+log 0         
