@@ -24,4 +24,9 @@ return
 		DbOption.Item(_('Animated (walks round, pulls the chocks)')):Value(1),
 		DbOption.Item(_('Off (chocks removed at once)')):Value(0),
 	}),
+	HeadBob = DbOption.new():setValue(50):combo({
+		DbOption.Item(_('Full')):Value(100),
+		DbOption.Item(_('Light')):Value(50),
+		DbOption.Item(_('Off')):Value(0),
+	}),
 }

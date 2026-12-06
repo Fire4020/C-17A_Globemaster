@@ -228,6 +228,14 @@ function update()
 	out("C17_WALK_PITCH", S.pitch)
 end
 
-function post_initialize() update() end
+function post_initialize()
+	local bob = 0.5
+	if get_plugin_option_value then
+		local ok, v = pcall(get_plugin_option_value, "C17A", "HeadBob", "local")
+		if ok and type(v) == "number" then bob = math.max(0, math.min(1, v / 100)) end
+	end
+	get_param_handle("C17_WALK_BOB"):set(bob)
+	update()
+end
 
 need_to_be_closed = false
