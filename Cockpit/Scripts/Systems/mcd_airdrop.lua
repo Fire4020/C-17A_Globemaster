@@ -94,7 +94,8 @@ function A.cargo(ad)
 	local function p(n) return tonumber(get_param_handle(n):get()) or 0 end
 	if p("AD_CARGO_N") > 0.5 and p("AD_CARGO_KG") > 1 then
 		return {kg = p("AD_CARGO_KG"), kind = math.floor(p("AD_CARGO_KIND") + 0.5), can = math.floor(p("AD_CARGO_CAN") + 0.5),
-		        delay = p("AD_CARGO_DELAY"), body = math.floor(p("AD_CARGO_BODY") + 0.5), n = math.floor(p("AD_CARGO_N") + 0.5)}
+		        delay = p("AD_CARGO_DELAY"), body = math.floor(p("AD_CARGO_BODY") + 0.5), n = math.floor(p("AD_CARGO_N") + 0.5),
+		        roll_t = p("AD_ROLL_T"), roll_back = p("AD_ROLL_BACK")}
 	end
 	return CARGO_TYPICAL[ad.load or 3] or CARGO_TYPICAL[3]
 end
@@ -156,8 +157,18 @@ function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
 		local c = A.cargo(ad)
 		local gs = math.max(0, tas + wx * dirx + wz * dirz)
 		local elev_m = (alt_msl and alt_msl > 0) and math.max(0, alt_msl - a_ft) * 0.3048 or 0
-		local fwd, tof, t_wind, part = A.cargo_fall(c, a_ft * 0.3048, gs, elev_m)
-		local ft = fwd - (EXIT_FS[2] - REF_FS) * 0.0254
+		local roll_t, roll_back, h_m = c.roll_t or 0, c.roll_back or 0, a_ft * 0.3048
+		local cf = c
+		if roll_t > 0.05 then
+			h_m = math.max(0, h_m - 8)
+			if math.abs((c.delay or 1) - 1) < 0.01 then
+				cf = {}; for k, v in pairs(c) do cf[k] = v end
+				cf.delay = 0
+			end
+		else roll_t, roll_back = 0, 0 end
+		local fwd, tof, t_wind, part = A.cargo_fall(cf, h_m, gs, elev_m)
+		tof = tof + roll_t
+		local ft = fwd - (EXIT_FS[2] - REF_FS) * 0.0254 - roll_back + gs * roll_t
 		local drx, drz = wx * t_wind * part, wz * t_wind * part
 		local cx, cz = px - dirx * ft - drx, pz - dirz * ft - drz
 		return cx, cz, ft + (drx * dirx + drz * dirz), drx * dirz - drz * dirx, tof, ft, math.sqrt(drx * drx + drz * drz), 0
