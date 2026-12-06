@@ -287,6 +287,47 @@ for i, name in ipairs({"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW"}) do
 	g.input          = {0.0, 1.0}
 	g.output         = {0.0, 1.0}
 end
+-- FCS Actuator panel PREFLT switchlight legends (Systems/fcs_actr.lua)
+for i, name in ipairs({"SCEFC_TEST", "SCEFC_FAIL", "FCC_TEST", "FCC_FAIL"}) do
+	local g          = CreateGauge("parameter")
+	g.parameter_name = lamp_param("FCS_" .. name)
+	g.arg_number     = 1106 + i
+	g.input          = {0.0, 1.0}
+	g.output         = {0.0, 1.0}
+end
+-- ===== Needles =====
+local function needle_gauge(param, arg, keys, dial)
+	local function arg_at(deg)                      -- angle -> argument, through the action's keys
+		for i = 2, #keys do
+			local a, b = keys[i - 1], keys[i]
+			if deg <= b[1] or i == #keys then
+				return a[2] + (b[2] - a[2]) * (deg - a[1]) / (b[1] - a[1])
+			end
+		end
+	end
+	local g          = CreateGauge("parameter")
+	g.parameter_name = param
+	g.arg_number     = arg
+	-- (a gauge is userdata: its fields can be set but not read, so the tables are built first)
+	local inp, outp = {}, {}
+	for i, d in ipairs(dial) do inp[i] = d[1]; outp[i] = arg_at(d[2]) end
+	g.input, g.output = inp, outp
+end
+-- cabin differential pressure, psi (arg 501: 340 deg; OFF at the first key, 0 psi 30 deg on)
+needle_gauge("PRESS_DP", 501, {{0, 0}, {125, 0.3}, {240, 0.6}, {340, 1}},
+	{{0, 30}, {0.5, 57}, {1, 85}, {10, 340}})
+-- cabin altitude, ft (arg 502: 320 deg; OFF at the first key)
+needle_gauge("PRESS_CABIN_ALT", 502, {{0, 0}, {115, 0.3}, {225, 0.6}, {320, 1}},
+	{{-1000, 30}, {0, 50}, {1000, 70}, {2000, 95}, {4000, 135}, {6000, 170}, {8000, 210},
+	 {10000, 245}, {20000, 280}, {30000, 302}, {40000, 320}})
+-- cabin rate of climb, fpm (arg 503: -1 .. +1 = 135 deg down .. 135 deg up; + taken as UP)
+needle_gauge("PRESS_CABIN_RATE", 503, {{-135, -1}, {0, 0}, {135, 1}},
+	{{-6000, -135}, {-2000, -90}, {-1000, -45}, {0, 0}, {1000, 45}, {2000, 90}, {6000, 135}})
+-- outflow valve position indicator (arg 500: -1 .. +1 over 180 deg; +1 taken as OPEN)
+needle_gauge("PRESS_OUTFLOW_IND", 500, {{0, -1}, {180, 1}}, {{0, 0}, {1, 180}})
+-- flap position indicator, L / R needles (args 504 / 505)
+needle_gauge("FLAPS_POS", 504, {{0, 0}, {175, 1}}, {{0, 0}, {1, 175}})
+needle_gauge("FLAPS_POS", 505, {{0, 0}, {175, 1}}, {{0, 0}, {1, 175}})
 
 do
 	local lamps = {

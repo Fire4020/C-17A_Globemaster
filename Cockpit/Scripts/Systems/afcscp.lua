@@ -329,10 +329,12 @@ function SetCommand(command, value)
 		local i = math.floor(clamp(value, 0, 1) * (NAV_POS - 1) + 0.5) + 1
 		if n == 23 then S.nav_l = i else S.nav_r = i end
 	elseif n == 29 then                                     -- AP switch
+		if value > 0 then A.eng_n = (A.eng_n or 0) + 1; out("AFCS_ENG_PRESS", A.eng_n) end   -- (FCC hydraulic preflight BIT: Systems/fcs_actr.lua)
 		if value > 0 then S.ap = 1; ap_engage()
 		else S.ap = 0; if not dropping then ap_off(true) end; drop_switch = false end
 	elseif n == 37 then                                     -- ATS switch
 		if value > 0 then
+			A.eng_n = (A.eng_n or 0) + 1; out("AFCS_ENG_PRESS", A.eng_n)
 			S.ats = 1
 			if F.air then
 				A.ats = true; A.ats_warn = false
@@ -346,6 +348,8 @@ function SetCommand(command, value)
 		if value > 0 then toga() end
 	elseif n == 33 then                                     -- AP disconnect (stick): again silences
 		if value > 0 and pnum("TCAS_RA_ON") > 0.5 then A.tcas = true end
+		-- (also starts the FCC electric preflight BIT with its PREFLT switchlight held: Systems/fcs_actr.lua)
+		if value > 0 then A.ap_disc_n = (A.ap_disc_n or 0) + 1; out("AP_DISC_PRESS", A.ap_disc_n) end
 		if A.ap then ap_off(true) else A.ap_warn = false end
 	elseif n == 34 then                                     -- ATS disconnect (throttle)
 		A.ats_disc_n = (A.ats_disc_n or 0) + 1; out("ATS_DISC_PRESS", A.ats_disc_n)

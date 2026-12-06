@@ -64,7 +64,7 @@ WACS_MESSAGES = {
 		t[#t + 1] = {"AIR_TRIM_DISAG", "==", 1}
 		return t
 	end)()},
-	{zone = "CUE", text = "FCS",  any = any_of("FCS_%s_FAIL", {"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW"}, "==", 1)},
+	{zone = "CUE", text = "FCS",  any = any_of("FCS_%s_FAIL", {"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW", "SCEFC", "FCC"}, "==", 1)},
 	{zone = "CUE", text = "FUEL", any = (function()
 		local t = {}
 		for n = 1, 4 do

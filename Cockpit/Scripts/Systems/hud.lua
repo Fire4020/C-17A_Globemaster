@@ -12,13 +12,18 @@ make_default_activity(DT)
 
 local CMD_HUD, CMD_HUD_CP = device_commands.Button_1, device_commands.Button_2
 local CMD_BRT_UP, CMD_BRT_DN = device_commands.Button_3, device_commands.Button_4
-for _i, c in ipairs({CMD_HUD, CMD_HUD_CP, CMD_BRT_UP, CMD_BRT_DN}) do dev:listen_command(c) end
+local CMD_BRT_KNOB, CMD_BRT_KNOB_CP = device_commands.Button_5, device_commands.Button_6
+for _i, c in ipairs({CMD_HUD, CMD_HUD_CP, CMD_BRT_UP, CMD_BRT_DN, CMD_BRT_KNOB, CMD_BRT_KNOB_CP}) do dev:listen_command(c) end
 local hud_knob, hud_cp_knob, hud_started = 0, 0, false
 local BRT_DAY, BRT_NIGHT = 0.85, 0.35
 local trim, trim_cp, brt_dir = {day = 1.0, night = 1.0}, {day = 1.0, night = 1.0}, 0
 function SetCommand(command, value)
 	if command == CMD_HUD then hud_knob = value
 	elseif command == CMD_HUD_CP then hud_cp_knob = value
+	elseif command == CMD_BRT_KNOB or command == CMD_BRT_KNOB_CP then
+		local t = (command == CMD_BRT_KNOB) and trim or trim_cp
+		local v = 0.4 + 1.2 * (1 - math.max(0, math.min(1, value)))    -- argument 1 = dim, 0 = bright
+		t.day, t.night = v, v
 	elseif command == CMD_BRT_UP or command == CMD_BRT_DN then
 		brt_dir = (value > 0.5) and ((command == CMD_BRT_UP) and 1 or -1) or 0
 	end
@@ -239,6 +244,8 @@ end
 function update()
 	if not hud_started then
 		hud_started = true
+		pcall(function() dev:performClickableAction(device_commands.Button_5, 0.5, false) end)
+		pcall(function() dev:performClickableAction(device_commands.Button_6, 0.5, false) end)
 		local birth = LockOn_Options.init_conditions and LockOn_Options.init_conditions.birth_place
 		if birth ~= "GROUND_COLD" then
 			pcall(function() dev:performClickableAction(CMD_HUD, 1, false) end)

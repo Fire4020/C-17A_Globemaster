@@ -300,6 +300,16 @@ local function hud_master(hint, cmd, arg)
 end
 elements["IP_HUD_Power"]    = hud_master(_("HUD MASTER - OFF / NIGHT / AUTO / DAY"), device_commands.Button_1, 106)
 elements["IP_HUD_CP_Power"] = hud_master(_("HUD MASTER (copilot) - OFF / NIGHT / AUTO / DAY"), device_commands.Button_2, 107)
+-- HUD BRT thumbwheels (args 108 / 109: 1 dim .. 0 bright)
+do
+	local function brt(hint, cmd, arg)
+		local e = default_axis(hint, devices.HUD, cmd, arg, -0.05)
+		e.updatable = false
+		return e
+	end
+	elements["IP_HUD_BRT"]    = brt(_("HUD BRT - dim / bright"), device_commands.Button_5, 108)
+	elements["IP_HUD_CP_BRT"] = brt(_("HUD BRT (copilot) - dim / bright"), device_commands.Button_6, 109)
+end
 elements["IP_LG_HANDLE"] = {
 	class = {class_type.BTN, class_type.BTN}, hint = _("Landing gear handle - UP (left) / DOWN (right)"),
 	device = devices.FLAP_CONTROL, action = {device_commands.Button_3, device_commands.Button_4},
@@ -546,6 +556,9 @@ do
 	elements["IP_Knob_FCS_YAW"]        = fcs_knob(_("FCS YAW - EFCS / MECH"), 5, 254, false)
 	-- EFCS RESET: not animated in the model, dummy arg 1129
 	elements["IP_Button_EFCS_Reset"]   = default_button(_("EFCS RESET"), devices.FCS_ACTR, device_commands.Button_6, 1129)
+	-- SCEFC / FCC PREFLT switchlights: not animated, dummy args 1114 / 1115 (legends: 1107-1110 lights)
+	elements["IP_Button_FCS_PREFLT_SCEFC"] = default_button(_("SCEFC PREFLT - electric preflight test"), devices.FCS_ACTR, device_commands.Button_7, 1114)
+	elements["IP_Button_FCS_PREFLT_FCC"]   = default_button(_("FCC PREFLT - electric preflight test"), devices.FCS_ACTR, device_commands.Button_8, 1115)
 end
 
 -- Pilot's overhead light controls

@@ -45,6 +45,8 @@ add("AFCS", {"AFCS_AP_WARN", "AFCS_ATS_WARN", "AFCS_AUTODROP", "AFCS_SPLIT"})
 add("FIRE", join(each("FIRE_DET_OFF_%d", {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}), {"FIRE_LOOP_A_LT", "FIRE_LOOP_B_LT", "SMOKE_DET_TEST_LIGHT"}))
 -- FCS actuator panel FAIL lights
 add("FCS", each("FCS_%s_FAIL", {"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW"}))
+-- ... and its PREFLT switchlight legends (model args 1107 - 1110)
+add("FCS", {"FCS_SCEFC_TEST", "FCS_SCEFC_FAIL", "FCS_FCC_TEST", "FCS_FCC_FAIL"})
 add("MAIN", join(each("LG_%s_DOWN", {"NOSE", "FWD_L", "FWD_R", "AFT_L", "AFT_R"}), each("LG_%s_RED", {"NOSE", "FWD_L", "FWD_R", "AFT_L", "AFT_R"}),
                  {"LG_HANDLE_LT", "SLAT_EXTEND_LT", "SLAT_DISAG_LT", "AAR_DISC_LT", "AAR_LATCHED_LT", "AAR_READY_LT",
                   "AAR_AMPL_OVRD_LT", "THRUST_LOSS_LT", "WACS_FAIL", "GPWS_ALERT"}))
