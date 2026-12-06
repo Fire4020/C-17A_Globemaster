@@ -43,3 +43,12 @@ vehicle("C17_Cargo_M2",          "M2 Bradley (C-17 cargo)",       "c17_cargo_m2"
 vehicle("C17_Cargo_BRDM2",       "BRDM-2 (C-17 cargo)",           "c17_cargo_brdm2",       7000, "BRDM-2")
 vehicle("C17_Cargo_M1A2",          "M1A2 Abrams (C-17 cargo)",          "c17_cargo_m1a2",          63000, "M-1 Abrams")
 vehicle("C17_Cargo_M1A2C_SEP_V3",  "M1A2C SEP v3 Abrams (C-17 cargo)",  "c17_cargo_m1a2c_sep_v3",  66800, "M1A2C_SEP_V3")
+
+add_cargo({
+	Name            = "C17_Cargo_RapidDragon",
+	DisplayName     = _("Rapid Dragon box (C-17 cargo)"),
+	ShapeName       = "c17_cargo_rapid_dragon",
+	Life            = 50,
+	Rate            = 1,
+	mass            = 8600,
+})

@@ -1,0 +1,9 @@
+-- C-17A: the Rapid Dragon deployment box as a cargo object (Database/db_C17_Cargos.lua): this
+-- mod's own model and its own collision shell (Tools/rapid_dragon_model.py, WHAT = "box" and
+-- "collision"). The parachute bags on top are a model of their own (Cargo_RapidDragon_Chutes.edm).
+model = {
+	lods = {
+		{"Cargo_RapidDragon.edm",10000.0},
+	},
+	collision_shell = "Cargo_RapidDragon_Collision.edm",
+}
