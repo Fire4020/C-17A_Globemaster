@@ -1,10 +1,10 @@
-cl_on 1.0         # starts (cruise ~0.5, approach ~1.5-2)
-cl_full 1.8       # full
-nz_on 1.6         # g where it starts in a pull
-nz_full 2.5       # g where it's full
+cl_on 1.4         # starts (cruise ~0.5, approach ~1.5-2)
+cl_full 2.1       # full
+nz_on 2.0         # g where it starts in a pull
+nz_full 2.6       # g where it's full
 ias_on 100        # kt: none slower
 ias_full 140      # kt
-moist_base 0.25   # clear air
+moist_base 0.08   # clear air
 moist_rain 0.6    # added in rain
 moist_cloud 0.5   # added in cloud
 alt_full_ft 8000  # full below
