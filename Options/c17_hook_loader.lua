@@ -100,6 +100,59 @@ end
 
 rawset(_G, "c17_walk_profile_now", function() if wprof.unit == "C-17A_GM" then pcall(walk_profile_tick, wprof.unit) end end)
 
+local watch = { state = "new", t = -10, ids = {}, told = nil }
+local function watch_say(text)
+	if watch.told == text or not LOG then return end
+	watch.told = text
+	local f = io.open((LOG:gsub("C17A_hook_loader%.log$", "C17A_watch.log")), "a")
+	if f then f:write(os.date("%H:%M:%S") .. "  " .. text .. "\n"); f:close() end
+end
+local function watch_load()
+	watch.state = "failed"
+	local src = io.open(dir .. "/bin/C17A_EFM.dll", "rb")
+	if not src then watch_say("the mod's DLL was not found at " .. dir .. "/bin/C17A_EFM.dll"); return end
+	local bytes = src:read("*a"); src:close()
+	local copy = LOG:gsub("C17A_hook_loader%.log$", "C17A_watch.dll")
+	local dst = io.open(copy, "wb")
+	local fresh = false
+	if dst then dst:write(bytes); dst:close(); fresh = true end
+	if type(package) ~= "table" or type(package.loadlib) ~= "function" then watch_say("package.loadlib is not available"); return end
+	local open, why = package.loadlib(copy, "luaopen_C17A_watch")
+	if not open then watch_say("the DLL could not be loaded (an older build?): " .. tostring(why)); return end
+	local ok, err = pcall(open)
+	if not ok then watch_say("the DLL's start failed: " .. tostring(err)); return end
+	if type(rawget(_G, "c17_watch")) ~= "function" then watch_say("the DLL loaded but gave no c17_watch"); return end
+	if type(rawget(_G, "c17_watch_dir")) == "function" then pcall(c17_watch_dir, (dir:gsub("/", "\\"))) end
+	watch.state = "ready"
+	watch_say("watching: loaded " .. copy .. (fresh and "" or " (an EARLIER copy: it could not be replaced)"))
+end
+local function watch_tick()
+	if not LOG or watch.state == "failed" then return end
+	local E = rawget(_G, "Export")
+	if type(E) ~= "table" or type(E.LoGetWorldObjects) ~= "function" then watch_say("no Export.LoGetWorldObjects in this Lua state: other players' drops are not drawn"); return end
+	local now = os.clock()
+	if now - watch.t > 1 then                             -- which C-17s are about: once a second
+		watch.t = now
+		local ids, own = {}, nil
+		pcall(function() own = E.LoGetPlayerPlaneId() end)
+		local ok, objs = pcall(E.LoGetWorldObjects)
+		if ok and type(objs) == "table" then
+			for id, o in pairs(objs) do
+				if type(o) == "table" and o.Name == "C-17A_GM" and id ~= own and #ids < 12 then ids[#ids + 1] = id end
+			end
+		end
+		watch.ids = ids
+	end
+	if #watch.ids == 0 and watch.state ~= "ready" then return end
+	if watch.state == "new" then watch_load() end
+	if watch.state ~= "ready" then return end
+	local t = 0
+	pcall(function() t = DCS.getModelTime() end)
+	local ok, err = pcall(c17_watch, t, unpack(watch.ids))
+	if not ok then watch_say("the watch failed: " .. tostring(err)); watch.state = "failed"; return end
+	if #watch.ids > 0 then watch_say("watching " .. #watch.ids .. " C-17(s)") end
+end
+
 local t0, started, driving, told = os.clock(), false, false, nil
 local function start()
 	started = true
@@ -121,6 +174,7 @@ local function tick()
 		pcall(function() unit = DCS.getPlayerUnitType() end)
 		pcall(gui_tick, unit)
 		pcall(walk_profile_tick, unit)
+		pcall(watch_tick)
 		local H = package.loaded["C17A_cargo_hook"]
 		if type(H) ~= "table" or type(H.callbacks) ~= "table" then return end
 		local in_c17 = (unit == "C-17A_GM")
