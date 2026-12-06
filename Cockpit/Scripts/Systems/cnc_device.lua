@@ -482,7 +482,8 @@ local function apply_cartridge(cart)
 		R.IFF.stby = DTC.parse_iff(cart.IFF.stby) or R.IFF.stby
 		if cart.IFF.standby ~= nil then R.IFF.standby = cart.IFF.standby and true or false end
 	end
-	if cart.waypoints then DTC.publish_route(cart) end
+	if cart.waypoints then DTC.publish_route(cart)
+	elseif cart.tact and DTC.publish_tact then DTC.publish_tact(cart) end
 	if DTC.publish_da then DTC.publish_da(cart) end
 	out("DTC_LOADED", 1)
 end

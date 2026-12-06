@@ -38,6 +38,9 @@ local RADIOS = {
 local RADIO_ORDER = {"COM1", "COM2", "UHF", "VHF", "HF"}
 local FPLN_PLANS = 7
 local TACT_PLAN = 7
+local WPN_PLAN = 8
+local WPN_MAX = 9
+local function is_pts(p) return p == TACT_PLAN or p == WPN_PLAN end       -- a list of points, not a route
 local TACT_TYPES = {
 	{id = "TAZ",   text = "TAZ - threat / avoidance zone"},
 	{id = "GRP",   text = "GRP - ground reference point"},
@@ -66,7 +69,7 @@ local PARTITIONS = {
 	{id = 1, panel = "pCOMM",  pages = {"COM1", "COM2", "UHF", "VHF", "HF"}, text = "Communications (COMM)"},
 	{id = 2, panel = "pNAV",   pages = {"VORILS", "TACAN", "ADF"},           text = "Navigation (NAV)"},
 	{id = 3, panel = "pIDENT", pages = {"IFF"},                              text = "Identification (IFF)"},
-	{id = 4, panel = "pFPLN",  pages = {"ROUTE", "TACT", "DA"},              text = "Flight Plan (FPLN)"},
+	{id = 4, panel = "pFPLN",  pages = {"ROUTE", "TACT", "WPN", "DA"},       text = "Flight Plan (FPLN)"},
 }
 
 data = {}
@@ -88,6 +91,7 @@ local function default_data()
 	d.FPLN  = {skip = false, load_plan = 1, plans = {}}
 	for i = 1, FPLN_PLANS do d.FPLN.plans[i] = {name = (i == 1) and "ME ROUTE" or "", waypoints = {}} end
 	d.FPLN.plans[TACT_PLAN].name = "TACTICAL"
+	d.FPLN.plans[WPN_PLAN] = {name = "RD TARGETS", waypoints = {}}
 	return d
 end
 
@@ -359,7 +363,7 @@ local function draw_ad()
 	for id in pairs(fp_drawn) do
 		if id:find("^FPLN_%d+_D") then call("removeWaypoint", id); fp_drawn[id] = nil end
 	end
-	if not fp_active or fp_plan == 1 or fp_plan == TACT_PLAN then return end
+	if not fp_active or fp_plan == 1 or is_pts(fp_plan) then return end
 	local wps = plan().waypoints
 	for i = 1, #wps do
 		local r = ad_route(wps, i)
@@ -399,7 +403,7 @@ local function draw_map()
 		if wp.x and wp.y then
 			local id = "FPLN_" .. fp_plan .. "_" .. i
 			local label = (wp.name and wp.name ~= "") and (i .. ":" .. wp.name) or tostring(i)
-			if fp_plan ~= TACT_PLAN and ad_on(wp) then label = label .. ((wp.ad.mode == 2) and " HARP" or " CARP") end
+			if not is_pts(fp_plan) and ad_on(wp) then label = label .. ((wp.ad.mode == 2) and " HARP" or " CARP") end
 			local icon = MAP_WPT_ICON
 			if fp_plan == TACT_PLAN then
 				local kd = tact_kind(wp)
@@ -407,10 +411,11 @@ local function draw_map()
 				label = i .. ":" .. kd .. ((wp.name and wp.name ~= "" and wp.name ~= kd) and (" " .. wp.name) or "")
 				if kd == "TAZ" then label = label .. " " .. (wp.spd or 0) .. "NM" end
 			end
+			if fp_plan == WPN_PLAN then icon = MAP_GRP_ICON; label = "TGT " .. i end
 			call("addWaypoint", id, {x = wp.x, y = wp.y, icon = icon,
 				texts = {{title = label, offsetX = -17, offsetY = 16}}, interactive = editable()})
 			fp_drawn[id] = true
-			local nx = (fp_plan ~= TACT_PLAN) and wps[i + 1]
+			local nx = (not is_pts(fp_plan)) and wps[i + 1]
 			if nx and nx.x and nx.y then
 				local lid = "FPLN_" .. fp_plan .. "_L" .. i
 				local ax, ay, bx, by = leg_ends(wps, i)
@@ -429,7 +434,7 @@ local function draw_lines()
 		local lid = "FPLN_" .. fp_plan .. "_L" .. i
 		if fp_drawn[lid] then call("removeWaypoint", lid); fp_drawn[lid] = nil end
 	end
-	for i = 1, (fp_plan == TACT_PLAN) and 0 or (#wps - 1) do
+	for i = 1, is_pts(fp_plan) and 0 or (#wps - 1) do
 		local a, b = wps[i], wps[i + 1]
 		if a.x and b.x then
 			local lid = "FPLN_" .. fp_plan .. "_L" .. i
@@ -471,7 +476,7 @@ local function refresh_grid()
 		local lat, lon = fmt_coord(wp)
 		onAction("gFPLN_wpts", "addRow", {
 			{widget = "Static", text = tostring(i)},
-			{widget = "Static", text = (fp_plan == TACT_PLAN) and (tact_kind(wp) .. ((wp.name ~= "" and wp.name ~= tact_kind(wp)) and (" " .. wp.name) or "")) or (wp.name or "")},
+			{widget = "Static", text = (fp_plan == WPN_PLAN) and ("TGT " .. i) or ((fp_plan == TACT_PLAN) and (tact_kind(wp) .. ((wp.name ~= "" and wp.name ~= tact_kind(wp)) and (" " .. wp.name) or "")) or (wp.name or ""))},
 			{widget = "Static", text = lat},
 			{widget = "Static", text = lon},
 			{widget = "Static", text = (wp.elev or 0) ~= 0 and tostring(wp.elev) or ""},
@@ -482,6 +487,7 @@ local function refresh_grid()
 	local n = #plan().waypoints
 	local ctxt = string.format("Waypoints: %d / %d    Route %.1f NM", n, FPLN_MAX_WPTS, total_nm(plan().waypoints))
 	if fp_plan == TACT_PLAN then ctxt = string.format("Tactical points: %d / %d", n, FPLN_MAX_WPTS) end
+	if fp_plan == WPN_PLAN then ctxt = string.format("Targets: %d / %d", n, WPN_MAX) end
 	onAction("sFPLN_count", "setText", fp_plan == 1 and "" or ctxt)
 end
 
@@ -502,13 +508,18 @@ local function refresh_detail()
 		onAction("sbFPLN_spd", "setEnabled", on and kd == "TAZ")
 		onAction("ebFPLN_name", "setEnabled", on and (kd == "TAZ" or kd == "GRP"))
 	end
+	if fp_plan == WPN_PLAN then
+		onAction("sFPLN_elev", "setText", "ELEV ft")
+		onAction("sbFPLN_spd", "setEnabled", false)
+		onAction("ebFPLN_name", "setEnabled", false)
+	end
 	if wp then
 		gtxt = wp.gnd and string.format("Ground %d ft MSL   (airdrop DROP ALT is above this)", wp.gnd)
 		       or "Ground height unknown - move the point on the map to read it"
 		local crs, nm = leg(plan().waypoints, fp_selected)
 		if crs then ltxt = string.format("Leg from %d: %03d T   %.1f NM", fp_selected - 1, crs, nm)
 		elseif fp_selected == 1 then ltxt = "First waypoint" end
-		if fp_plan == TACT_PLAN then
+		if is_pts(fp_plan) then
 			ltxt = ""
 			gtxt = wp.gnd and string.format("Ground %d ft MSL", wp.gnd) or ""
 		end
@@ -531,7 +542,7 @@ local function refresh_detail()
 end
 
 function refresh_ad()
-	local route = fp_plan ~= TACT_PLAN and fp_plan ~= 1
+	local route = not is_pts(fp_plan) and fp_plan ~= 1
 	for _, w in ipairs(AD_WIDGETS) do onAction(w, "setVisible", route) end
 	if not route then return end
 	local wp = fp_selected and plan().waypoints[fp_selected]
@@ -614,17 +625,20 @@ local function refresh_plan_controls()
 	                    "btnFPLN_Rev", "sFPLN_leg"}) do
 		onAction(w, "setVisible", not tact)
 	end
-	onAction("sFPLN_type", "setVisible", tact); onAction("coLFPLN_type", "setVisible", tact)
-	onAction("sROUTE_title", "setText", tact and "TACTICAL POINTS  (MFC TACT / GRP)" or "FLIGHT PLANS")
+	local wpn = fp_plan == WPN_PLAN
+	onAction("sFPLN_type", "setVisible", tact and not wpn); onAction("coLFPLN_type", "setVisible", tact and not wpn)
+	onAction("sROUTE_title", "setText", wpn and "RAPID DRAGON TARGETS  1 - 9" or (tact and "TACTICAL POINTS  (MFC TACT / GRP)" or "FLIGHT PLANS"))
 	onAction("sFPLN_detail", "setText", tact and "SELECTED POINT" or "SELECTED WAYPOINT")
-	onAction("sFPLN_elev", "setText", tact and "TOP ft" or "ALT ft")
+	onAction("sFPLN_elev", "setText", wpn and "ELEV ft" or (tact and "TOP ft" or "ALT ft"))
 	onAction("sFPLN_spd", "setText", tact and "RAD NM" or "GS kt")
 	onAction("sbFPLN_spd", "setStep", tact and 1 or 10)
 	onAction("sbFPLN_elev", "setStep", 100)
-	onAction("sFPLN_help", "setText", tact
+	onAction("sFPLN_help", "setText", wpn
+		and "Place on Map: targets 1 - 9, in this order. Every box: store 1 to TGT 1, 2 to TGT 2 ..."
+		or (tact
 		and "Place on Map: new points get the TYPE shown. Zones: RAD = radius NM, TOP = top altitude."
-		or "Place on Map adds after the selected waypoint (or at the end).")
-	if tact then
+		or "Place on Map adds after the selected waypoint (or at the end)."))
+	if tact and not wpn then
 		local types = {}
 		for i, t in ipairs(TACT_TYPES) do types[i] = {text = t.text, id = i} end
 		onAction("coLFPLN_type", "clear"); onAction("coLFPLN_type", "add", types)
@@ -637,7 +651,7 @@ local DA_TEXT = {{w = "ebDA_depApt", key = "dep", len = 4}, {w = "ebDA_depRwy", 
 local DA_CHECK = {{w = "cbDA_depPt", key = "dep_pt"}, {w = "cbDA_arrPt", key = "arr_pt"}}
 local DA_SPIN = {{w = "sbDA_depDist", key = "dep_dist"}, {w = "sbDA_arrDist", key = "faf_dist"}}
 local function da_plan()
-	return data.FPLN.plans[(fp_plan == TACT_PLAN) and fp_route_plan or fp_plan]
+	return data.FPLN.plans[is_pts(fp_plan) and fp_route_plan or fp_plan]
 end
 local function da_get(key)
 	local a = da_plan().da
@@ -656,7 +670,7 @@ local function da_code(t, len) return (tostring(t or ""):upper():gsub("[^%u%d]",
 local function refresh_da()
 	local items = {}
 	for i = 1, TACT_PLAN - 1 do items[i] = {text = plan_label(i), id = i} end
-	local shown = (fp_plan == TACT_PLAN) and fp_route_plan or fp_plan
+	local shown = is_pts(fp_plan) and fp_route_plan or fp_plan
 	onAction("coLDA_plan", "clear"); onAction("coLDA_plan", "add", items)
 	onAction("coLDA_plan", "selectItem", shown)
 	local can = not data.FPLN.skip
@@ -681,9 +695,17 @@ end
 function onFPLNMapAdd(x, y)
 	if fp_mode ~= "add" or not editable() then return end
 	local wps = plan().waypoints
-	if #wps >= FPLN_MAX_WPTS then return end
+	if #wps >= FPLN_MAX_WPTS or (fp_plan == WPN_PLAN and #wps >= WPN_MAX) then return end
 	local wp = {name = "", elev = 0, spd = 0}
 	from_xy(wp, x, y)
+	if fp_plan == WPN_PLAN then
+		wp.name = "TGT"
+		if wp.gnd then wp.elev = wp.gnd end
+		wps[#wps + 1] = wp
+		fp_selected = #wps
+		refresh_grid(); refresh_detail(); draw_map()
+		return
+	end
 	if fp_plan == TACT_PLAN then                             -- a new tactical point: the type picked
 		local kd = TACT_TYPES[fp_new_kind or 1].id
 		wp.kind = kd
@@ -709,6 +731,7 @@ function onFPLNMapMove(id, x, y)
 	local wp = plan().waypoints[i]
 	if not wp then return end
 	from_xy(wp, x, y)
+	if fp_plan == WPN_PLAN and wp.gnd then wp.elev = wp.gnd end
 	call("updateWaypoint", id, {x = x, y = y})
 	draw_lines()
 	if i == fp_selected then refresh_detail() end
@@ -815,7 +838,7 @@ local function on_name_typed(self)
 end
 
 local function on_plan_name_typed(self)
-	if fp_plan ~= 1 and fp_plan ~= TACT_PLAN then plan().name = tostring(self:getText() or ""):upper():sub(1, PLAN_NAME_MAX) end
+	if fp_plan ~= 1 and not is_pts(fp_plan) then plan().name = tostring(self:getText() or ""):upper():sub(1, PLAN_NAME_MAX) end
 end
 
 local function on_reverse()
@@ -854,6 +877,7 @@ local function on_coord(which, limit)
 			if wp.x and wp.y then
 				local alt = call("getAltitude", wp.x, wp.y)
 				if alt then wp.gnd = m_to_ft(alt) end
+				if alt and fp_plan == WPN_PLAN then wp.elev = wp.gnd end
 			end
 			draw_map()
 		end
@@ -873,7 +897,7 @@ end
 
 local function ad_wp()
 	local wp = selected_wp()
-	if not wp or fp_plan == TACT_PLAN then return nil end
+	if not wp or is_pts(fp_plan) then return nil end
 	return wp
 end
 local function ad_changed()
@@ -1072,7 +1096,12 @@ function fpln_set_data(src)
 						            spd = math.floor(tonumber(w.spd) or 0)}
 						if not (wp.x and wp.y) then from_latlon(wp) end
 						if i ~= TACT_PLAN and type(w.ad) == "table" then wp.ad = ad_clean(w.ad) end
+						if i == TACT_PLAN and (w.kind == "TGT" or wp.name == "TGT") then      -- a Rapid Dragon target: to its own list
+							local tg = data.FPLN.plans[WPN_PLAN].waypoints
+							if #tg < WPN_MAX then wp.kind = nil; wp.name = "TGT"; wp.spd = 0; tg[#tg + 1] = wp end
+						else
 						dp.waypoints[#dp.waypoints + 1] = wp
+						end
 					end
 				end
 			end
@@ -1081,15 +1110,15 @@ function fpln_set_data(src)
 end
 
 -- tabs / partitions
-local function set_tact_tab(on)
-	if on == fp_tact then return end
-	fp_tact = on
-	if on then
-		if fp_plan ~= TACT_PLAN then fp_route_plan = fp_plan end
-		fp_plan = TACT_PLAN
+local function set_tact_tab(which)
+	if which == (fp_tact and fp_plan or nil) then return end
+	if which then
+		if not is_pts(fp_plan) then fp_route_plan = fp_plan end
+		fp_plan = which
 	else
 		fp_plan = fp_route_plan
 	end
+	fp_tact = which ~= nil
 	fp_selected = nil
 	if fp_active then fpln_refresh(); set_mode("edit") end
 end
@@ -1103,7 +1132,7 @@ local function show_page(partition, page)
 		onAction("TGI_" .. p, "setState", p == page)
 	end
 	if fpln then
-		set_tact_tab(page == "TACT")
+		set_tact_tab((page == "TACT") and TACT_PLAN or ((page == "WPN") and WPN_PLAN or nil))
 		if page == "DA" then refresh_da() end
 	end
 end
@@ -1192,7 +1221,27 @@ end
 
 function returnData()
 	data.terrain = (type(getCurrentTerrainID) == "function" and getCurrentTerrainID()) or ""
-	return data
+	local out, f, plans = {}, {}, {}
+	for k, v in pairs(data) do out[k] = v end
+	for k, v in pairs(data.FPLN) do f[k] = v end
+	for i = 1, FPLN_PLANS do plans[i] = data.FPLN.plans[i] end
+	local t7 = {}
+	for k, v in pairs(data.FPLN.plans[TACT_PLAN]) do t7[k] = v end
+	t7.waypoints = {}
+	local tg = data.FPLN.plans[WPN_PLAN].waypoints
+	for _, w in ipairs(tg) do
+		local c = {}
+		for k, v in pairs(w) do c[k] = v end
+		c.name = "TGT"; c.kind = "TGT"; c.spd = 0
+		t7.waypoints[#t7.waypoints + 1] = c
+	end
+	for _, w in ipairs(data.FPLN.plans[TACT_PLAN].waypoints) do
+		if #t7.waypoints < FPLN_MAX_WPTS then t7.waypoints[#t7.waypoints + 1] = w end
+	end
+	plans[TACT_PLAN] = t7
+	f.plans = plans
+	out.FPLN = f
+	return out
 end
 
 function getSections()

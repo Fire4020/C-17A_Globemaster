@@ -599,11 +599,35 @@ function M.publish_route(cart)
 	end
 	local gen = get_param_handle("DTC_WPT_GEN")
 	gen:set((tonumber(gen:get()) or 0) + 1)
+	M.publish_tact(cart)
+end
+
+function M.publish_tact(cart)
+	local function is_tgt(t) return t.kind == "TGT" or tostring(t.name or ""):upper() == "TGT" end
+	do
+		local nt = 0
+		for _i, t in ipairs(cart.tact or {}) do
+			if is_tgt(t) and t.x and t.z and (t.x ~= 0 or t.z ~= 0) and nt < 9 then
+				nt = nt + 1
+				local y = (t.top or 0) * 0.3048
+				if y == 0 then
+					local ok, T = pcall(require, "terrain")
+					if ok and type(T) == "table" and type(T.GetHeight) == "function" then
+						local ok2, h = pcall(T.GetHeight, t.x, t.z)
+						if ok2 and type(h) == "number" and h > -500 and h < 9000 then y = h end
+					end
+				end
+				get_param_handle("RD_TGT" .. nt .. "_X"):set(t.x); get_param_handle("RD_TGT" .. nt .. "_Y"):set(y); get_param_handle("RD_TGT" .. nt .. "_Z"):set(t.z)
+			end
+		end
+		get_param_handle("RD_TGT_N"):set(nt)
+		if nt > 0 then L("Rapid Dragon targets from the cartridge: " .. nt) end
+	end
 	if cart.tact then
 		local VO = {TOWER = true, BLDG = true, CABLE = true, STRUC = true, MOBIL = true, UNK = true}
 		local parts, nt, ng = {}, 0, 0
 		for _i, t in ipairs(cart.tact) do
-			if t.x and t.z and (t.x ~= 0 or t.z ~= 0) and #parts < 40 then
+			if t.x and t.z and (t.x ~= 0 or t.z ~= 0) and #parts < 40 and not is_tgt(t) then
 				local id = tostring(t.name or ""):upper():gsub("[^A-Z0-9]", ""):sub(1, 5)
 				local kind = t.kind
 				if kind ~= "TAZ" and kind ~= "GRP" and not VO[kind or ""] then
