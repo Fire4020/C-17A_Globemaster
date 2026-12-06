@@ -19,11 +19,12 @@ Server needs the hooks for IRCM and Cargo.
 * Detailed Flight Model
 * AI Co-Pilot, Loadmaster, Ground Crew (JESTER Inspired)
 * Cargo and Logistics System (DCS Logistics intergrated) 
-* Airdrop/CARP (Limted Functionality)
+* Airdrop - CARP, HARP, HE types
 * DTC Support (DCS DTC System)
 * Animated Crew Chief
 * Animated Loadmaster 
 * SRS Support
+* Rapid Dragon (WIP)
 
 
 ### Systems
