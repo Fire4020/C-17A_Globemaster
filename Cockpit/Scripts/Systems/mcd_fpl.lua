@@ -21,7 +21,8 @@ M.des_angle = 3.0         -- VNAV descent angle (deg)
 M.hold = nil
 M.hold_in = {crs = nil, turn = 1, mins = 1.0}   -- HOLD page entries
 M.fix = nil               -- FIX page: {name, lat, lon}
-M.da = {dep_apt = nil, dep_rwy = nil, arr_apt = nil, arr_rwy = nil, dep_dist = 5, faf_dist = 5}
+-- default DEP DIST 5 NM, FAF DIST 10 NM
+M.da = {dep_apt = nil, dep_rwy = nil, arr_apt = nil, arr_rwy = nil, dep_dist = 5, faf_dist = 10}
 M.msg = nil
 M.OPT_DEF = {auto = true, trans = 1, dist = 1.0, maxlead = 8, bank = 25, icpt = 45}
 M.opt = {}
