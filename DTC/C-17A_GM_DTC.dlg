@@ -5372,7 +5372,7 @@ dialog = {
 								["bounds"] = {
 									["h"] = 30,
 									["w"] = 70,
-									["x"] = 144,
+									["x"] = 214,
 									["y"] = 3,
 								},
 								["enabled"] = true,
@@ -5422,6 +5422,28 @@ dialog = {
 								["enabled"] = true,
 								["state"] = false,
 								["text"] = "TACTICAL",
+								["tooltip"] = "",
+								["visible"] = true,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "tabGroupItemSkin_DTC",
+								},
+							},
+							["type"] = "TabGroupItem",
+						},
+						["TGI_WPN"] = {
+							["params"] = {
+								["bounds"] = {
+									["h"] = 30,
+									["w"] = 70,
+									["x"] = 144,
+									["y"] = 3,
+								},
+								["enabled"] = true,
+								["state"] = false,
+								["text"] = "RD TGT",
 								["tooltip"] = "",
 								["visible"] = true,
 								["zindex"] = 0,
@@ -7931,6 +7953,57 @@ dialog = {
 						["pTACT"] = {
 							["children"] = {
 								["sTACT_blank"] = {
+									["params"] = {
+										["angle"] = 0,
+										["bounds"] = {
+											["h"] = 20,
+											["w"] = 10,
+											["x"] = 15,
+											["y"] = 5,
+										},
+										["enabled"] = true,
+										["pivotPoint"] = {
+											["x"] = 0,
+											["y"] = 0,
+										},
+										["text"] = "",
+										["tooltip"] = "",
+										["visible"] = true,
+										["zindex"] = 0,
+									},
+									["skin"] = {
+										["params"] = {
+											["name"] = "staticSkin",
+										},
+									},
+									["type"] = "Static",
+								},
+							},
+							["params"] = {
+								["bounds"] = {
+									["h"] = 770,
+									["w"] = 500,
+									["x"] = 0,
+									["y"] = 30,
+								},
+								["enabled"] = true,
+								["layout"] = {
+								},
+								["text"] = "panel0",
+								["tooltip"] = "",
+								["visible"] = false,
+								["zindex"] = 0,
+							},
+							["skin"] = {
+								["params"] = {
+									["name"] = "panelSkin",
+								},
+							},
+							["type"] = "Panel",
+						},
+						["pWPN"] = {
+							["children"] = {
+								["sWPN_blank"] = {
 									["params"] = {
 										["angle"] = 0,
 										["bounds"] = {
