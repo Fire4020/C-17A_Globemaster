@@ -128,6 +128,48 @@ dialog = {
 					},
 					["type"] = "ComboList",
 				},
+				["HeadBobLabel"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 200,
+							["x"] = 50,
+							["y"] = 160,
+						},
+						["enabled"] = true,
+						["text"] = "$HEAD_BOB",
+						["tooltip"] = "",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "staticOptionsCaptionSkin",
+						},
+					},
+					["type"] = "Static",
+				},
+				["HeadBobComboList"] = {
+					["params"] = {
+						["bounds"] = {
+							["h"] = 25,
+							["w"] = 300,
+							["x"] = 250,
+							["y"] = 160,
+						},
+						["enabled"] = true,
+						["text"] = "",
+						["tooltip"] = "How much the walking loadmaster's view bobs with his steps",
+						["visible"] = true,
+						["zindex"] = 0,
+					},
+					["skin"] = {
+						["params"] = {
+							["name"] = "comboListSkin_options",
+						},
+					},
+					["type"] = "ComboList",
+				},
 				["PaperHeadSelectComboList"] = {
 					["params"] = {
 						["bounds"] = {
