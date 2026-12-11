@@ -1,4 +1,6 @@
 -- helpers (brain only)
+
+-- helpers
 local function status()
 	local p = phase()
 	if p == "COLD AND DARK" then return "status_dark"
@@ -24,7 +26,7 @@ page "MAIN MENU" {
 	item "NAV"        { icon = "compass",   page = "NAV" },
 	item "CARGO"      { icon = "cargo",   page = "CARGO" },
 	item "ENGINES"    { icon = "engine",    select = "engines_report",
-	                    show = function() return on("BATTERY") and on("DC_POWER") end },
+	                    show = function() return on("BATTERY") and on("DC_POWER") end },   -- only with the battery and DC power on
 	item "GROUND CREW"       { icon = "chat",   page = "GROUND" },
 }
 
@@ -79,7 +81,7 @@ page "LIGHTS" {
 	back(),
 }
 
--- his NAV SELECT knob on the AFCS panel (tasks/reports.lua)
+-- his NAV SELECT knob on the AFCS panel
 page "NAV" {
     title  = "MY NAV SELECT",
 	item "MSN"       { icon = "compass", select = "nav_to_msn" },
@@ -91,10 +93,11 @@ page "NAV" {
 page "CARGO" {
     header = "LOADMASTER",
     title  = "CARGO",
-	-- one_of means the slot in the wheel is shared with these options
 	one_of {
 		item "Lower Ramp"     { icon = "cargo", select = "loadmaster_ramp_down",     show = function() return not on("RAMP") end},
 		item "Raise Ramp"    { icon = "cargo",  select = "loadmaster_ramp_up",  show = function() return on("RAMP") end},
 	},
+	item "Rig Drop"      { icon = "cargo", select = "loadmaster_rig_drop",  show = function() return not on("LM_RIGGED") end},
+	item "Secure Cargo"  { icon = "cargo", select = "loadmaster_secure" },
 	back(),
 }

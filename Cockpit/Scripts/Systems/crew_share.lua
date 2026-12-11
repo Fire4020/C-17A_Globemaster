@@ -1,11 +1,11 @@
 local M = {}
 
-local PERIOD = 0.25        -- s between looks at the state (owner)
+local PERIOD = 0.25   -- s between looks at the state (owner)
 local HOLD   = 1.0
-local MAX    = 60000
+local MAX    = 60000   -- bytes a channel may hold (EFM crew::TEXT_MAX)
 
 local p_follow = get_param_handle("C17_CREW_FOLLOW")   -- 1: another seat's PC owns the aircraft
-local p_peers  = get_param_handle("C17_CREW_PEERS")    -- other seats connected (-1: not known)
+local p_peers  = get_param_handle("C17_CREW_PEERS")   -- other seats connected (-1: not known)
 
 local function now()
 	if get_absolute_model_time then
@@ -29,7 +29,6 @@ local function write(v, out, depth)
 		out[#out + 1] = v and "t" or "f"
 	elseif tv == "table" and depth < 12 then
 		out[#out + 1] = "{"
-		-- in a fixed order, so the same state always makes the same text
 		local keys = {}
 		for k, x in pairs(v) do
 			local tk, tx = type(k), type(x)
@@ -97,7 +96,6 @@ function M.from_text(s)
 	return v
 end
 
--- helpers for the take-over functions
 function M.assign(dst, src, keep)
 	if type(dst) ~= "table" or type(src) ~= "table" then return end
 	for k, v in pairs(dst) do
@@ -115,7 +113,7 @@ function M.assign(dst, src, keep)
 		end
 	end
 end
--- only the keys src has are taken (dst keeps the rest)
+-- only the keys src has are taken
 function M.merge(dst, src)
 	if type(dst) ~= "table" or type(src) ~= "table" then return end
 	for k, v in pairs(src) do
@@ -144,7 +142,7 @@ function M.pick(src, keys)
 	for _i, k in ipairs(keys) do t[k] = src[k] end
 	return t
 end
--- a copy without some keys (for the state function)
+-- a copy without some keys
 function M.without(t, skip)
 	local c = {}
 	for k, v in pairs(t) do if not skip[k] then c[k] = v end end
@@ -237,7 +235,7 @@ function M.update()
 					c.tx:set(text)
 				end
 			elseif peers == 0 then
-				c.sent = nil
+				c.sent = nil   -- alone: the next seat to connect gets it fresh
 			end
 		end
 	end

@@ -10,6 +10,7 @@ local MFD_CONNECTORS = {
 	[4] = {"MFD_4_Center", "MFD_4_Bottom", "MFD_4_Right"},
 }
 
+-- false = run without your cockpit EDM
 local CUSTOM_COCKPIT = true
 
 local DISPLAY_ON = {
@@ -23,8 +24,9 @@ local DISPLAY_ON = {
 	TOTAL_FUEL = true,
 	AFCS_PANEL = true,
 	MWS = true,
-	CMDS = true,
+	CMDS = true,   -- CMDS Control Display Unit (CMDS_* connectors)
 	LDG_ALT = true,
+	LM = true,
 }
 
 MainPanel = {"ccMainPanel", LockOn_Options.script_path .. "mainpanel_init.lua"}
@@ -62,6 +64,7 @@ creators[devices.PRESSURIZATION] = {"avLuaDevice", LockOn_Options.script_path ..
 creators[devices.LIGHTS]         = {"avLuaDevice", LockOn_Options.script_path .. "Systems/lights.lua"}
 creators[devices.WALK]           = {"avLuaDevice", LockOn_Options.script_path .. "Systems/walk.lua"}
 creators[devices.ADS]            = {"avLuaDevice", LockOn_Options.script_path .. "Systems/ads_panel.lua"}
+creators[devices.LOADMASTER]     = {"avLuaDevice", LockOn_Options.script_path .. "Systems/loadmaster.lua"}
 creators[devices.NVG]            = {"avNightVisionGoggles"}
 local USE_ED_MLWS = true
 if USE_ED_MLWS then
@@ -81,7 +84,7 @@ creators[devices.MFD_2]       = {"avLuaDevice", LockOn_Options.script_path .. "S
 creators[devices.MFD_3]       = {"avLuaDevice", LockOn_Options.script_path .. "Systems/mfd3_device.lua"}
 creators[devices.MFD_4]       = {"avLuaDevice", LockOn_Options.script_path .. "Systems/mfd4_device.lua"}
 
--- Kneeboard (ED's standard one)
+-- Kneeboard
 dofile(LockOn_Options.common_script_path .. "KNEEBOARD/declare_kneeboard_device.lua")
 
 local CREW_SYNC_ON = true
@@ -105,6 +108,7 @@ if CUSTOM_COCKPIT and DISPLAY_ON.MFD then
 			},
 		}
 	end
+	-- each MFD has its own device
 	local devs = {devices.MFD_1, devices.MFD_2, devices.MFD_3, devices.MFD_4}
 	for n = 1, 4 do
 		if MFD_CONNECTORS[n] then mfd(n, devs[n]) end
@@ -130,7 +134,7 @@ if CUSTOM_COCKPIT and DISPLAY_ON.WACS then
 		{"WACS_LEFT_CENTER",   "WACS_LEFT_BOTTOM",   "WACS_LEFT_RIGHT"},
 		{"WACS_MIDDLE_CENTER", "WACS_MIDDLE_BOTTOM", "WACS_MIDDLE_RIGHT"},
 		{"WACS_RIGHT_CENTER",  "WACS_RIGHT_BOTTOM",  "WACS_RIGHT_RIGHT"},
-		{"WAP_QUEUE_CENTER",   "WAP_QUEUE_BOTTOM",   "WAP_QUEUE_RIGHT"},    -- 4: cue display
+		{"WAP_QUEUE_CENTER",   "WAP_QUEUE_BOTTOM",   "WAP_QUEUE_RIGHT"},   -- 4: cue display
 	}
 	for i, connectors in ipairs(WACS_WINDOWS) do
 		indicators[#indicators + 1] = {
@@ -310,3 +314,22 @@ indicators[#indicators + 1] = {
 	"ccIndicator",
 	LockOn_Options.script_path .. "Paper/indicator/init_paper_overlay.lua",
 }
+
+if CUSTOM_COCKPIT and DISPLAY_ON.LM then
+	for _, d in ipairs({
+		{"LM/indicator/init_lm_annunciators.lua", "DISPLAY_LM_FWD_CONTR_Annunciators"},
+		{"LM/indicator/init_lm_ads_locks.lua",    "DISPLAY_LM_FWD_CONTR_ADS_Lock_Status"},
+		{"LM/indicator/init_lm_pallet_pos.lua",   "DISPLAY_LM_FWD_CONTR_Logistic_Pallet_Pos"},
+		{"LM/indicator/init_lm_bit.lua",          "DISPLAY_LM_BITPANEL"},
+	}) do
+		indicators[#indicators + 1] = {
+			"ccIndicator",
+			LockOn_Options.script_path .. d[1],
+			devices.LOADMASTER,
+			{
+				{d[2] .. "_CENTER", d[2] .. "_BOTTOM", d[2] .. "_RIGHT"},
+				{sx_l = 0, sy_l = 0, sz_l = 0, sh = 0, sw = 0},
+			},
+		}
+	end
+end

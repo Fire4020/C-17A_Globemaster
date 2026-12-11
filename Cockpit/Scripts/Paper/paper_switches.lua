@@ -1,13 +1,16 @@
 -- Switches Paperweight may work, by name
 PAPER_SWITCHES = {
+	-- copilot MFD POWER knobs: -1 OFF, 0 NIGHT, 1 DAY
 	MFD_3_POWER = {dev = devices.MFD_3, cmd = device_commands.Button_117},
 	MFD_4_POWER = {dev = devices.MFD_4, cmd = device_commands.Button_123},
-	-- IRU 3 / 4 knobs: 0 OFF, 1 ON (Systems/irs.lua)
+	-- IRU 3 / 4 knobs: 0 OFF, 1 ON
 	IRU_3 = {dev = devices.IRS, cmd = device_commands.Button_3},
 	IRU_4 = {dev = devices.IRS, cmd = device_commands.Button_4},
 	NAV_SEL_L = {dev = devices.AFCSCP, cmd = device_commands.Button_23, scale = 0.2},
 	NAV_SEL_R = {dev = devices.AFCSCP, cmd = device_commands.Button_24, scale = 0.2},
 	RAMP_TOGGLE = {action = 71, dev = devices.CARGO_RAMP, cmd = 71},
+	LM_RIG    = {dev = devices.LOADMASTER, cmd = device_commands.Button_95},
+	LM_SECURE = {dev = devices.LOADMASTER, cmd = device_commands.Button_96},
 	CHOCKS_PLACE  = {dev = devices.GROUND_CREW, cmd = global_commands.CHOCKS_PLACE},
 	CHOCKS_REMOVE = {dev = devices.GROUND_CREW, cmd = global_commands.CHOCKS_REMOVE},
 	COVERS_PLACE  = {dev = devices.GROUND_CREW, cmd = global_commands.COVERS_PLACE},

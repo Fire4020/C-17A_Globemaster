@@ -12,7 +12,7 @@ function A.rv(ad, key)
 	if ad and ad[key] ~= nil then return ad[key] end
 	return A.ROUTE_DEF[key]
 end
--- is waypoint w an IP (by its type, or a name starting IP)
+-- is waypoint w an IP
 function A.is_ip(w)
 	if not w then return false end
 	if w.typ == "IP" then return true end
@@ -24,11 +24,11 @@ function A.symbol(w)
 	if A.is_ip(w) then return 1 end
 	return 0
 end
-A.HARP_LEAD = 60                                                    -- s of green light before a HARP
+A.HARP_LEAD = 60   -- s of green light before a HARP
 A.SLOW_DECEL = 0.9
 local ALERTS = {1800, 1200, 600, 360, 60, 30, 10, 4, 3, 2, 1}   -- s to go: a tone each (Fig 1-207)
 local TONE_LEAD = 0.95
-local DONE_S = 8                                                   -- symbols stay after red light
+local DONE_S = 8   -- symbols stay after red light
 
 local D2R = math.pi / 180
 local st = {state = 0, tone = 0, green_n = 0, red_n = 0, t_phase = 0, tgo_prev = nil, key = nil}
@@ -46,31 +46,29 @@ function A.settings(w)
 	if not w then return nil end
 	return w.ad
 end
--- the value used for a setting: the entry, else the load's default
 function A.value(ad, key)
 	if ad and ad[key] ~= nil then return ad[key] end
 	return A.LOADS[(ad and ad.load) or 1][key]
 end
 
--- live wind (m/s, x north z east, toward where it blows) and TAS
+-- live wind and TAS
 local function live_wind()
 	local vx, _vy, vz = sensor("getSelfVelocity")
 	if type(vx) == "table" then vx, vz = vx.x or vx[1], vx.z or vx[3] end
 	vx, vz = vx or 0, vz or 0
 	local tas = sensor("getTrueAirSpeed") or 0
-	local th = 2 * math.pi - (sensor("getHeading") or 0)        -- true heading (getHeading counts ccw)
+	local th = 2 * math.pi - (sensor("getHeading") or 0)   -- true heading (getHeading counts ccw)
 	return vx - tas * math.cos(th), vz - tas * math.sin(th), tas, vx, vz
 end
 A.live_wind = live_wind
 
--- CARGO BALLISTICS
 local G = 9.80665
 local NO_CHUTE = {{0, 0, 0}, {1, 7, 69}, {2, 23, 138}, {3, 46, 200}, {4, 81, 269}, {5, 124, 337}, {6, 176, 405},
 	{7, 286, 467}, {8, 438, 511}, {9, 701, 537}, {10, 1057, 574}, {11, 1426, 609}, {12, 1846, 634}, {13, 2179, 647},
 	{14, 2474, 658}, {15, 2782, 669}, {16, 3180, 678}, {17, 3558, 680}, {18, 3908, 678}, {19, 4301, 676}, {19.5, 4546, 675}}
 local WIND_PART = {[0] = 0, [1] = 0.025}
-local CARGO_TYPICAL = {[2] = {kg = 3800, kind = 1, can = 4, delay = 1.0, body = 1},     -- HE
-                       [3] = {kg = 400,  kind = 1, can = 1, delay = 1.0, body = 0}}     -- CDS
+local CARGO_TYPICAL = {[2] = {kg = 3800, kind = 1, can = 4, delay = 1.0, body = 1},   -- HE
+                       [3] = {kg = 400,  kind = 1, can = 1, delay = 1.0, body = 0}}   -- CDS
 local function density(alt_m) return math.max(0.2, 1 - 2.25577e-5 * alt_m) ^ 4.2559 end
 local function free_fall(body, v0, t, ground, kg)
 	if t <= 0 then return 0, 0, v0, 0, 0 end
@@ -90,6 +88,7 @@ local function free_fall(body, v0, t, ground, kg)
 	end
 	return x, y, vx, vy, t
 end
+-- the load the release point is for
 function A.cargo(ad)
 	local function p(n) return tonumber(get_param_handle(n):get()) or 0 end
 	if p("AD_CARGO_N") > 0.5 and p("AD_CARGO_KG") > 1 then
@@ -101,7 +100,7 @@ function A.cargo(ad)
 end
 function A.cargo_fall(c, h_m, gs, elev_m)
 	h_m = math.max(0, h_m)
-	if c.kind == 3 or (c.can or 0) < 1 then                       -- no chute: the recorded fall
+	if c.kind == 3 or (c.can or 0) < 1 then   -- no chute: the recorded fall
 		local v0, T = math.max(0, gs - 14), NO_CHUTE
 		for i = 2, #T do
 			if h_m <= T[i][2] then
@@ -128,7 +127,6 @@ function A.cargo_fall(c, h_m, gs, elev_m)
 	return fwd, delay + 1 + under, under + 0.5, WIND_PART[body]
 end
 
--- time for the load to reach its exit (s), and the exit's station
 function A.exit_time(ad)
 	local L = A.LOADS[ad.load or 1]
 	local ex = ((ad.load or 1) == 1) and (ad.exit or L.exit) or 2
@@ -143,7 +141,7 @@ function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
 	local cargo = (ad.load or 1) ~= 1 and not (ad.ftt or ad.vd or ad.tfc or ad.rof)   -- HE / CDS, by the measured fall
 	if ad.mode == 2 and not cargo then return px, pz, 0, 0, 0 end   -- personnel HARP: the waypoint itself
 	local wx, wz, tas = live_wind()
-	if ad.wdir and ad.wspd then                                   -- DZ WIND entered (from, magnetic)
+	if ad.wdir and ad.wspd then   -- DZ WIND entered (from, magnetic)
 		local to = (ad.wdir - (mv or 0) + 180) * D2R
 		local s = ad.wspd / 1.943844
 		wx, wz = s * math.cos(to), s * math.sin(to)
@@ -176,14 +174,15 @@ function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
 	local ftt, tfc, vd, rof = A.value(ad, "ftt"), A.value(ad, "tfc"), A.value(ad, "vd"), A.value(ad, "rof")
 	local ttf = tfc + math.max(0, a_ft - vd) / math.max(rof, 1)
 	local tex, efs = A.exit_time(ad)
-	local ft = tas * (ftt + tex) - (efs - REF_FS) * 0.0254      -- forward travel + getting to the exit
+	local ft = tas * (ftt + tex) - (efs - REF_FS) * 0.0254   -- forward travel + getting to the exit
 	local drx, drz = wx * ttf, wz * ttf
 	local cx, cz = px - dirx * ft - drx, pz - dirz * ft - drz
 	local along = ft + (drx * dirx + drz * dirz)
-	local lat = drx * dirz - drz * dirx
+	local lat = drx * dirz - drz * dirx   -- -(drift . right), right = (-dz, dx)
 	return cx, cz, along, lat, ttf, ft, math.sqrt(drx * drx + drz * drz), tex
 end
 
+-- ctx: rt , active , xz , dt , ad , mv
 function A.update(out, ctx)
 	local rt, act = ctx.rt or {}, ctx.active or 1
 	local pi_i, ad
@@ -198,6 +197,7 @@ function A.update(out, ctx)
 	end
 	if not pi_i then
 		st.state = 0; st.key = nil
+		out("AD_HAS_DROP", 0)
 		out("AD_ON", 0); out("AD_STATE", 0); out("AD_GREEN", 0); out("AD_RED", 0); out("AD_MAP_ON", 0)
 		out("AD_PI_ON", 0)
 		out("AD_SLOW_ON", 0)
@@ -208,7 +208,7 @@ function A.update(out, ctx)
 	for i = pi_i - 1, 1, -1 do
 		if A.is_ip(rt[i]) then ip_i = i; break end
 		local s = A.settings(rt[i])
-		if s and (s.mode or 0) > 0 then break end                 -- not past the drop before it
+		if s and (s.mode or 0) > 0 then break end   -- not past the drop before it
 	end
 	local IP = rt[ip_i]
 	local key = tostring(pi_i) .. tostring(PI.lat) .. tostring(PI.lon) .. tostring(IP and IP.lat)
@@ -218,7 +218,7 @@ function A.update(out, ctx)
 	local ix, iz
 	if IP then ix, iz = ctx.xz(IP.lat, IP.lon) else ix, iz = px - 1000, pz end
 	local dx, dz
-	if ad.crs then                                                -- DZ CRS entered (magnetic)
+	if ad.crs then   -- DZ CRS entered (magnetic)
 		local t = (ad.crs - (ctx.mv or 0)) * D2R
 		dx, dz = math.cos(t), math.sin(t)
 	else
@@ -237,7 +237,7 @@ function A.update(out, ctx)
 		local v_drop = ad.spd or L.spd
 		local v_from = (ip_i >= 1 and rt[ip_i - 1] and (rt[ip_i - 1].spd or 0) > 0) and rt[ip_i - 1].spd or 250
 		v_from = math.max(v_from, v_drop)
-		local tas_k = 1 + 0.02 * math.max(0, (PI.alt or 0)) / 1000             -- KCAS -> TAS, roughly
+		local tas_k = 1 + 0.02 * math.max(0, (PI.alt or 0)) / 1000   -- KCAS -> TAS, roughly
 		local decel_s = (v_from - v_drop) / A.SLOW_DECEL
 		local d = (v_drop * ((L.walk and 60) or 10) + (v_from + v_drop) / 2 * decel_s) * tas_k / 3600 * 1852
 		-- walk back: CARP -> IP -> the waypoints before it
@@ -251,7 +251,7 @@ function A.update(out, ctx)
 			local lx, lz = b[1] - a[1], b[2] - a[2]
 			local len = math.sqrt(lx * lx + lz * lz)
 			if len > 1 then
-				ux, uz = -lx / len, -lz / len                              -- forward along the route
+				ux, uz = -lx / len, -lz / len   -- forward along the route
 				if d <= len then sx, sz = a[1] + lx * d / len, a[2] + lz * d / len; break end
 				d = d - len
 			end
@@ -265,17 +265,18 @@ function A.update(out, ctx)
 		return
 	end
 
+	-- where the aircraft is
 	local ox, _oy, oz = sensor("getSelfCoordinates")
 	ox, oz = ox or 0, oz or 0
 	local _wx, _wz, _tas, vx, vz = live_wind()
 	local gs = math.max(math.sqrt(vx * vx + vz * vz), 20)
-	local s_ip = (ox - ix) * dx + (oz - iz) * dz                  -- m past the IP
-	local s_c = (ox - cx) * dx + (oz - cz) * dz                   -- m past the release point
-	local lead = per_harp and A.HARP_LEAD or 0
+	local s_ip = (ox - ix) * dx + (oz - iz) * dz   -- m past the IP
+	local s_c = (ox - cx) * dx + (oz - cz) * dz   -- m past the release point
+	local lead = per_harp and A.HARP_LEAD or 0   -- green light this long before it (personnel HARP)
 	local tgo = -s_c / gs - lead
 	local green_s = A.value(ad, "green")
 
-	local along_trk = (vx * dx + vz * dz) / gs                     -- cos of track vs drop track
+	local along_trk = (vx * dx + vz * dz) / gs   -- cos of track vs drop track
 	if st.state == 1 and act >= pi_i and s_ip > -1000 and along_trk > 0.5 then st.state = 2 end
 	if st.state == 2 then
 		if st.tgo_prev then
@@ -289,7 +290,7 @@ function A.update(out, ctx)
 		end
 	elseif st.state == 3 then
 		st.t_phase = st.t_phase + (ctx.dt or 0.1)
-		tgo = lead + green_s - st.t_phase                         -- to the red light
+		tgo = lead + green_s - st.t_phase   -- to the red light
 		if tgo <= 0 then st.state = 4; st.t_phase = 0; st.red_n = st.red_n + 1; st.tone = st.tone + 1; st.call = 13 end
 	elseif st.state == 4 then
 		st.t_phase = st.t_phase + (ctx.dt or 0.1)
@@ -301,6 +302,7 @@ function A.update(out, ctx)
 
 	out("AD_ON", shown and 1 or 0); out("AD_STATE", shown and st.state or 0)
 	out("AD_TYPE", ad.load or 1); out("AD_MODE", ad.mode); out("AD_DECK", ad.deck or L.deck)
+	out("AD_HAS_DROP", 1)
 	out("AD_IP_X", ix); out("AD_IP_Z", iz)
 	out("AD_PI_X", px); out("AD_PI_Z", pz)
 	out("AD_CARP_X", cx); out("AD_CARP_Z", cz)

@@ -19,7 +19,6 @@ dusk_border = 0.4
 
 local controllers = LoRegisterPanelControls()
 
--- APU annunciators (lamp objects shown/hidden by visibility on these args)
 APU_AVAIL_LIGHT                = CreateGauge("parameter")
 APU_AVAIL_LIGHT.parameter_name = lamp_param("APU_AVAIL_LT")
 APU_AVAIL_LIGHT.arg_number     = 900
@@ -32,7 +31,6 @@ APU_IN_USE_LIGHT.arg_number     = 901
 APU_IN_USE_LIGHT.input          = {0.0, 1.0}
 APU_IN_USE_LIGHT.output         = {0.0, 1.0}
 
--- EMER PWR IN USE light: batteries carrying the emergency buses -> arg 920
 EMER_PWR_LIGHT                = CreateGauge("parameter")
 EMER_PWR_LIGHT.parameter_name = lamp_param("EMER_PWR_IN_USE")
 EMER_PWR_LIGHT.arg_number     = 920
@@ -53,7 +51,6 @@ BATT_BUS_OFF_LIGHT.arg_number     = 922
 BATT_BUS_OFF_LIGHT.input          = {0.0, 1.0}
 BATT_BUS_OFF_LIGHT.output         = {0.0, 1.0}
 
--- BUS TIE 1 / 2: button position (in = 1), flow bar and DISAG lights
 do
 	local function gauge(param, arg)
 		local g          = CreateGauge("parameter")
@@ -76,7 +73,7 @@ do
 	gauge("EXT_PWR_IN_USE",  1050)
 	gauge("AIR_MANF_FAIL_R", 1051)
 	gauge("AIR_MANF_FAIL_L", 1052)
-	-- air conditioning controls (Systems/air_system.lua)
+	-- air conditioning controls
 	gauge("AIR_PACK_FLOW_L",     1053)
 	gauge("AIR_PACK_DISAG_L",    1054)
 	gauge("AIR_PACK_FLOW_R",     1055)
@@ -86,8 +83,8 @@ do
 	gauge("AIR_REMOTE_TEMP_OFF", 1059)
 	gauge("AIR_COMPT_FLOW_OFF",  1060)
 	gauge("AIR_HI_FLOW_ON",      1061)
-	gauge("AIR_AV_COOL_OPEN",    1106)
-	-- Fuel Inert panel (Systems/obiggs.lua)
+	gauge("AIR_AV_COOL_OPEN",    1106)   -- AVIONICS COOL ORIDE switchlight (Korry.202)
+	-- Fuel Inert panel
 	gauge("OBIGGS_TANK_PRESS",   1099)
 	gauge("OBIGGS_L_OFF",        1100)
 	gauge("OBIGGS_L_FAIL",       1101)
@@ -147,13 +144,14 @@ do
 		gauge("ER_PUMP_" .. name .. "_ON",  997 + 2 * i)
 		gauge("ER_PUMP_" .. name .. "_LOW", 998 + 2 * i)
 	end
+	-- fuel manifold switchlights , args 1007-1032
 	for n = 1, 4 do
 		gauge("FUEL_XFEED_" .. n .. "_DISAG", 1005 + 2 * n)   -- 1007, 1009, 1011, 1013
-		gauge("FUEL_XFEED_" .. n .. "_FLOW",  1006 + 2 * n)
-		gauge("FUEL_FILL_" .. n .. "_FLOW",   1013 + 2 * n)
-		gauge("FUEL_FILL_" .. n .. "_OPEN",   1014 + 2 * n)
-		gauge("FUEL_XFER_" .. n .. "_FLOW",   1021 + 2 * n)
-		gauge("FUEL_XFER_" .. n .. "_LOW",    1022 + 2 * n)
+		gauge("FUEL_XFEED_" .. n .. "_FLOW",  1006 + 2 * n)   -- 1008 ..
+		gauge("FUEL_FILL_" .. n .. "_FLOW",   1013 + 2 * n)   -- 1015 ..
+		gauge("FUEL_FILL_" .. n .. "_OPEN",   1014 + 2 * n)   -- 1016 ..
+		gauge("FUEL_XFER_" .. n .. "_FLOW",   1021 + 2 * n)   -- 1023 ..
+		gauge("FUEL_XFER_" .. n .. "_LOW",    1022 + 2 * n)   -- 1024 ..
 	end
 	gauge("FUEL_SEP_DISAG", 1031)
 	gauge("FUEL_SEP_FLOW",  1032)
@@ -172,7 +170,6 @@ do
 	gauge("FUEL_DUMP_OPEN",        1145)
 end
 
--- Fire detector push buttons: position, stays IN while the detector is ON
 for i = 1, 10 do
 	local g          = CreateGauge("parameter")
 	g.parameter_name = lamp_param("SW_FIRE_DET_" .. i)
@@ -181,7 +178,6 @@ for i = 1, 10 do
 	g.output         = {0.0, 1.0}
 end
 
--- Fire detector OFF lights (in each fire detector push button)
 for i = 1, 10 do
 	local g          = CreateGauge("parameter")
 	g.parameter_name = lamp_param("FIRE_DET_OFF_" .. i)
@@ -196,7 +192,6 @@ SMOKE_TEST_LIGHTS.arg_number     = 909
 SMOKE_TEST_LIGHTS.input          = {0.0, 1.0}
 SMOKE_TEST_LIGHTS.output         = {0.0, 1.0}
 
--- ENGINE START buttons: 1 = held in (pops out at 51 % N2) -> args 110-113
 for n = 1, 4 do
 	local g          = CreateGauge("parameter")
 	g.parameter_name = lamp_param("ENG_START_SW_" .. n)
@@ -214,13 +209,12 @@ for _, l in ipairs({{"APU_BLEED_FLOW", 946}, {"APU_BLEED_DISAG", 947}}) do
 	g.output         = {0.0, 1.0}
 end
 
--- ENG 1-4 BLEED AIR + ISOL lamps
 do
 	local lamps = {{"BLEED_ISOL_DISAG", 948}, {"BLEED_ISOL_FLOW", 949},
 	               {"AC_XTIE_TIED", 962}, {"DC_XTIE_TIED", 963},
-	               {"DC_TIE_L_FLOW", 951}, {"DC_TIE_R_FLOW", 960},  -- DC TIE L / R flow bars
-	               {"APU_BLEED_FLOW", 974}}                         -- APU BLEED FLOW (model has it on 974)
-	for n = 1, 4 do
+	               {"DC_TIE_L_FLOW", 951}, {"DC_TIE_R_FLOW", 960},   -- DC TIE L / R flow bars
+	               {"APU_BLEED_FLOW", 974}}   -- APU BLEED FLOW (model has it on 974)
+	for n = 1, 4 do   -- generator switchlights: FLOW 952.., OFF 953..
 		lamps[#lamps + 1] = {"GEN_FLOW_" .. n, 950 + 2 * n}
 		lamps[#lamps + 1] = {"GEN_OFF_" .. n,  951 + 2 * n}
 	end
@@ -237,7 +231,6 @@ do
 	end
 end
 
--- MASTER CAUTION / MASTER WARNING lights -> args 104 / 105
 MASTER_CAUTION_LIGHT                = CreateGauge("parameter")
 MASTER_CAUTION_LIGHT.parameter_name = lamp_param("MASTER_CAUTION")
 MASTER_CAUTION_LIGHT.arg_number     = 104
@@ -287,7 +280,6 @@ for i, name in ipairs({"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW"}) do
 	g.input          = {0.0, 1.0}
 	g.output         = {0.0, 1.0}
 end
--- FCS Actuator panel PREFLT switchlight legends (Systems/fcs_actr.lua)
 for i, name in ipairs({"SCEFC_TEST", "SCEFC_FAIL", "FCC_TEST", "FCC_FAIL"}) do
 	local g          = CreateGauge("parameter")
 	g.parameter_name = lamp_param("FCS_" .. name)
@@ -295,9 +287,8 @@ for i, name in ipairs({"SCEFC_TEST", "SCEFC_FAIL", "FCC_TEST", "FCC_FAIL"}) do
 	g.input          = {0.0, 1.0}
 	g.output         = {0.0, 1.0}
 end
--- ===== Needles =====
 local function needle_gauge(param, arg, keys, dial)
-	local function arg_at(deg)                      -- angle -> argument, through the action's keys
+	local function arg_at(deg)   -- angle -> argument, through the action's keys
 		for i = 2, #keys do
 			local a, b = keys[i - 1], keys[i]
 			if deg <= b[1] or i == #keys then
@@ -308,24 +299,22 @@ local function needle_gauge(param, arg, keys, dial)
 	local g          = CreateGauge("parameter")
 	g.parameter_name = param
 	g.arg_number     = arg
-	-- (a gauge is userdata: its fields can be set but not read, so the tables are built first)
 	local inp, outp = {}, {}
 	for i, d in ipairs(dial) do inp[i] = d[1]; outp[i] = arg_at(d[2]) end
 	g.input, g.output = inp, outp
 end
--- cabin differential pressure, psi (arg 501: 340 deg; OFF at the first key, 0 psi 30 deg on)
+-- cabin differential pressure, psi
 needle_gauge("PRESS_DP", 501, {{0, 0}, {125, 0.3}, {240, 0.6}, {340, 1}},
 	{{0, 30}, {0.5, 57}, {1, 85}, {10, 340}})
--- cabin altitude, ft (arg 502: 320 deg; OFF at the first key)
+-- cabin altitude, ft
 needle_gauge("PRESS_CABIN_ALT", 502, {{0, 0}, {115, 0.3}, {225, 0.6}, {320, 1}},
 	{{-1000, 30}, {0, 50}, {1000, 70}, {2000, 95}, {4000, 135}, {6000, 170}, {8000, 210},
 	 {10000, 245}, {20000, 280}, {30000, 302}, {40000, 320}})
--- cabin rate of climb, fpm (arg 503: -1 .. +1 = 135 deg down .. 135 deg up; + taken as UP)
+-- cabin rate of climb, fpm
 needle_gauge("PRESS_CABIN_RATE", 503, {{-135, -1}, {0, 0}, {135, 1}},
 	{{-6000, -135}, {-2000, -90}, {-1000, -45}, {0, 0}, {1000, 45}, {2000, 90}, {6000, 135}})
--- outflow valve position indicator (arg 500: -1 .. +1 over 180 deg; +1 taken as OPEN)
+-- outflow valve position indicator
 needle_gauge("PRESS_OUTFLOW_IND", 500, {{0, -1}, {180, 1}}, {{0, 0}, {1, 180}})
--- flap position indicator, L / R needles (args 504 / 505)
 needle_gauge("FLAPS_POS", 504, {{0, 0}, {175, 1}}, {{0, 0}, {1, 175}})
 needle_gauge("FLAPS_POS", 505, {{0, 0}, {175, 1}}, {{0, 0}, {1, 175}})
 
@@ -351,7 +340,6 @@ do
 	end
 end
 
--- Cockpit lighting brightness: emissive args, 0 dark .. 1 full
 do
 	for _, l in ipairs({{"LIGHT_OVHD_PNL", 1200}, {"LIGHT_OVHD_FLOWLINE", 1201},
 	                    {"LIGHT_OVHD_FLOOD_L", 1202}, {"LIGHT_OVHD_FLOOD_R", 1203}, {"LIGHT_OVHD_FLOOD_NVG", 1204},
@@ -392,4 +380,35 @@ do
 	g.output         = {-1.0, 1.0}
 end
 
-need_to_be_closed = true -- close Lua state after init
+do
+	local args = {}
+	for a = 1300, 1304 do args[#args + 1] = a end
+	for a = 1310, 1313 do args[#args + 1] = a end
+	for a = 1341, 1367 do args[#args + 1] = a end
+	for a = 1400, 1403 do args[#args + 1] = a end
+	for a = 1412, 1443 do args[#args + 1] = a end
+	for a = 1450, 1459 do args[#args + 1] = a end
+	-- the guarded switches : the device moves them
+	for _, a in ipairs({613, 615, 624, 633, 635, 637, 639, 641, 643, 645, 647, 649, 651, 653, 655}) do
+		local gs          = CreateGauge("parameter")
+		gs.parameter_name = "LM_GSW_" .. a
+		gs.arg_number     = a
+		gs.input          = {0.0, 1.0}
+		gs.output         = {0.0, 1.0}
+	end
+	-- the smoke detector switch : the device moves it
+	local sm          = CreateGauge("parameter")
+	sm.parameter_name = "LM_SW_616"
+	sm.arg_number     = 616
+	sm.input          = {-1.0, 1.0}
+	sm.output         = {-1.0, 1.0}
+	for _, a in ipairs(args) do
+		local g          = CreateGauge("parameter")
+		g.parameter_name = "LM_L_" .. a
+		g.arg_number     = a
+		g.input          = {0.0, 1.0}
+		g.output         = {0.0, 1.0}
+	end
+end
+
+need_to_be_closed = true   -- close Lua state after init

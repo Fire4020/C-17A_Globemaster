@@ -7,7 +7,7 @@ phrase(26, "already_on_it",     "ALREADY ON IT")
 phrase(27, "wheel_changed",     "WHEEL CHANGED - RESTART THE MISSION TO SEE IT", "SYSTEM")
 phrase(28, "script_error",      "PAPERWEIGHT SCRIPT ERROR - SEE PAPER.LOG", "SYSTEM")
 
--- STATUS (wheel.lua), by phase
+-- STATUS , by phase
 phrase(3,  "status_dark",       "COCKPIT'S DARK - BATTERY IS OFF")
 phrase(4,  "status_no_apu",     "BATTERY ON, APU NOT RUNNING")
 phrase(5,  "status_apu_up",     "APU'S UP - READY FOR ENGINE START")
@@ -22,12 +22,12 @@ phrase(15, "status_approach",   "ON APPROACH - GEAR IS DOWN")
 phrase(16, "status_no_gear",    "ON APPROACH - CHECK GEAR, IT'S NOT DOWN")
 phrase(17, "status_rollout",    "ROLLOUT - NICE ONE")
 
--- jobs (tasks/)
+-- jobs
 phrase(20, "power_up_start",    "POWER'S UP - SETTING UP MY SIDE")
 phrase(21, "power_up_done",     "RIGHT SIDE SET - MFDS ON, IRUS 3 AND 4 ALIGNING, NAV LIGHTS ON")
 phrase(22, "switch_failed",     "SWITCH DIDN'T TAKE - CHECK MY SIDE")
 
--- loadmaster: cargo ramp (tasks/loadmaster_cycleRamp.lua)
+-- loadmaster: cargo ramp
 phrase(30, "ramp_coming_down",  "RAMP COMING DOWN",        "LOADMASTER")
 phrase(31, "ramp_down",         "RAMP'S DOWN",             "LOADMASTER")
 phrase(32, "ramp_coming_up",    "RAMP COMING UP",          "LOADMASTER")
@@ -36,6 +36,22 @@ phrase(34, "ramp_stuck",        "RAMP'S NOT MOVING - CHECK IT", "LOADMASTER")
 phrase(45, "ramp_pressurized",  "NEGATIVE - CABIN'S PRESSURIZED, DEPRESSURIZE FIRST", "LOADMASTER")
 phrase(46, "ramp_too_fast",     "NEGATIVE - TOO FAST FOR THE DOOR, 250 KNOTS MAX", "LOADMASTER")
 phrase(49, "ramp_rolling",      "NEGATIVE - NOT WHILE WE'RE ROLLING", "LOADMASTER")
+-- loadmaster: rigging the drop
+phrase(110, "rig_start_cds",    "RIGGING FOR CDS",                          "LOADMASTER")
+phrase(111, "rig_start_he",     "RIGGING FOR HEAVY EQUIPMENT",              "LOADMASTER")
+phrase(112, "rig_start_pers",   "SETTING UP FOR JUMPERS",                   "LOADMASTER")
+phrase(113, "rig_done",         "DROP'S RIGGED - PANEL SET",                "LOADMASTER")
+phrase(114, "rig_no_power",     "NEGATIVE - NO POWER AT MY PANEL",          "LOADMASTER")
+phrase(115, "secure_start",     "SECURING THE CARGO",                       "LOADMASTER")
+phrase(116, "secure_done",      "CARGO'S LOCKED DOWN - PANEL SAFE",         "LOADMASTER")
+phrase(117, "rig_guess_cds",    "NO DROP IN THE PLAN - RIGGING CDS BY THE CARGO",      "LOADMASTER")
+phrase(118, "rig_guess_he",     "NO DROP IN THE PLAN - RIGGING HEAVY BY THE CARGO",    "LOADMASTER")
+phrase(119, "rig_guess_pers",   "NO DROP IN THE PLAN AND NO CARGO - SET FOR JUMPERS",  "LOADMASTER")
+phrase(120, "rig_lm_aboard",    "LOADMASTER'S ON STATION - HE'LL RIG IT")
+phrase(121, "rig_no_drogue",    "NEGATIVE - BOTH DROGUES ARE GONE",                        "LOADMASTER")
+phrase(122, "rig_no_rails",     "NEGATIVE - NO RAILS ON THE FLOOR, CAN'T DROP",            "LOADMASTER")
+phrase(123, "rig_wrong_rails",  "NEGATIVE - THE RAILS DON'T SUIT THAT DROP",               "LOADMASTER")
+phrase(124, "rig_done_group",   "DROP'S RIGGED - THAT'S THE NEXT GROUP",                   "LOADMASTER")
 
 phrase(35, "chocks_pulling", "PULLING THE CHOCKS",  "GROUND CREW")
 phrase(36, "chocks_out",     "CHOCKS ARE OUT",      "GROUND CREW")
@@ -82,7 +98,7 @@ phrase(74, "descent_done",        "DESCENT CHECKLIST COMPLETE")
 phrase(75, "before_landing_done", "BEFORE LANDING CHECKLIST COMPLETE")
 phrase(76, "after_landing_done",  "AFTER LANDING CHECKLIST COMPLETE")
 
--- lights (tasks/lights.lua)
+-- lights
 phrase(80, "landing_on",  "LANDING LIGHTS ON")
 phrase(81, "landing_off", "LANDING LIGHTS OFF")
 phrase(82, "taxi_on",     "TAXI LIGHTS ON")
@@ -92,7 +108,7 @@ phrase(85, "acol_off",    "ANTI-COLLISION LIGHTS OFF")
 phrase(86, "nav_on",      "NAV LIGHTS ON")
 phrase(87, "nav_off",     "NAV LIGHTS OFF")
 
--- ENGINES and the NAV page (tasks/reports.lua)
+-- ENGINES and the NAV page
 phrase(90, "engines_0", "NO ENGINES RUNNING")
 phrase(91, "engines_1", "ONE ENGINE RUNNING")
 phrase(92, "engines_2", "TWO ENGINES RUNNING")

@@ -1,4 +1,5 @@
 dofile(LockOn_Options.common_script_path.."elements_defs.lua")
+-- ED's common font helpers
 dofile(LockOn_Options.common_script_path.."Fonts/symbols_locale.lua")
 dofile(LockOn_Options.common_script_path.."Fonts/fonts_cmn.lua")
 dofile(LockOn_Options.common_script_path.."tools.lua")
@@ -74,9 +75,8 @@ materials["INDICATION_COMMON_AMBER"]	= {255,161,45,255}
 materials["MASK_MATERIAL_PURPLE"]		= {255, 0, 255, 30}
 materials["MASK_MATERIAL_PURPLE_2"]		= {255, 0, 255, 100}
 materials["MASK_MATERIAL_2"]			= {0, 255, 255, 30}
-textures["ARCADE"]							= {"arcade.tga",	materials["INDICATION_COMMON_RED"]}		-- Control Indicator
-textures["ARCADE_WHITE"]					= {"arcade.tga",	materials["SIMPLE_WHITE"]}				-- Control Indicator
--- FONTS
+textures["ARCADE"]							= {"arcade.tga",	materials["INDICATION_COMMON_RED"]}   -- Control Indicator
+textures["ARCADE_WHITE"]					= {"arcade.tga",	materials["SIMPLE_WHITE"]}   -- Control Indicator
 materials["cnc_amber_line"]	= {255, 165, 30, 255}
 materials["cnc_green_line"]	= {40, 230, 60, 255}
 materials["cnc_black"]		= {0, 0, 0, 255}
@@ -86,7 +86,7 @@ do
 	chars[96] = {178, 64, 128}
 	fontdescription["cnc_font"] = {
 		texture    = LockOn_Options.script_path .. "../Resources/Fonts/c17_cnc_font.dds",
-		size       = {8, 16},          -- rows, columns
+		size       = {8, 16},   -- rows, columns
 		resolution = {1024, 1024},
 		default    = {64, 128},
 		chars      = chars,
@@ -95,20 +95,20 @@ end
 fonts["cnc_amber"]			= {fontdescription["cnc_font"], 10, {255, 165, 30, 255}}
 fonts["cnc_green"]			= {fontdescription["cnc_font"], 10, {40, 230, 60, 255}}
 
--- WACS (warning and caution system)
+-- WACS
 materials["wacs_black"]		= {0, 0, 0, 255}
 do
 	local chars = {}
 	for i = 1, 95 do chars[i] = {31 + i, 64, 128} end
 	fontdescription["wacs_font"] = {
 		texture    = LockOn_Options.script_path .. "../Resources/Fonts/c17_wacs_font.dds",
-		size       = {8, 16},          -- rows, columns
+		size       = {8, 16},   -- rows, columns
 		resolution = {1024, 1024},
 		default    = {64, 128},
 		chars      = chars,
 	}
 end
--- colours from the close-up photo (cautions are this yellow-green)
+-- colours from the close-up photo
 fonts["wacs_red"]			= {fontdescription["wacs_font"], 10, {255, 75, 60, 255}}
 fonts["wacs_amber"]			= {fontdescription["wacs_font"], 10, {215, 245, 85, 255}}
 fonts["wacs_green"]			= {fontdescription["wacs_font"], 10, {110, 255, 70, 255}}
@@ -116,27 +116,27 @@ materials["wacs_led_amber"]	= {215, 245, 85, 255}
 materials["wacs_led_green"]	= {110, 255, 70, 255}
 materials["wacs_led_red"]	= {255, 75, 60, 255}
 fonts["wacs_white"]			= {fontdescription["wacs_font"], 10, {240, 240, 240, 255}}
+-- Missile Warning System control indicator
 fonts["mws_green"]			= {fontdescription["wacs_font"], 10, {120, 255, 110, 255}}
 materials["mws_bright"]		= {255, 190, 45, 255}
 materials["mws_dim"]		= {120, 88, 22, 255}
 fonts["mws_amber"]			= {fontdescription["wacs_font"], 10, {255, 190, 45, 255}}
 fonts["mws_amber_dim"]		= {fontdescription["wacs_font"], 10, {120, 88, 22, 255}}
--- MFD lines / arcs (named, as the CNC uses)
+-- MFD lines / arcs
 materials["mfd_line_white"]	= {235, 235, 235, 255}
 materials["mfd_line_green"]	= {60, 230, 70, 255}
 materials["mfd_line_amber"]	= {255, 190, 30, 255}
 materials["mfd_line_red"]	= {255, 40, 30, 255}
 materials["mfd_line_cyan"]	= {40, 170, 255, 255}
-materials["mfd_line_magenta"]	= {255, 60, 255, 255}    -- deviation diamonds (PFD / PPI SKE)
-materials["mfd_line_halfwhite"]	= {55, 55, 55, 255}
+materials["mfd_line_magenta"]	= {255, 60, 255, 255}   -- deviation diamonds (PFD / PPI SKE)
+materials["mfd_line_halfwhite"]	= {55, 55, 55, 255}   -- half-luminance white (CFG aircraft / brackets)
 materials["mfd_wxr_cell"]	= {255, 255, 255, 255}
--- Engine Standby Display (LCD): light grey digits, dimmer labels
 fonts["esd_lcd"]			= {fontdescription["wacs_font"], 10, {215, 215, 210, 255}}
 fonts["esd_lcd_dim"]		= {fontdescription["wacs_font"], 10, {170, 170, 165, 255}}
 materials["mfd_sky"]		= {20, 110, 210, 255}
 materials["mfd_ground"]		= {58, 22, 4, 255}
-materials["mfd_black"]		= {0, 0, 0, 255}         -- readout box backgrounds
--- MFD text (same font for now)
+materials["mfd_black"]		= {0, 0, 0, 255}   -- readout box backgrounds
+-- MFD text
 fonts["mfd_white"]			= {fontdescription["wacs_font"], 10, {235, 235, 235, 255}}
 fonts["mfd_green"]			= {fontdescription["wacs_font"], 10, {60, 230, 70, 255}}
 fonts["mfd_amber"]			= {fontdescription["wacs_font"], 10, {255, 190, 30, 255}}
@@ -155,7 +155,6 @@ fonts["wacs_amber_glow"]	= {fontdescription["wacs_font"], 10, {190, 220, 0, 28}}
 fonts["wacs_green_glow"]	= {fontdescription["wacs_font"], 10, {20, 220, 0, 28}}
 fonts["wacs_white_glow"]	= {fontdescription["wacs_font"], 10, {200, 200, 200, 28}}
 
--- Panel LED readouts (APU RPM/EGT, fuel quantities)
 do
 	local chars = {}
 	for i = 1, 95 do chars[i] = {31 + i, 64, 128} end
@@ -170,11 +169,36 @@ end
 fonts["seg_green"] = {fontdescription["c17_seg_font"], 10, {25, 190, 100, 255}}
 fonts["seg_grey"]  = {fontdescription["c17_seg_font"], 10, {200, 200, 200, 255}}
 fonts["afcs_lcd"]  = {fontdescription["wacs_font"], 10, {200, 200, 200, 255}}
-fonts["seg_ghost"] = {fontdescription["c17_seg_font"], 10, {4, 12, 7, 255}}       -- unlit "888" (very dim)
+fonts["seg_ghost"] = {fontdescription["c17_seg_font"], 10, {4, 12, 7, 255}}   -- unlit "888" (very dim)
+do
+	local chars = {}
+	for i = 1, 95 do chars[i] = {31 + i, 64, 128} end
+	fontdescription["wacs_font_mirror"] = {
+		texture    = LockOn_Options.script_path .. "../Resources/Fonts/c17_wacs_font_mirror.dds",
+		size       = {8, 16},
+		resolution = {1024, 1024},
+		default    = {64, 128},
+		chars      = chars,
+	}
+end
+fonts["lm_anvis_m"]			= {fontdescription["wacs_font_mirror"], 10, {110, 255, 70, 255}}
+fonts["lm_white_m"]			= {fontdescription["wacs_font_mirror"], 10, {235, 235, 235, 255}}
+fonts["lm_off_m"]			= {fontdescription["wacs_font_mirror"], 10, {28, 28, 28, 255}}
+fonts["lm_anvis"]			= {fontdescription["wacs_font"], 10, {110, 255, 70, 255}}
+materials["lm_mat_anvis"]	= {110, 255, 70, 255}
+fonts["lm_green"]			= {fontdescription["wacs_font"], 10, {40, 220, 80, 255}}
+fonts["lm_amber"]			= {fontdescription["wacs_font"], 10, {255, 176, 0, 255}}
+fonts["lm_white"]			= {fontdescription["wacs_font"], 10, {235, 235, 235, 255}}
+fonts["lm_off"]				= {fontdescription["wacs_font"], 10, {28, 28, 28, 255}}
+fonts["lm_lcd"]				= {fontdescription["wacs_font"], 10, {215, 215, 210, 255}}
+materials["lm_mat_green"]	= {40, 220, 80, 255}
+materials["lm_mat_amber"]	= {255, 176, 0, 255}
+materials["lm_mat_white"]	= {235, 235, 235, 255}
+materials["lm_mat_off"]		= {22, 22, 22, 255}
+materials["lm_mat_cell"]	= {12, 12, 12, 255}   -- the maintenance monitor's blank character cells
 
--- HUD (head-up display)
 materials["hud_green"] = {4, 255, 16, 255}
-materials["hud_mask_dbg"] = {0, 255, 0, 40}     -- debug: visible clip masks
+materials["hud_mask_dbg"] = {0, 255, 0, 40}   -- debug: visible clip masks
 do
 	local chars = {}
 	for i = 1, 95 do chars[i] = {31 + i, 64, 128} end
@@ -293,13 +317,14 @@ fontdescription["c17_hud_stroke"] = {
 		[95] = {126, "c126"},
 	},
 }
-fonts["hud_stroke"] = {fontdescription["c17_hud_stroke"], 10, {4, 255, 16, 255}}     -- = hud_green
+fonts["hud_stroke"] = {fontdescription["c17_hud_stroke"], 10, {4, 255, 16, 255}}   -- = hud_green
 
 textures["c17_hud_knt"] = {"c17_hud_knt.dds", materials["hud_green"]}
 textures["c17_hud_alt"] = {"c17_hud_alt.dds", materials["hud_green"]}
 textures["c17_hud_hdg"] = {"c17_hud_hdg.dds", materials["hud_green"]}
 textures["mfd_wxr_radar"] = {"c17_wxr_radar.dds", materials["mfd_wxr_cell"]}
 textures["mfd_wxr_radar_nd"] = {"c17_wxr_radar_nd.dds", materials["mfd_wxr_cell"]}   -- ND MAP
+-- copilot side : their own pictures
 textures["mfd_wxr_radar_r"]    = {"c17_wxr_radar_r.dds",    materials["mfd_wxr_cell"]}   -- PPI
 textures["mfd_wxr_radar_nd_r"] = {"c17_wxr_radar_nd_r.dds", materials["mfd_wxr_cell"]}   -- ND MAP
 materials["mfd_dim"] = {0, 0, 0, 21}

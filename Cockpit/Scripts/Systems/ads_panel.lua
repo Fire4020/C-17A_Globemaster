@@ -25,11 +25,19 @@ local CMD_CANOPY = 71
 
 local function powered() return get("DC_POWER") > 0.5 end
 local function airborne() return get("WOW") < 0.5 end
-local function drop_type() local t = math.floor(get("AD_TYPE") + 0.5); return (t >= 1 and t <= 3) and t or 3 end
+local function drop_type()
+	local t = math.floor(get("LM_DROP_TYPE") + 0.5)
+	if t >= 1 and t <= 3 then return t end
+	t = math.floor(get("AD_TYPE") + 0.5)
+	return (t >= 1 and t <= 3) and t or 3
+end
 local function ramp_in_position() local r = get("RAMP_STATE"); return r > 0.74 and r < 0.76 end
 local function armed()
 	if S.seq < 1 or S.released or not powered() or not airborne() or not ramp_in_position() then return false end
 	if drop_type() >= 2 and get("AD_CARGO_N") < 0.5 then return false end
+	local t = drop_type()
+	local logic = (t == 2 and S.seq >= 2) and "LM_ADS_LOGIC_2A" or ("LM_ADS_LOGIC_" .. t)
+	if get(logic) < 0.5 then return false end
 	return true
 end
 local function go_green()
@@ -75,8 +83,19 @@ function SetCommand(command, value)
 	end
 end
 
+local bkrel_seen = nil   -- LM_BACKUP_REL_N already acted on
 function update()
 	crew.update()
+	local bk = get("LM_BACKUP_REL_N")
+	if bkrel_seen == nil then bkrel_seen = bk end
+	if bk ~= bkrel_seen then
+		bkrel_seen = bk
+		if powered() and airborne() and not crew.follow() then
+			S.released = true
+			S.release_n = S.release_n + 1
+			out("ADS_RELEASE_N", S.release_n)
+		end
+	end
 	if not powered() then S.seq, S.released = 0, false end
 	if S.ramp_sw ~= 0 then
 		S.ramp_t = S.ramp_t + DT
@@ -92,6 +111,7 @@ function update()
 	S.green_was = green
 	local on = powered()
 	local t = drop_type()
+	out("ADS_DROP_TYPE", t)
 	out("ADS_MODE_MAN", S.man and 1 or 0)
 	out("ADS_SEQ", S.seq)
 	out("ADS_RAMP_SW", (S.ramp_sw ~= 0) and S.ramp_sw or (S.ramp_hand or 0))

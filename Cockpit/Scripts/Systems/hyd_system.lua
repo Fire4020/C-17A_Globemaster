@@ -6,14 +6,14 @@ local DT = 0.1
 make_default_activity(DT)
 
 local P = get_param_handle
-local PRESS_PUMP   = 4000     -- engine driven pump at idle and above
-local PRESS_N2     = 45       -- % N2 for full engine pump pressure
+local PRESS_PUMP   = 4000   -- engine driven pump at idle and above
+local PRESS_N2     = 45   -- % N2 for full engine pump pressure
 local PRESS_AUX    = 3850
 local PRESS_RAT    = 3700
 local LOW_ENG      = 3400
-local SEC_OFF      = 3850     -- the HSC turns SEC off again above this
+local SEC_OFF      = 3850   -- the HSC turns SEC off again above this
 local LOW_AUX      = 2200
-local MIN_ON_S     = 20
+local MIN_ON_S     = 20   -- a pump the HSC turned on runs at least this long
 local RAT_SPOOL_S  = 5
 local RAT_FULL_KT, RAT_STALL_KT = 130, 100
 local PREFLT_S     = 30
@@ -22,9 +22,9 @@ local TEMP_RUN_C   = 45
 local QTY_FULL     = 9.0
 local QTY_PRESS    = 0.6
 local AUX_MIN_QTY  = 0.4
-local AUX_BUS      = {2, 1, 4, 3}                       -- AUX pump n: AC generator bus (Fig 1-144)
-local QTY_LOW_WARM = {3.3, 6.4, 3.9, 3.3}
-local QTY_LOW_COLD = {1.2, 3.1, 1.2, 1.2}              --                          < 27 degC
+local AUX_BUS      = {2, 1, 4, 3}   -- AUX pump n: AC generator bus (Fig 1-144)
+local QTY_LOW_WARM = {3.3, 6.4, 3.9, 3.3}   -- HYD QTY X LOW, reservoir >= 27 degC (Fig 1-145)
+local QTY_LOW_COLD = {1.2, 3.1, 1.2, 1.2}   -- < 27 degC
 
 -- commands
 local C = device_commands
@@ -44,7 +44,7 @@ local h = {
 	sec_on = {false, false, false, false}, sec_t = {0, 0, 0, 0},
 	aux_on = {false, false, false, false}, aux_t = {0, 0, 0, 0}, aux_low_t = {0, 0, 0, 0},
 	xfer_on = false, xfer_t = 0, xfer_need_t = 0,
-	test = 0, test_t = 0,                  -- PREFLT: 0 idle, 1 running, 2 done (pass)
+	test = 0, test_t = 0,   -- PREFLT: 0 idle, 1 running, 2 done (pass)
 }
 local press, temp, qty = {0, 0, 0, 0}, {15, 15, 15, 15}, {QTY_FULL, QTY_FULL, QTY_FULL, QTY_FULL}
 
@@ -61,6 +61,9 @@ for n = 1, 4 do
 	l_aux_auto[n], l_aux_low[n] = P("HYD_AUX_AUTO_" .. n), P("HYD_AUX_LOW_" .. n)
 end
 local l_xfer_auto, l_xfer_bkup = P("HYD_XFER_AUTO"), P("HYD_XFER_BKUP")
+local p_lm_aux, p_lm_xfer = {[2] = P("LM_AUX_2_ON"), [3] = P("LM_AUX_3_ON")}, P("LM_XFER_ON")
+local p_aux_on, p_xfer_on = {}, P("HYD_XFER_ON")
+for n = 1, 4 do p_aux_on[n] = P("HYD_AUX_ON_" .. n) end
 local l_rat_ext, l_test, l_fail = P("HYD_RAT_EXT"), P("HYD_PREFLT_TEST"), P("HYD_PREFLT_FAIL")
 local p_rat_door, p_rat_only, p_valid = P("HYD_RAT_DOOR"), P("HYD_RAT_ONLY"), P("HYD_LUA_VALID")
 local p_gbus = {P("BUS_GEN_1"), P("BUS_GEN_2"), P("BUS_GEN_3"), P("BUS_GEN_4")}
@@ -75,6 +78,7 @@ local function oat_c()
 end
 local function lag(x, target, tau) return x + (target - x) * math.min(1, DT / tau) end
 
+-- the clickables this script moves itself
 local snapping = false
 local function snap(cmd, v) snapping = true; dev:performClickableAction(cmd, v, false); snapping = false end
 local function sync_switches()
@@ -101,8 +105,8 @@ function SetCommand(command, value)
 	if n then h.sec[n] = value > 0.5; return end
 	n = CMD_AUX[command]
 	if n then
-		if n == 1 or n == 4 then h.aux[n] = value > 0.5                 -- alternate action
-		elseif value > 0.5 then h.aux[n] = not h.aux[n] end              -- 2 / 3 momentary: each press toggles
+		if n == 1 or n == 4 then h.aux[n] = value > 0.5   -- alternate action
+		elseif value > 0.5 then h.aux[n] = not h.aux[n] end   -- 2 / 3 momentary: each press toggles
 		return
 	end
 	if command == CMD_XFER then h.xfer = value > 0.5
@@ -112,7 +116,7 @@ function SetCommand(command, value)
 		h.rat_sw = value > 0.5
 		if h.rat_sw and (p_bus_batt:get() > 0.5) and not h.rat_out then h.rat_out = true; h.rat_t = 0 end
 	elseif command == CMD_PREFLT and value > 0.5 then
-		if h.test ~= 0 then h.test = 0                                   -- press again: lights out
+		if h.test ~= 0 then h.test = 0   -- press again: lights out
 		elseif p_wow:get() > 0.5 and all_pumps_off() then h.test = 1; h.test_t = 0 end
 	end
 end
@@ -140,6 +144,7 @@ local function pumps()
 		local n2 = math.max(0, p_n2[n]:get())
 		eng[n] = (n2 > 5) and PRESS_PUMP * math.min(1, n2 / PRESS_N2) or 0
 		pri[n] = h.pri[n] and eng[n] or 0
+		-- SEC: on when PRI is low, off when PRI is back up
 		if not h.sec[n] then h.sec_on[n] = false
 		elseif not h.sec_on[n] and pri[n] < LOW_ENG then h.sec_on[n] = true; h.sec_t[n] = 0
 		elseif h.sec_on[n] and h.sec_t[n] >= MIN_ON_S and pri[n] > SEC_OFF then h.sec_on[n] = false end
@@ -149,23 +154,27 @@ local function pumps()
 	local e2, e3 = math.max(pri[2], sec[2]), math.max(pri[3], sec[3])
 	local need = h.xfer and (e2 < LOW_ENG or e3 < LOW_ENG)
 	h.xfer_need_t = need and (h.xfer_need_t + DT) or 0
-	if not h.xfer then h.xfer_on = false
+	if p_lm_xfer:get() > 0.5 then h.xfer_on = true; h.xfer_t = 0
+	elseif not h.xfer then h.xfer_on = false
 	elseif not h.xfer_on and h.xfer_need_t >= 1 then h.xfer_on = true; h.xfer_t = 0
 	elseif h.xfer_on and h.xfer_t >= MIN_ON_S and not need then h.xfer_on = false end
 	if h.xfer_on then
 		h.xfer_t = h.xfer_t + DT
-		if e3 >= LOW_ENG then xfer[2] = math.min(e3, 3600) end      -- driven by the other system
+		if e3 >= LOW_ENG then xfer[2] = math.min(e3, 3600) end   -- driven by the other system
 		if e2 >= LOW_ENG then xfer[3] = math.min(e2, 3600) end
 	end
 	for n = 1, 4 do
 		local before = math.max(pri[n], sec[n], xfer[n])
-		if not h.aux[n] or qty[n] < AUX_MIN_QTY then h.aux_on[n] = false
+		local lm = p_lm_aux[n] and p_lm_aux[n]:get() > 0.5   -- the loadmaster's 2 / 3 AUX PUMP button
+		if qty[n] < AUX_MIN_QTY then h.aux_on[n] = false
+		elseif lm then h.aux_on[n] = true; h.aux_t[n] = 0
+		elseif not h.aux[n] then h.aux_on[n] = false
 		elseif not h.aux_on[n] and before < LOW_ENG then h.aux_on[n] = true; h.aux_t[n] = 0
 		elseif h.aux_on[n] and h.aux_t[n] >= MIN_ON_S and before >= LOW_ENG then h.aux_on[n] = false end
 		if h.aux_on[n] then h.aux_t[n] = h.aux_t[n] + DT end
 		aux[n] = (h.aux_on[n] and p_gbus[AUX_BUS[n]]:get() > 0.5) and PRESS_AUX or 0
 	end
-	-- RAT (system 4)
+	-- RAT
 	if h.rat_out then
 		h.rat_t = h.rat_t + DT
 		local ias = p_ias:get()
@@ -213,7 +222,9 @@ function update()
 		l_aux_low[n]:set((lamp and h.aux_low_t[n] >= (ground and 30 or 2)) and 1 or 0)
 	end
 	l_xfer_auto:set((lamp and h.xfer) and 1 or 0)
-	l_xfer_bkup:set(0)
+	l_xfer_bkup:set((lamp and p_lm_xfer:get() > 0.5) and 1 or 0)
+	for n = 1, 4 do p_aux_on[n]:set((h.aux_on[n] and aux[n] > 0) and 1 or 0) end
+	p_xfer_on:set(h.xfer_on and 1 or 0)
 	l_rat_ext:set((lamp and h.rat_sw) and 1 or 0)
 	p_rat_door:set(h.rat_out and 1 or 0)
 	p_rat_only:set((rat > 0 and working == 1 and press[4] >= WORK_PSI) and 1 or 0)
