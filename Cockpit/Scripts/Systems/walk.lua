@@ -48,7 +48,7 @@ local AWAY_MIN_S = 0.6
 local SEAT = {15.24, -0.24, 1.51}
 local SEAT_TOL = {6.0, 0.9, 1.2}
 local SPOTS = {
-	{seat = 4, name = "loadmaster seat", head = SEAT, tol = SEAT_TOL, stand = {15.24, -1.691, 1.51}},
+	{seat = 4, name = "loadmaster seat", head = SEAT, tol = SEAT_TOL, stand = {15.24, -1.436, 1.51}},
 	{seat = 6, name = "extra crew seat", head = {16.922, 1.848, -0.984}, tol = {6.0, 0.5, 0.22}, stand = {16.55, 0.687, -0.70}},
 }
 local SIT_REACH = 1.0
