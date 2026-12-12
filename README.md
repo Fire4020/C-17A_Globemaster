@@ -1,4 +1,4 @@
-# C-17A Globemaster III 
+# DCS C-17A Globemaster III 
 
 The C-17A Globemaster III mod for DCS World. 
 This project aims to bring a flyable C-17A to DCS World, featuring a clickable cockpit, flight model, avionics, and supporting systems.
