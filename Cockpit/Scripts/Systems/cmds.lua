@@ -44,7 +44,7 @@ local lo_zero = {false, false, false, false}
 local load = {0, 0, 0, 0}
 local bit_t = 0                                -- BIT time left
 local was_on = false                           -- programmer powered last tick
-local next_disp = 0
+local next_disp = {flare = 0, chaff = 0}
 local launches = nil                           -- MWS_LAUNCH last seen
 local run = nil
 
@@ -60,8 +60,8 @@ local function count(kind)
 end
 
 local function drop(kind)
-	local d = next_disp
-	next_disp = (next_disp + 1) % DISPENSERS
+	local d = next_disp[kind]
+	next_disp[kind] = (d + 1) % DISPENSERS
 	if kind == "flare" then
 		if dev.drop_flare then pcall(dev.drop_flare, dev, 1, d) end
 	else
