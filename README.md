@@ -1,10 +1,11 @@
-# C-17A Globemaster III 
+# DCS C-17A Globemaster III 
 
 The C-17A Globemaster III mod for DCS World. 
 This project aims to bring a flyable C-17A to DCS World, featuring a clickable cockpit, flight model, avionics, and supporting systems.
 
 This is a community-developed, unofficial modification for DCS World. It is not affiliated with, endorsed by, or sponsored by Eagle Dynamics, Boeing, or the United States Air Force.
 
+This project is still in development and is not considered complete and the current versions provided are for testing and could be unstable.
 
 ## Note
 Some features are required to have the Hooks installed into the users game and some require the Hooks to also be installed on the server.
@@ -54,10 +55,14 @@ Server needs the hooks for IRCM and Cargo.
 This project is actively under development. Features, systems, and functionality are subject to change. Some systems may be incomplete or not yet implemented.
 
 ## Credits
-| Eagle Dynamics for DCS World 
-| Erbos Draco Open NBP | Monospaced NBP fonts | Nate Halley | CC BY-SA 3.0 | `c17_wacs_font.dds`, the display font (WACS, MFD, MCD, Paperweight wheel avionics text) |
-| Overpass Mono | The Overpass Project Authors (Delve Withrington, Dave Bailey, Thomas Jockin) | SIL Open Font License 1.1  | `c17_cnc_font.dds`, the CNC display font |
+
+**DCS World** by [Eagle Dynamics](https://www.digitalcombatsimulator.com)
+
+| Asset | Author | License | Used for |
+|---|---|---|---|
+| C-17 Globemaster III models and textures | [Delta Simulations](https://github.com/Delta-Simulations/MSFS-C-17) | CC BY-NC 4.0 | Cockpit and exterior models and textures |
+| Erbos Draco Open NBP (Monospaced NBP fonts) | Nate Halley | CC BY-SA 3.0 | Display font `c17_wacs_font.dds` (WACS, MFD, MCD and Paperweight wheel text) |
+| Overpass Mono | The Overpass Project Authors (Delve Withrington, Dave Bailey, Thomas Jockin) | SIL OFL 1.1 | CNC display font `c17_cnc_font.dds` |
 | Hershey Simplex stroke font | Dr. A. V. Hershey, U.S. National Bureau of Standards | Public domain | HUD fonts `c17_hud_font.dds` and `c17_hud_stroke.svg` |
-| C-17 Globemaster III 3D models and textures (cockpit and exterior) | Delta Simulations, from their MSFS C-17 (github.com/Delta-Simulations/MSFS-C-17) | CC BY-NC 4.0 
-| Airport and runway data | OurAirports (ourairports.com) | Public domain | Used for ICAO and runway data (This is a backup system DCS provides some of this)
+| Airport and runway data | [OurAirports](https://ourairports.com) | Public domain | Backup ICAO and runway data (DCS provides some of this itself) |
 
