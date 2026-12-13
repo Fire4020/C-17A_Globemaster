@@ -94,17 +94,7 @@ function SetCommand(command, value)
 	end
 end
 
-local p_expired = get_param_handle("C17_EXPIRED")
-local expired_t = 0
-
 function update()
-	if p_expired:get() > 0.5 then
-		expired_t = expired_t - 0.2
-		if expired_t <= 0 then
-			expired_t = 20
-			pcall(print_message_to_user, "C-17A test build has expired (Dec 25 2026). Please get the current version.", 15)
-		end
-	end
 	if extpwr and p_wow:get() < 0.5 then extpwr = false end   -- airborne: the cord is gone
 	p_extpwr:set(extpwr and 1 or 0)
 	if p_wow:get() < 0.5 then gnd_air.connected = false; gnd_air.flowing = false end
