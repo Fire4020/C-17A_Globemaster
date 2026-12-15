@@ -22,6 +22,12 @@ local function get(name) return tonumber(p(name):get()) or 0 end
 local function out(name, v) p(name):set(v) end
 local function on(name) return get(name) > 0.5 end
 local function b(x) return x and 1 or 0 end
+local bay_drawn = {}
+local function bay_light(arg, v)
+	if bay_drawn[arg] ~= v and set_aircraft_draw_argument_value then
+		set_aircraft_draw_argument_value(arg, v); bay_drawn[arg] = v
+	end
+end
 
 -- controls
 local A = {
@@ -222,6 +228,7 @@ end
 
 local function inferred_type()
 	local rails = math.floor(get("CARGO_RAILS") + 0.5)
+	if get("AD_CARGO_N") < 0.5 and get("AD_TROOP_N") > 0.5 then return 1 end
 	if rails == 2 then return 2 elseif rails == 1 then return 3 end
 	return 1
 end
@@ -471,6 +478,10 @@ function update()
 		out("LM_ADS_LOGIC_1", b(not pdm and not S.arm.TOW and cds_gate() == 0 and not S.arm.CDS))
 		local he = cds_gate() == 0 and not S.arm.CDS and pnl and door_up and locks_free and S.arm.TOW
 		out("LM_ADS_LOGIC_2", b(he and pdm))
+		out("LM_ADS_WHY_2", ((cds_gate() ~= 0 or S.arm.CDS) and 1) or (not pnl and 2) or (not door_up and 3) or (k < 1 and 4)
+			or (not locks_free and 5) or (not S.arm.TOW and 6) or (not pdm and 7) or 0)
+		out("LM_ADS_WHY_3", ((pdm or S.arm.TOW) and 11) or (k ~= 0 and 12) or (not pnl and 13) or (not door_up and 14)
+			or (cds_gate() < 1 and 15) or (not S.arm.CDS and 16) or 0)
 		out("LM_ADS_LOGIC_2A", b(he))
 		out("LM_ADS_LOGIC_3", b(not pdm and not S.arm.TOW and k == 0 and pnl and door_up and cds_armed))
 	end
@@ -492,6 +503,13 @@ function update()
 	out("LM_L_1302", ac and S.sw[A.DIGIT] or 0)
 	out("LM_L_1303", ac and S.sw[A.FLOOD_PANEL] or 0)
 	out("LM_L_1304", ac and S.sw[A.FLOOD_TABLE] or 0)
+	do
+		local white = S.sw[A.LIGHT_SEL] > 0.5
+		local function step(v) return ac and math.floor(math.max(0, math.min(1, v)) * 20 + 0.5) / 20 or 0 end
+		bay_light(1222, white and step(S.sw[A.FLUOR]) or 0)
+		bay_light(1220, white and step(S.sw[A.INCAND]) or 0)
+		bay_light(1221, (not white) and step(S.sw[A.INCAND]) or 0)
+	end
 
 	-- LM FWD CONTR buttons
 	L(1310, pnl and S.aux2); L(1311, pnl and S.xfer); L(1312, pnl and S.aux3); L(1313, pnl)

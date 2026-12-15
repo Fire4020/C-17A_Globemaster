@@ -273,6 +273,9 @@ C_17A_GM = {
 		1016, 1017,                                              -- cockpit glow: white, NVG green
 		1021, 1022, 1023, 1024, 1025, 1026, 1027, 1029, 1030, 1031,   -- nav, beacons, strobes, formation, AR
 		1214, 1215, 1216,
+		1217, 1218, 1219,
+		94, 95,
+		1220, 1221, 1222,
 	},
 
 	chaff_flare_dispenser = {

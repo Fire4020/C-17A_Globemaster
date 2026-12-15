@@ -46,9 +46,19 @@ function A.settings(w)
 	if not w then return nil end
 	return w.ad
 end
+function A.load_of(ad)
+	if not ad then return 1 end
+	if ad.load_set or (ad.load or 1) ~= 1 then return ad.load or 1 end
+	local function p(n) return tonumber(get_param_handle(n):get()) or 0 end
+	if p("AD_CARGO_N") > 0.5 then
+		local rails = math.floor(p("CARGO_RAILS") + 0.5)
+		if rails == 2 then ad.load_auto = 2 elseif rails == 1 then ad.load_auto = 3 end
+	elseif p("AD_TROOP_N") > 0.5 then ad.load_auto = nil end
+	return ad.load_auto or 1
+end
 function A.value(ad, key)
 	if ad and ad[key] ~= nil then return ad[key] end
-	return A.LOADS[(ad and ad.load) or 1][key]
+	return A.LOADS[(ad and A.load_of(ad)) or 1][key]
 end
 
 -- live wind and TAS
@@ -96,7 +106,7 @@ function A.cargo(ad)
 		        delay = p("AD_CARGO_DELAY"), body = math.floor(p("AD_CARGO_BODY") + 0.5), n = math.floor(p("AD_CARGO_N") + 0.5),
 		        roll_t = p("AD_ROLL_T"), roll_back = p("AD_ROLL_BACK")}
 	end
-	return CARGO_TYPICAL[ad.load or 3] or CARGO_TYPICAL[3]
+	return CARGO_TYPICAL[A.load_of(ad)] or CARGO_TYPICAL[3]
 end
 function A.cargo_fall(c, h_m, gs, elev_m)
 	h_m = math.max(0, h_m)
@@ -127,9 +137,62 @@ function A.cargo_fall(c, h_m, gs, elev_m)
 	return fwd, delay + 1 + under, under + 0.5, WIND_PART[body]
 end
 
+A.TROOP_EXIT_S = {0.87, 0.87, 1.93}
+A.TROOP_GAP_S = {0.75, 0.75, 0.5}
+function A.troops()
+	local function p(n) return tonumber(get_param_handle(n):get()) or 0 end
+	local n, ty = math.floor(p("AD_TROOP_N") + 0.5), math.floor(p("AD_TROOP_TYPE") + 0.5)
+	if n < 1 or ty < 1 or ty > 3 then return nil end
+	return {n = n, type = ty, open = p("AD_TROOP_OPEN")}
+end
+local troop_memo = {}
+function A.troop_fall(ty, open_m, h_m, tas, elev_m)
+	h_m = math.max(0, h_m)
+	local key = string.format("%d %.0f %.0f %.1f %.0f", ty, open_m / 10, h_m / 5, tas * 2, elev_m / 50)
+	local m = troop_memo[key]
+	if m then return m[1], m[2], m[3], m[4] end
+	local S, VF = 0.02, 55
+	local sink = (ty == 2) and 4.5 or ((ty == 3) and 5.8 or 5.0)
+	local fill = (ty == 3) and 4.5 or 3.0
+	local k_fall, k_can = G / (VF * VF), G / (sink * sink)
+	local function sig(alt) return (1 - 2.25577e-5 * math.max(0, math.min(11000, alt))) ^ 4.2559 end
+	local function steady(k) return (G * k * S + math.sqrt(G * k * S * G * k * S + 4 * k * G)) / (2 * k) end
+	local x, y, t = 0, 0, 0
+	local vx, vy = (ty == 3) and tas or math.max(0, tas - 3), (ty == 3) and -1.0 or -0.6
+	local t_open, xh, th = -1, nil, nil
+	while y < h_m and t < 7200 do
+		if t_open < 0 then
+			local now
+			if ty == 2 then now = t >= 10
+			elseif ty == 3 then now = math.sqrt((tas * t - x) ^ 2 + y * y) >= 16.49 or t >= 3
+			else now = (h_m - y <= open_m) and t >= 4 end
+			if now then t_open = t end
+		end
+		local open = (t_open < 0) and 0 or math.min(1, (t - t_open) / fill)
+		if open >= 1 and not xh then xh, th = x, t end
+		if open >= 1 and t - t_open > fill + 10 then
+			local left = h_m - y
+			while left > 0 do
+				local dh = math.min(50, left)
+				t = t + dh / steady(k_can * sig(elev_m + left - dh / 2)); left = left - dh
+			end
+			y = h_m
+			break
+		end
+		local kk = k_fall * (k_can / k_fall) ^ open * sig(elev_m + h_m - y)
+		local f = 1 / (1 + kk * math.sqrt(vx * vx + vy * vy) * S)
+		vx = vx * f; vy = vy * f + G * S
+		x = x + vx * S; y = y + vy * S; t = t + S
+	end
+	local n = 0; for _ in pairs(troop_memo) do n = n + 1 end
+	if n > 40 then troop_memo = {} end
+	troop_memo[key] = {x, t, xh or x, th or t}
+	return x, t, xh or x, th or t
+end
+
 function A.exit_time(ad)
-	local L = A.LOADS[ad.load or 1]
-	local ex = ((ad.load or 1) == 1) and (ad.exit or L.exit) or 2
+	local L = A.LOADS[A.load_of(ad)]
+	local ex = (A.load_of(ad) == 1) and (ad.exit or L.exit) or 2
 	local efs = EXIT_FS[ex]
 	if ad.tex then return ad.tex, efs end
 	local d = math.max(0, efs - A.value(ad, "fs")) * 0.0254
@@ -138,7 +201,7 @@ function A.exit_time(ad)
 end
 
 function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
-	local cargo = (ad.load or 1) ~= 1 and not (ad.ftt or ad.vd or ad.tfc or ad.rof)   -- HE / CDS, by the measured fall
+	local cargo = A.load_of(ad) ~= 1 and not (ad.ftt or ad.vd or ad.tfc or ad.rof)
 	if ad.mode == 2 and not cargo then return px, pz, 0, 0, 0 end   -- personnel HARP: the waypoint itself
 	local wx, wz, tas = live_wind()
 	if ad.wdir and ad.wspd then   -- DZ WIND entered (from, magnetic)
@@ -170,6 +233,20 @@ function A.solve(ad, px, pz, dirx, dirz, mv, alt_msl)
 		local drx, drz = wx * t_wind * part, wz * t_wind * part
 		local cx, cz = px - dirx * ft - drx, pz - dirz * ft - drz
 		return cx, cz, ft + (drx * dirx + drz * dirz), drx * dirz - drz * dirx, tof, ft, math.sqrt(drx * drx + drz * drz), 0
+	end
+	local tr = A.load_of(ad) == 1 and not (ad.ftt or ad.vd or ad.tfc or ad.rof) and A.troops()
+	if tr then
+		local elev_m = (alt_msl and alt_msl > 0) and math.max(0, alt_msl - a_ft) * 0.3048 or 0
+		local fwd, tof, fwd_hold, t_hold = A.troop_fall(tr.type, tr.open, a_ft * 0.3048, tas, elev_m)
+		local tex = ad.tex or A.TROOP_EXIT_S[tr.type]
+		local gs = math.max(0, tas + wx * dirx + wz * dirz)
+		local t_wind, mid = tof, 0
+		if tr.type ~= 3 then fwd, t_wind, mid = fwd_hold, t_hold, 0.5 * (tr.n - 1) * A.TROOP_GAP_S[tr.type] * gs end
+		local efs = EXIT_FS[(tr.type == 3) and 1 or 2]
+		local ft = fwd + tas * tex + mid - (efs - REF_FS) * 0.0254
+		local drx, drz = wx * t_wind, wz * t_wind
+		local cx, cz = px - dirx * ft - drx, pz - dirz * ft - drz
+		return cx, cz, ft + (drx * dirx + drz * dirz), drx * dirz - drz * dirx, tof, ft, math.sqrt(drx * drx + drz * drz), tex
 	end
 	local ftt, tfc, vd, rof = A.value(ad, "ftt"), A.value(ad, "tfc"), A.value(ad, "vd"), A.value(ad, "rof")
 	local ttf = tfc + math.max(0, a_ft - vd) / math.max(rof, 1)
@@ -228,12 +305,12 @@ function A.update(out, ctx)
 		dx, dz = dx / dl, dz / dl
 	end
 	local cx, cz, along, lat, ttf = A.solve(ad, px, pz, dx, dz, ctx.mv, PI.alt)
-	local per_harp = ad.mode == 2 and ((ad.load or 1) == 1 or ad.ftt or ad.vd or ad.tfc or ad.rof)
+	local per_harp = ad.mode == 2 and (A.load_of(ad) == 1 or ad.ftt or ad.vd or ad.tfc or ad.rof)
 	out("AD_MAP_ON", per_harp and 0 or 1); out("AD_MAP_X", cx); out("AD_MAP_Z", cz)
 	out("AD_PI_ON", 1); out("AD_PI_X", px); out("AD_PI_Z", pz)
 	out("AD_DIR_X", dx); out("AD_DIR_Z", dz); out("AD_RUN", A.rv(ad, "run"))
 	do
-		local L = A.LOADS[ad.load or 1]
+		local L = A.LOADS[A.load_of(ad)]
 		local v_drop = ad.spd or L.spd
 		local v_from = (ip_i >= 1 and rt[ip_i - 1] and (rt[ip_i - 1].spd or 0) > 0) and rt[ip_i - 1].spd or 250
 		v_from = math.max(v_from, v_drop)
@@ -259,6 +336,7 @@ function A.update(out, ctx)
 		out("AD_SLOW_ON", sx and 1 or 0)
 		if sx then out("AD_SLOW_X", sx); out("AD_SLOW_Z", sz); out("AD_SLOW_DX", ux); out("AD_SLOW_DZ", uz) end
 	end
+	out("AD_TYPE", A.load_of(ad)); out("AD_HAS_DROP", 1)
 	if not ctx.ad then
 		st.state = 0; st.key = nil
 		out("AD_ON", 0); out("AD_STATE", 0); out("AD_GREEN", 0); out("AD_RED", 0)
@@ -275,6 +353,10 @@ function A.update(out, ctx)
 	local lead = per_harp and A.HARP_LEAD or 0   -- green light this long before it (personnel HARP)
 	local tgo = -s_c / gs - lead
 	local green_s = A.value(ad, "green")
+	if ad.green == nil and A.load_of(ad) == 1 then
+		local tr = A.troops()
+		if tr then green_s = math.max(green_s, (A.TROOP_EXIT_S[tr.type] or 1) + tr.n * (A.TROOP_GAP_S[tr.type] or 0.75) + 3) end
+	end
 
 	local along_trk = (vx * dx + vz * dz) / gs   -- cos of track vs drop track
 	if st.state == 1 and act >= pi_i and s_ip > -1000 and along_trk > 0.5 then st.state = 2 end
@@ -298,10 +380,10 @@ function A.update(out, ctx)
 	end
 	st.tgo_prev = tgo
 	local shown = st.state >= 1 and not (st.state == 4 and st.t_phase > DONE_S)
-	local L = A.LOADS[ad.load or 1]
+	local L = A.LOADS[A.load_of(ad)]
 
 	out("AD_ON", shown and 1 or 0); out("AD_STATE", shown and st.state or 0)
-	out("AD_TYPE", ad.load or 1); out("AD_MODE", ad.mode); out("AD_DECK", ad.deck or L.deck)
+	out("AD_TYPE", A.load_of(ad)); out("AD_MODE", ad.mode); out("AD_DECK", ad.deck or L.deck)
 	out("AD_HAS_DROP", 1)
 	out("AD_IP_X", ix); out("AD_IP_Z", iz)
 	out("AD_PI_X", px); out("AD_PI_Z", pz)

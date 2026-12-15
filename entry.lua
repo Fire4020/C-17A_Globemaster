@@ -86,5 +86,6 @@ mount_vfs_texture_path("Bazar/Liveries/lav-25/sand")
 mount_vfs_texture_path("Bazar/Liveries/m1134/desert")
 mount_vfs_texture_path("Bazar/Liveries/m-2 bradley/desert")
 dofile(current_mod_path .. "/Database/db_C17_Cargos.lua")
+dofile(current_mod_path .. "/Database/db_C17_Troops.lua")
 
 plugin_done()

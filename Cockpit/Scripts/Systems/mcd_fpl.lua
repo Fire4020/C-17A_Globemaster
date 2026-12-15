@@ -134,7 +134,7 @@ local function reload()
 			for f in s:gmatch("[^|]+") do v[#v + 1] = tonumber(f) end
 			local function g(k) local x = v[k]; if x and x >= 0 then return x end return nil end
 			if #v >= 12 and (g(1) or 0) > 0 then
-				M.rt[i].ad = {mode = g(1), load = g(2) or 1, alt = g(3), spd = g(4), crs_true = g(5), ipd = g(6),
+				M.rt[i].ad = {mode = g(1), load = g(2) or 1, load_set = g(2) ~= nil, alt = g(3), spd = g(4), crs_true = g(5), ipd = g(6),
 				              run = g(7), esc = g(8), escd = g(9), rt = g(10), pass = g(11), rtw = g(12)}
 			end
 		end
@@ -401,7 +401,7 @@ function build_drop(m, id, mv)
 		if g then P.elev = math.floor(g + 0.5) end
 	end
 	if ad.alt and P.elev then P.alt = math.floor((P.elev + ad.alt) / 10 + 0.5) * 10 end
-	P.spd = ad.spd or AD.LOADS[ad.load or 1].spd
+	P.spd = ad.spd or AD.LOADS[AD.load_of(ad)].spd
 	local alt, spd = P.alt, P.spd
 	local function ins(at, w)
 		table.insert(m.rt, at, w)
@@ -431,7 +431,7 @@ function build_drop(m, id, mv)
 	local rtm = AD.rv(ad, "rt")
 	if rtm > 0 then
 		local sd, w = (rtm == 2) and -90 or 90, AD.rv(ad, "rtw")
-		local kt = (ad.spd or AD.LOADS[ad.load or 1].spd) * (1 + 0.02 * math.max(0, P.alt or 0) / 1000)
+		local kt = (ad.spd or AD.LOADS[AD.load_of(ad)].spd) * (1 + 0.02 * math.max(0, P.alt or 0) / 1000)
 		w = math.max(w, 2.2 * kt * kt / (68625 * math.tan(25 * D2R)))
 		for p = 2, AD.rv(ad, "pass") do
 			local a1, o1 = offset(P.lat, P.lon, crs, run)
@@ -539,7 +539,8 @@ function M.ad_lsk(k, sp)
 	elseif k == 2 then                                          -- LOAD: PER / HE / CDS
 		if sp ~= "" then return "bad" end
 		w, ad = mod_wpt()
-		ad.load = ((ad.load or 1) % #AD.LOADS) + 1
+		ad.load = (AD.load_of(ad) % #AD.LOADS) + 1
+		ad.load_set = true
 		rebuild_drop(w)
 		return "ok"
 	end
@@ -594,7 +595,7 @@ function M.ad2_lsk(k, sp)
 	local ad = w.ad
 	local del = (sp == "DELETE")
 	if k == 7 then                                              -- EXIT: DOOR / RAMP (personnel)
-		if sp ~= "" or (ad.load or 1) ~= 1 then return "bad" end
+		if sp ~= "" or AD.load_of(ad) ~= 1 then return "bad" end
 		ad.exit = ((ad.exit or 1) == 1) and 2 or 1
 		return "ok"
 	end
@@ -1420,7 +1421,7 @@ function M.update(out)
 		out("MCD_AD_ON", w and 1 or 0)
 		if w then
 			local ad = s or {mode = 0, load = 1}
-			out("MCD_AD_MODE", ad.mode or 0); out("MCD_AD_LOAD", ad.load or 1)
+			out("MCD_AD_MODE", ad.mode or 0); out("MCD_AD_LOAD", AD.load_of(ad))
 			out("MCD_AD_ALT", ad.alt or -1); out("MCD_AD_SPD", ad.spd or -1); out("MCD_AD_CRS", ad.crs or -1)
 			out("MCD_AD_FTT", AD.value(ad, "ftt")); out("MCD_AD_TFC", AD.value(ad, "tfc"))
 			out("MCD_AD_VD", AD.value(ad, "vd")); out("MCD_AD_ROF", AD.value(ad, "rof"))
@@ -1429,14 +1430,13 @@ function M.update(out)
 			local tex, efs = AD.exit_time(ad)
 			out("MCD_AD_FS", AD.value(ad, "fs")); out("MCD_AD_EXIT", (efs == 1384) and 2 or 1)
 			out("MCD_AD_TEX", tex); out("MCD_AD_TEX_MAN", ad.tex and 1 or 0)
-			out("MCD_AD_DECK", ad.deck or AD.LOADS[ad.load or 1].deck)
-			-- 3/3: the drop's route
+			out("MCD_AD_DECK", ad.deck or AD.LOADS[AD.load_of(ad)].deck)
 			for _i, key in ipairs({"ipd", "esc", "rt", "pass", "rtw", "escd", "run"}) do
 				out("MCD_AD_" .. key:upper(), AD.rv(ad, key))
 			end
 			out("MCD_AD_ECRS", ad.ecrs or -1)
 			local prev = rt[M.sel - 1]
-			local ok = ((ad.mode or 0) == 1 or ((ad.mode or 0) == 2 and (ad.load or 1) ~= 1)) and (prev or ad.crs)
+			local ok = ((ad.mode or 0) == 1 or ((ad.mode or 0) == 2 and AD.load_of(ad) ~= 1)) and (prev or ad.crs)
 			out("MCD_AD_SOL", ok and 1 or 0)
 			if ok then
 				local px, pz = lo_xz(w.lat, w.lon)

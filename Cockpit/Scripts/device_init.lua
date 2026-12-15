@@ -65,6 +65,7 @@ creators[devices.LIGHTS]         = {"avLuaDevice", LockOn_Options.script_path ..
 creators[devices.WALK]           = {"avLuaDevice", LockOn_Options.script_path .. "Systems/walk.lua"}
 creators[devices.ADS]            = {"avLuaDevice", LockOn_Options.script_path .. "Systems/ads_panel.lua"}
 creators[devices.LOADMASTER]     = {"avLuaDevice", LockOn_Options.script_path .. "Systems/loadmaster.lua"}
+creators[devices.TROOP_DOORS]    = {"avLuaDevice", LockOn_Options.script_path .. "Systems/troop_doors.lua"}
 creators[devices.NVG]            = {"avNightVisionGoggles"}
 local USE_ED_MLWS = true
 if USE_ED_MLWS then

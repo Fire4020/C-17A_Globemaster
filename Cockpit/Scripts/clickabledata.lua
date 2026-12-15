@@ -687,6 +687,21 @@ do
 end
 
 -- DUMMY ARGUMENTS: 1100 .. 1181 -> 700 .. 781
+do
+	local td = devices.TROOP_DOORS
+	for _i, d in ipairs({{"L", "Left", 0}, {"R", "Right", 3}}) do
+		local side, name, n = d[1], d[2], d[3]
+		for _j, at in ipairs({""}) do
+			elements["IP_TROOP_DOOR_" .. side .. "_LOCK" .. at] = default_button(_(name .. " troop door locking handle - LOCKED / UNLOCKED"),
+				td, device_commands["Button_" .. (1 + n)], 1116 + n)
+			elements["IP_TROOP_DOOR_" .. side .. "_HANDLE" .. at] = click_sensor_lr(_(name .. " troop door operating handle - HOLD left: turn it (it hitches before the door cracks open) / HOLD right: turn it back"),
+				td, device_commands["Button_" .. (2 + n)], 1117 + n)
+		end
+		elements["IP_TROOP_DOOR_" .. side .. "_GRABHANDLE"] = default_2_position_tumb(_(name .. " troop door - left click: push it up / right click: pull it down (handle turned first)"),
+			td, device_commands["Button_" .. (3 + n)], side == "L" and 1610 or 1613, 0.4)
+	end
+end
+
 local DUMMY_SHIFT = -400
 for _name, e in pairs(elements) do
 	if type(e.arg) == "table" then

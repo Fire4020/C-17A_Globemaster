@@ -67,6 +67,7 @@ local p_alt, p_wow = P("ALTITUDE_FT"), P("WOW")
 local p_thr = {P("THROTTLE_1"), P("THROTTLE_2"), P("THROTTLE_3"), P("THROTTLE_4")}
 local p_pack = {P("AIR_PACK_SCHED_L"), P("AIR_PACK_SCHED_R")}
 local p_ram_vent, p_ramp = P("AIR_RAM_VENT_POS"), P("RAMP_STATE")
+local p_troop_l, p_troop_r = P("TROOP_DOOR_L_POS"), P("TROOP_DOOR_R_POS")
 local p_c1, p_c2, p_batt_bus, p_dc_emer = P("BUS_AC_EMER"), P("BUS_AC_3"), P("BUS_BATT"), P("BUS_DC_EMER")
 local p_arr_on, p_arr_elev = P("MCD_DA_ARR_ON"), P("MCD_DA_ARR_ELEV")
 local out = {}
@@ -240,6 +241,7 @@ function update()
 	if s.depress then k = k + 3 * RELIEF_K end
 	local ramp = p_ramp:get()
 	if ramp > 0.01 then k = k + DOOR_K end
+	if p_troop_l:get() > 0.01 or p_troop_r:get() > 0.01 then k = k + DOOR_K end
 	k = k + RAM_VENT_K * clamp(p_ram_vent:get(), 0, 1)
 	local cab_before = s.cab
 	cabin_step(pa, inflow, k, DT)
