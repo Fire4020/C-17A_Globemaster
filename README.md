@@ -25,6 +25,7 @@ Server needs the hooks for IRCM and Cargo.
 * Animated Crew Chief
 * Animated Loadmaster 
 * SRS Support
+* Simple Damage Nodelling
 * Rapid Dragon (WIP)
 
 
