@@ -26,6 +26,6 @@ for _i, k in ipairs(keys) do
 end
 for n = 2, 12 do
 	table.insert(res.keyCommands, {combos = {{key = 'F' .. n}}, down = global_commands.WALK_NOP,
-		name = _('(outside views are off while walking: F' .. n .. ')'), category = _('Loadmaster')})
+		name = _('F' .. n .. ' View (Not Available)'), category = _('View')})
 end
 return res
