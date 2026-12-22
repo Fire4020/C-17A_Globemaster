@@ -42,7 +42,7 @@ add("FUEL", {"OBIGGS_TANK_PRESS", "OBIGGS_L_OFF", "OBIGGS_L_FAIL", "OBIGGS_R_OFF
 -- AFCS (AP / ATS disengage, AUTO DROP, SPLIT AXIS)
 add("AFCS", {"AFCS_AP_WARN", "AFCS_ATS_WARN", "AFCS_AUTODROP", "AFCS_SPLIT"})
 -- fire / smoke
-add("FIRE", join(each("FIRE_DET_OFF_%d", {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}), {"FIRE_LOOP_A_LT", "FIRE_LOOP_B_LT", "SMOKE_DET_TEST_LIGHT"}))
+add("FIRE", join(each("FIRE_DET_OFF_%d", {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}), {"FIRE_LOOP_A_LT", "FIRE_LOOP_B_LT", "SMOKE_DET_TEST_LIGHT"}, each("FIRE_PULL_LT_%d", {1, 2, 3, 4}), each("FIRE_AGENT_LOW_LT_%d", {1, 2, 3, 4})))
 -- FCS actuator panel FAIL lights
 add("FCS", each("FCS_%s_FAIL", {"PITCH_TRIM", "PITCH", "FLAPS", "ROLL", "YAW"}))
 -- ... and its PREFLT switchlight legends (model args 1107 - 1110)

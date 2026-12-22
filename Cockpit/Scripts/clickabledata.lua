@@ -92,6 +92,12 @@ for i = 1, 10 do
 end
 elements["SMOKE_DET_ARM"]  = default_2_position_tumb(_("Smoke Detector - ARM/OFF"), fire, device_commands.Button_90, 1157)
 elements["SMOKE_DET_TEST"] = default_button(_("Smoke Detector - TEST"), fire, device_commands.Button_91, 1158)
+for n = 1, 4 do
+	local e = default_3_position_tumb(_("FIRE " .. n .. " PULL Handle - AGENT A / OFF / AGENT B"), fire,
+		device_commands["Button_" .. (103 + n)], 429 + n)
+	e.arg_value = {-1, 1}
+	elements["IP_Knob_Fire_Disch_" .. n] = e
+end
 
 for n = 1, 4 do
 	local e = default_2_position_tumb(_("ENG " .. n .. " SHUTOFF - ON / OFF"), devices.FUEL_SYSTEM,

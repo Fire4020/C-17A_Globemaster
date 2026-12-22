@@ -186,6 +186,22 @@ for i = 1, 10 do
 	g.output         = {0.0, 1.0}
 end
 
+for i = 1, 4 do
+	local g          = CreateGauge("parameter")
+	g.parameter_name = lamp_param("FIRE_PULL_LT_" .. i)
+	g.arg_number     = 1619 + i
+	g.input          = {0.0, 1.0}
+	g.output         = {0.0, 1.0}
+end
+
+for i = 1, 4 do
+	local g          = CreateGauge("parameter")
+	g.parameter_name = lamp_param("FIRE_AGENT_LOW_LT_" .. i)
+	g.arg_number     = 1623 + i
+	g.input          = {0.0, 1.0}
+	g.output         = {0.0, 1.0}
+end
+
 SMOKE_TEST_LIGHTS                = CreateGauge("parameter")
 SMOKE_TEST_LIGHTS.parameter_name = lamp_param("SMOKE_DET_TEST_LIGHT")
 SMOKE_TEST_LIGHTS.arg_number     = 909
