@@ -158,11 +158,6 @@ local function start()
 	started = true
 	local okr, whyr = pcall(rigs_write)
 	if not okr then say("rigs: failed: " .. tostring(whyr)) end
-	if package.loaded["C17A_cargo_hook"] then say("the hook is already loaded (a copy in Saved Games?)"); return end
-	local f, err = loadfile(dir .. "/Hooks/C17A_cargo_hook.lua")
-	if not f then say("the hook could not be read: " .. tostring(err)); return end
-	local ok, why = pcall(f)
-	say(ok and "hook started from the mod folder" or ("the hook failed to start: " .. tostring(why)))
 end
 local function tick()
 	local ok, err = pcall(function()
