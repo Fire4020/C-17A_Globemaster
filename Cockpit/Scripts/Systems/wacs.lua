@@ -143,9 +143,84 @@ local function reorder()
 	end
 end
 
+local FDR = {dir = nil, field = nil, next_t = 0, fields = nil, fire = {false, false, false, false}}
+do
+	local ok, w = pcall(function() return lfs and lfs.writedir() end)
+	if ok and w then
+		local parent = w:gsub("[/\\]+$", ""):match("^(.*[/\\])[^/\\]+$")
+		if parent then FDR.dir = parent .. "DCS_C17/" end
+	end
+	if not FDR.dir and os and os.getenv and os.getenv("USERPROFILE") then
+		FDR.dir = os.getenv("USERPROFILE") .. "/Saved Games/DCS_C17/"
+	end
+end
+local function fdr_line(s, mode)
+	if not FDR.dir or not io then return end
+	local ok, f = pcall(io.open, FDR.dir .. "fdr_in.txt", mode or "a")
+	if ok and f then f:write(s); f:close() end
+end
+local function fdr_message(n, mask, on)
+	local m = WACS_MESSAGES[n]
+	if not m or not m.text then return end
+	local text = m.text
+	if on and m.items and mask and mask > 0 then
+		local which, k = {}, mask
+		for i = 1, #m.items do
+			if k % 2 == 1 then which[#which + 1] = tostring(m.items[i]) end
+			k = math.floor(k / 2)
+		end
+		if #which > 0 then text = text .. " " .. table.concat(which, ", ") end
+	end
+	fdr_line(string.format("W\t%s\t%s\t%d\n", tostring(m.zone), text:gsub("[\t\r\n]", " "), on and 1 or 0))
+end
+local function fdr_fire()
+	for n = 1, 4 do
+		local on = P("FIRE_PULL_LT_" .. n):get() > 0.5
+		if on ~= FDR.fire[n] then
+			FDR.fire[n] = on
+			fdr_line(string.format("W\tWARN\tFIRE, NUMBER %d ENGINE\t%d\n", n, on and 1 or 0))
+		end
+	end
+end
+local function fdr_field(clock_now)
+	if clock_now < FDR.next_t then return end
+	FDR.next_t = clock_now + 5
+	if FDR.fields == nil then
+		FDR.fields = {}
+		local okT, T = pcall(require, "terrain")
+		local okA, ads = false, nil
+		if okT and type(T) == "table" and T.GetTerrainConfig then okA, ads = pcall(T.GetTerrainConfig, "Airdromes") end
+		if okA and type(ads) == "table" then
+			for id, ad in pairs(ads) do
+				if type(ad) == "table" and ad.reference_point and not ad.abandoned then
+					local rp = ad.reference_point
+					local nm = (type(ad.names) == "table" and (ad.names.en or ad.names[1])) or ad.display_name or ad.name or tostring(id)
+					if type(nm) == "table" then nm = nm[1] end
+					FDR.fields[#FDR.fields + 1] = {x = rp.x or rp[1], z = rp.y or rp.z or rp[2], name = tostring(nm)}
+				end
+			end
+		end
+	end
+	local okc, x, _y, z = pcall(function() return get_base_data().getSelfCoordinates() end)
+	if not okc or not x or not z then return end
+	local best, bd = "", 8000 * 8000
+	for _, a in ipairs(FDR.fields) do
+		if a.x and a.z then
+			local d = (a.x - x) ^ 2 + (a.z - z) ^ 2
+			if d < bd then best, bd = a.name, d end
+		end
+	end
+	if best ~= FDR.field then
+		FDR.field = best
+		fdr_line("F\t" .. best:gsub("[\t\r\n]", " ") .. "\n")
+	end
+end
+
 local clock = 0
 local function refresh()
 	clock = clock + DT
+	fdr_field(clock)
+	fdr_fire()
 	local batt = P("BUS_BATT"):get() > 0.5
 	local wcc  = batt or P("BUS_AV_DC_3"):get() > 0.5
 	local wap  = P("BUS_DC_XFER"):get() > 0.5
@@ -190,7 +265,7 @@ local function refresh()
 		local mask = raw_mask(m)
 		if mask > 0 then
 			s.raw_since = s.raw_since or clock
-			if not s.active and clock - s.raw_since >= (m.delay or 1.0) then activate(n) end
+			if not s.active and clock - s.raw_since >= (m.delay or 1.0) then activate(n); fdr_message(n, mask, true) end
 			if s.active then
 				if m.zone == "CUE" then
 					local k = cue_count(m)
@@ -208,7 +283,7 @@ local function refresh()
 		else
 			s.raw_since = nil
 			s.count = nil
-			if s.active then deactivate(n) end
+			if s.active then deactivate(n); fdr_message(n, 0, false) end
 		end
 	end
 
@@ -290,7 +365,7 @@ function SetCommand(command, value)
 	end
 end
 
-function post_initialize() p_test:set(0); refresh() end
+function post_initialize() p_test:set(0); fdr_line("", "w"); refresh() end
 function update() refresh() end
 
 need_to_be_closed = false

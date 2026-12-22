@@ -79,11 +79,12 @@ WACS_MESSAGES = {
 			t[#t + 1] = {"FUEL_XFEED_" .. n .. "_DISAG", "==", 1}
 		end
 		t[#t + 1] = {"FUEL_SEP_DISAG", "==", 1}
+		for n = 1, 4 do t[#t + 1] = {"FIRE_ENG_LT_" .. n, "==", 1} end
 		for _, n in ipairs({"FUEL_MASTER_L_DISAG", "FUEL_MASTER_R_DISAG", "FUEL_TANK_2_SCHD", "FUEL_TANK_3_SCHD", "FUEL_MGT_SCHD"}) do
 			t[#t + 1] = {n, "==", 1}                                   -- MASTER valve DISAG, off schedule
 		end
 		return t
-	end)()},
+	end)(), warning_any = any_of("FIRE_ENG_LT_%d", {1, 2, 3, 4}, "==", 1)},
 	{zone = "CUE", text = "HYD",  any = (function()
 		local t = any_of("HYD_PRESS_%d", {1, 2, 3, 4}, "<", 1500)
 		for _, k in ipairs({"HYD_PRI_LOW_%d", "HYD_SEC_LOW_%d", "HYD_AUX_LOW_%d"}) do
@@ -161,14 +162,14 @@ WACS_MESSAGES = {
 	{zone = "R", text = "EEC FAULT",         items = {3, 4}},
 	{zone = "L", text = "EEC 1 B/U PWR"}, {zone = "L", text = "EEC 2 B/U PWR"},
 	{zone = "R", text = "EEC 3 B/U PWR"}, {zone = "R", text = "EEC 4 B/U PWR"},
-	{zone = "L", text = "ENG EGT",           items = {1, 2}},
-	{zone = "R", text = "ENG EGT",           items = {3, 4}},
-	{zone = "L", text = "ENG OIL ABNORMAL",  items = {1, 2}},
-	{zone = "R", text = "ENG OIL ABNORMAL",  items = {3, 4}},
-	{zone = "L", text = "ENG RPM ABNORMAL",  items = {1, 2}},
-	{zone = "R", text = "ENG RPM ABNORMAL",  items = {3, 4}},
-	{zone = "L", text = "ENG STABILITY",     items = {1, 2}},
-	{zone = "R", text = "ENG STABILITY",     items = {3, 4}},
+	{zone = "L", text = "ENG EGT",           items = {1, 2}, all = {{"ENG_EGT_ST_%d", ">", 1.5}}},
+	{zone = "R", text = "ENG EGT",           items = {3, 4}, all = {{"ENG_EGT_ST_%d", ">", 1.5}}},
+	{zone = "L", text = "ENG OIL ABNORMAL",  items = {1, 2}, all = {{"ENG_OIL_ABN_%d", "==", 1}}},
+	{zone = "R", text = "ENG OIL ABNORMAL",  items = {3, 4}, all = {{"ENG_OIL_ABN_%d", "==", 1}}},
+	{zone = "L", text = "ENG RPM ABNORMAL",  items = {1, 2}, all = {{"ENG_RPM_ABN_%d", "==", 1}}},
+	{zone = "R", text = "ENG RPM ABNORMAL",  items = {3, 4}, all = {{"ENG_RPM_ABN_%d", "==", 1}}},
+	{zone = "L", text = "ENG STABILITY",     items = {1, 2}, all = {{"ENG_STAB_%d", "==", 1}}},
+	{zone = "R", text = "ENG STABILITY",     items = {3, 4}, all = {{"ENG_STAB_%d", "==", 1}}},
 	{zone = "L", text = "N2 MODE",           items = {1, 2}},
 	{zone = "R", text = "N2 MODE",           items = {3, 4}},
 	{zone = "L", text = "OIL FILTER",        items = {1, 2}},
@@ -186,7 +187,7 @@ WACS_MESSAGES = {
 	{zone = "L", text = "MANF FAIL DET"},
 	{zone = "L", text = "TRIM MANF DET"},
 	-- fire / smoke
-	{zone = "R", text = "AGENT LOW"},
+	{zone = "R", text = "AGENT LOW",         all = {{"FIRE_AGENT_LOW", "==", 1}}},
 	{zone = "R", text = "LOOPS A AND B OFF"},
 	{zone = "R", text = "SMOKE DET OFF"},
 	-- flight controls
