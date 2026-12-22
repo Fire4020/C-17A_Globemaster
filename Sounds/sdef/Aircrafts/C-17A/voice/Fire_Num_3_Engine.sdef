@@ -1,0 +1,5 @@
+-- WACS / CAWS voice: Fire_Num_3_Engine (DeltaSim C-17, MSFS) - "FIRE, NUMBER 3 ENGINE" (TO 1C-17A-1 para 1-185)
+wave         = "Effects/Aircrafts/C-17A/voice/Fire_Num_3_Engine"
+gain         = 1.0
+inner_radius = 1
+outer_radius = 5
