@@ -71,7 +71,7 @@ C_17A_GM = {
 			index    = WSTYPE_PLACEHOLDER,
 			life     = 100,
 			vis      = 3,
-			desrt    = 'C-17A-OBLOMOK',
+			desrt    = 'Bomber-crush',
 			fire     = {300, 3},
 		},
 	},
@@ -327,24 +327,72 @@ C_17A_GM = {
 
 	-- damage model
 	Damage      = {
+		[0]   = { critical_damage = 4 },
+		[99]  = { critical_damage = 12 },
+		[10]  = { critical_damage = 20 },
+		[58]  = { critical_damage = 12 },
+		[55]  = { critical_damage = 10 },
+		[35]  = { critical_damage = 12 },
+		[36]  = { critical_damage = 12 },
+		[103] = { critical_damage = 6 },
+		[104] = { critical_damage = 6 },
+		[105] = { critical_damage = 6 },
+		[106] = { critical_damage = 6 },
+		[13]  = { critical_damage = 8 },
+		[14]  = { critical_damage = 8 },
 		[8]  = { critical_damage = 6 },      -- nose gear  (shell "GEAR_F")
-		[10] = { critical_damage = 20 },     -- fuselage   (shell "Body")
 		[15] = { critical_damage = 6 },      -- left gear  (shell "GEAR_L")
 		[16] = { critical_damage = 6 },      -- right gear (shell "GEAR_R")
 		[83] = { critical_damage = 3 },      -- nose wheel  (line "WHEEL_F")
 		[84] = { critical_damage = 3 },      -- left wheel  (line "WHEEL_L")
 		[85] = { critical_damage = 3 },      -- right wheel (line "WHEEL_R")
 		cell_indices = {
-			Body    = 10,
+			NoseCone    = 0,
+			Cockpit     = 99,
+			Fuselage    = 10,
+			Fuselage_Tail = 58,
+			Tail        = 55,
+			Wing_L      = 35,
+			Wing_R      = 36,
+			Engine_1    = 103,
+			Engine_2    = 104,
+			Engine_3    = 105,
+			Engine_4    = 106,
+			WheelWell_L = 13,
+			WheelWell_R = 14,
 			GEAR_F  = 8,
 			GEAR_L  = 15,
 			GEAR_R  = 16,
 			WHEEL_F = 83,
 			WHEEL_L = 84,
 			WHEEL_R = 85,
+			Line_MAIN     = 10,
+			Line_NOSE     = 0,
+			Line_TAIL     = 58,
+			Line_WING_L   = 35,
+			Line_WING_R   = 36,
+			Line_STABIL_L = 55,
+			Line_STABIL_R = 55,
+			Line_KIL_L    = 55,
+			Line_ENGINE_1 = 103,
+			Line_ENGINE_2 = 104,
+			Line_ENGINE_3 = 105,
+			Line_ENGINE_4 = 106,
+			Line_POD_L    = 13,
+			Line_POD_R    = 14,
 		}
 	},
 	DamageParts = { "C-17-OBLOMOK-WING-R", "C-17-OBLOMOK-WING-L" },
+	Failures = (function()
+		local t = {}
+		for n = 1, 4 do
+			for k, f in ipairs({{"FAIL", "FAILURE"}, {"FIRE", "FIRE"}, {"OIL_LEAK", "OIL LEAK"}}) do
+				t[#t + 1] = {id = "C17_ENG_" .. n .. "_" .. f[1], label = _("ENGINE " .. n .. " " .. f[2]),
+				             enable = false, hh = 0, mm = 0, mmint = 1, prob = 100}
+			end
+		end
+		return t
+	end)(),
 
 	-- cargo ramp mechanism + internal cargo
 	mechanimations = CARGO_DOOR_MECHANISM and {
