@@ -54,6 +54,14 @@ for n = 1, 4 do
 end
 local p_left_ac, p_ac = P("LEFT_AC_BUS"), P("AC_POWER")
 local oil_t = {OIL_AMBIENT_C, OIL_AMBIENT_C, OIL_AMBIENT_C, OIL_AMBIENT_C}
+local p_dmg, p_seized, p_oil_abn, p_rpm_abn, p_stab = {}, {}, {}, {}, {}
+for n = 1, 4 do
+	p_dmg[n] = P("DMG_ENG_" .. n);          p_seized[n] = P("ENG_SEIZED_" .. n)
+	p_oil_abn[n] = P("ENG_OIL_ABN_" .. n);  p_rpm_abn[n] = P("ENG_RPM_ABN_" .. n);  p_stab[n] = P("ENG_STAB_" .. n)
+end
+local oil_lost, dry_t = {0, 0, 0, 0}, {0, 0, 0, 0}
+local p_leak = {P("ENG_OIL_LEAK_1"), P("ENG_OIL_LEAK_2"), P("ENG_OIL_LEAK_3"), P("ENG_OIL_LEAK_4")}
+local p_fire = {P("ENG_FIRE_1"), P("ENG_FIRE_2"), P("ENG_FIRE_3"), P("ENG_FIRE_4")}
 local p_n1 = {}
 local p_n1d, p_n1s, p_n2d, p_n2s, p_egt, p_egts, p_ffpph = {}, {}, {}, {}, {}, {}, {}
 local p_ffk, p_ffr = {}, {}
@@ -141,23 +149,44 @@ local function update_oil()
 		local n2 = math.max(0, p_n2[n]:get())
 		local press = math.min(250, n2 * 1.6)
 		local t_target = (n2 > 50) and (20 + n2 * 0.9) or OIL_AMBIENT_C
+		local dmg = p_dmg[n]:get()
+		local hurt = math.min(1, math.max(0, (dmg - 0.2) / 0.6))
+		local leak = math.max((dmg > 0.3) and math.min(1, (dmg - 0.3) / 0.5) * 6 or 0, p_leak[n]:get())
+		if dmg <= 0 and leak <= 0 then
+			oil_lost[n], dry_t[n] = 0, 0
+			p_seized[n]:set(0)
+		elseif leak > 0 and n2 > 20 then
+			oil_lost[n] = math.min(OIL_QTY_FULL, oil_lost[n] + leak / 60 * DT)
+		end
+		local oil_left = math.max(0, OIL_QTY_FULL - ((n2 > 50) and 1.5 or 0) - oil_lost[n])
+		local starved = 1 - math.min(1, oil_left / 4)
+		press = press * (1 - starved)
+		if n2 > 50 then t_target = t_target + 60 * starved + 40 * hurt end
+		if oil_left <= 0.05 and n2 > 50 then
+			dry_t[n] = dry_t[n] + DT
+			if dry_t[n] > 30 then p_seized[n]:set(1) end
+		end
 		local tau = (t_target > oil_t[n]) and 120 or 600
 		oil_t[n] = oil_t[n] + (t_target - oil_t[n]) * math.min(1, DT / tau)
-		local qty = OIL_QTY_FULL - ((n2 > 50) and 1.5 or 0)          -- some oil is in the lines when running
+		local qty = oil_left
 		p_oil_p[n]:set(press)
 		p_oil_ps[n]:set((n2 > 50 and press < 70) and 2 or 0)
 		p_oil_t[n]:set(oil_t[n])
 		p_oil_ts[n]:set(oil_t[n] > 177 and 2 or ((oil_t[n] > 163 or (n2 > 50 and oil_t[n] < 39)) and 1 or 0))
 		p_oil_q[n]:set(qty)
 		p_oil_qs[n]:set(qty < 4 and 1 or 0)
+		p_oil_abn[n]:set((qty < 4 or oil_t[n] > 177) and 1 or 0)
+		p_rpm_abn[n]:set((dmg >= 0.2 and n2 > 50) and 1 or 0)
+		p_stab[n]:set((dmg >= 0.4 and n2 > 50) and 1 or 0)
 		-- engine page
 		local n1 = math.max(0, p_n1[n]:get())
 		local running = n2 > 50
 		local starting = n2 > 1 and not running
 		p_n1s[n]:set(n1 > 100.5 and 2 or ((starting and n1 <= 15) and 1 or 0))
 		p_n2s[n]:set(n2 > 100 and 2 or ((starting and n2 < 54) and 1 or 0))
-		local e_target = running and (EGT_IDLE + (EGT_MAX - EGT_IDLE) * math.max(0, (n2 - 60) / 40))
+		local e_target = running and (EGT_IDLE + (EGT_MAX - EGT_IDLE) * math.max(0, (n2 - 60) / 40) + 90 * hurt)
 		                 or OIL_AMBIENT_C
+		if p_fire[n]:get() > 0.5 then e_target = math.max(e_target, 300) + 200 end
 		local e_tau = (e_target > egt[n]) and 3 or 40
 		egt[n] = egt[n] + (e_target - egt[n]) * math.min(1, DT / e_tau)
 		p_egt[n]:set(egt[n])
