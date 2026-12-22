@@ -21,7 +21,8 @@ local VOICE_FILES = {"2500_Call", "1000_Call", "500_Call", "400_Call", "300_Call
 	"30_Seconds_Callout", "10_Seconds_Callout", "Number_1", "Number_2", "Number_3", "Number_4",
 	"Green_Light_Callout", "Red_Light_Callout", "Missile_Launch_Callout", "Fuel_Tank_Pressure_Warning",
 	"Cabin_Altitude_Callout", "TCAS_Traffic", "Terrain_Warning", "Terrain_Ahead_Callout",
-	"Obstacle_Ahead_Callout", "Terrain_Fly_Up_Callout"}
+	"Obstacle_Ahead_Callout", "Terrain_Fly_Up_Callout",
+	"Fire_Num_1_Engine", "Fire_Num_2_Engine", "Fire_Num_3_Engine", "Fire_Num_4_Engine"}
 -- TCAS "TRAFFIC, TRAFFIC" (Systems/tcas.lua TCAS_AURAL)
 local TCAS_SOUND = true
 local OPTIONAL_FILES = {"Glide_Slope_Callout", "Too_Low_Power_Callout", "TCAS_Climb", "TCAS_Descend",
@@ -389,6 +390,7 @@ local DUR = {["2500_Call"] = 1.50, ["1000_Call"] = 1.14, ["500_Call"] = 0.93, ["
 	Missile_Launch_Callout = 2.01, Fuel_Tank_Pressure_Warning = 2.53, Cabin_Altitude_Callout = 2.24,
 	TCAS_Traffic = 1.11, Terrain_Warning = 1.53, Terrain_Ahead_Callout = 1.21,
 	Obstacle_Ahead_Callout = 1.30, Terrain_Fly_Up_Callout = 2.24,
+	Fire_Num_1_Engine = 2.91, Fire_Num_2_Engine = 2.98, Fire_Num_3_Engine = 2.98, Fire_Num_4_Engine = 2.87,
 	Number_1 = 0.85, Number_2 = 0.85, Number_3 = 0.85, Number_4 = 0.85}
 local voice_cur, voice_until, now = nil, 0, 0
 local p_tcas_aural = P("TCAS_AURAL")
@@ -399,6 +401,8 @@ local p_mws_launch, p_mws_threat, p_mws_msg = P("MWS_LAUNCH"), P("MWS_THREAT"), 
 local mws_seen, mws_pending, mws_last, mws_due, mws_test_was = nil, false, -100, nil, false
 local p_tank_press = P("OBIGGS_TANK_PRESS")
 local tank_was, tank_due, tank_words = false, nil, false
+local FIRE = {lt = {}, handle = {}, was = {false, false, false, false}, left = {0, 0, 0, 0}, mw_was = false}
+for n = 1, 4 do FIRE.lt[n] = P("FIRE_PULL_LT_" .. n); FIRE.handle[n] = P("FIRE_HANDLE_" .. n) end
 local p_cabin_low = P("PRESS_CABIN_LOW")
 local cabin_was, cabin_due = false, nil
 local next_ok = {}
@@ -503,6 +507,17 @@ local function update_voice(t, powered)
 	if mws_test and not mws_test_was then mws_due, mws_last = t, t end   -- the power-on alert, once
 	mws_test_was = mws_test
 	if mws_due and t - mws_due > 3 then mws_due = nil end
+	do
+		local mw = p_mw:get() > 0.5
+		local pressed = FIRE.mw_was and not mw
+		FIRE.mw_was = mw
+		for n = 1, 4 do
+			local on = FIRE.lt[n]:get() > 0.5
+			if on and not FIRE.was[n] then FIRE.left[n] = 2 end
+			if not on or pressed or FIRE.handle[n]:get() > 0.5 then FIRE.left[n] = 0 end
+			FIRE.was[n] = on
+		end
+	end
 	local tank = p_tank_press:get() > 0.5
 	if tank and not tank_was then tank_due = t end
 	tank_was = tank
@@ -528,6 +543,9 @@ local function update_voice(t, powered)
 		return
 	end
 	if voice_busy() then return end
+	for n = 1, 4 do
+		if FIRE.left[n] > 0 then FIRE.left[n] = FIRE.left[n] - 1; voice("Fire_Num_" .. n .. "_Engine"); return end
+	end
 	if tank_words then tank_words = false; voice("Fuel_Tank_Pressure_Warning"); return end
 	if tank_due then tank_due = nil; tank_words = true; voice("tone"); return end
 	if cabin_due then cabin_due = nil; voice("Cabin_Altitude_Callout"); return end
