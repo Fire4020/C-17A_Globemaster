@@ -7,6 +7,8 @@ This is a community-developed, unofficial modification for DCS World. It is not 
 
 This project is still in development and is not considered complete and the current versions provided are for testing and could be unstable.
 
+For any questions https://discord.gg/dthYXHNr7Q
+
 ## Note
 Some features are required to have the Hooks installed into the users game and some require the Hooks to also be installed on the server.
 These includes Cargo Loading.
