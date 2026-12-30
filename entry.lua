@@ -62,6 +62,10 @@ mount_vfs_texture_path  (current_mod_path .. "/Cockpit/Resources/Fonts")
 mount_vfs_liveries_path (current_mod_path .. "/Liveries")
 mount_vfs_sound_path    (current_mod_path .. "/Sounds")
 
+mount_vfs_model_path      (current_mod_path .. "/Characters/models")
+mount_vfs_animations_path (current_mod_path .. "/Characters/animations")
+mount_vfs_texture_path    (current_mod_path .. "/Characters/textures")
+
 dofile(current_mod_path .. "/Views.lua")
 make_view_settings(TYPE, ViewSettings, SnapViews)
 
