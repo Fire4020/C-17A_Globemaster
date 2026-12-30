@@ -48,8 +48,7 @@ Server needs the hooks for IRCM and Cargo.
 1. Download.
 2. Navigate to >Saved Games/DCS/Mods/aircraft/
 3. Place the C-17A mod folder inside the aircraft directory.
-4. Move the Hooks from the Hooks folder to your >Saved Games/DCS/Scripts/Hooks/
-5. Launch DCS World.
+4. Launch DCS World.
 
 
 ## Disclaimer
