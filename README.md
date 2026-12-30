@@ -55,6 +55,8 @@ Server needs the hooks for IRCM and Cargo.
 ## Disclaimer
 This project is actively under development. Features, systems, and functionality are subject to change. Some systems may be incomplete or not yet implemented.
 
+DCS World, Delta Simulations, Microsoft, Boeing and creators of the systems depicted in the modification do not endorse or otherwise support development of this mod.
+
 ## Credits
 
 **DCS World** by [Eagle Dynamics](https://www.digitalcombatsimulator.com)
