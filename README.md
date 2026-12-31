@@ -7,6 +7,8 @@ This is a community-developed, unofficial modification for DCS World. It is not 
 
 This project is still in development and is not considered complete and the current versions provided are for testing and could be unstable.
 
+For any questions https://discord.gg/dthYXHNr7Q
+
 ## Note
 Some features are required to have the Hooks installed into the users game and some require the Hooks to also be installed on the server.
 These includes Cargo Loading.
@@ -48,12 +50,13 @@ Server needs the hooks for IRCM and Cargo.
 1. Download.
 2. Navigate to >Saved Games/DCS/Mods/aircraft/
 3. Place the C-17A mod folder inside the aircraft directory.
-4. Move the Hooks from the Hooks folder to your >Saved Games/DCS/Scripts/Hooks/
-5. Launch DCS World.
+4. Launch DCS World.
 
 
 ## Disclaimer
 This project is actively under development. Features, systems, and functionality are subject to change. Some systems may be incomplete or not yet implemented.
+
+DCS World, Delta Simulations, Microsoft, Boeing and creators of the systems depicted in the modification do not endorse or otherwise support development of this mod.
 
 ## Credits
 
