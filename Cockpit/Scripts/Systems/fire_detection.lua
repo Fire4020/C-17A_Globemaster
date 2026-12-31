@@ -1,5 +1,6 @@
 -- Fire / smoke detection panel (checklist switches - no fire simulation yet)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
+local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
 local dev = GetSelf()
 local DT  = 0.1
@@ -97,6 +98,7 @@ function post_initialize()
 end
 
 function SetCommand(command, value)
+	crew.touch()
 	local i = cmd_to_det[command]
 	local h, a = cmd_to_handle[command], cmd_to_agent[command]
 	if h then
@@ -119,6 +121,7 @@ function SetCommand(command, value)
 end
 
 function update()
+	crew.update()
 	local dc = p_dc:get() > 0.5 or p_battery:get() > 0.5
 	p_smoke_light:set((smoke_tst and dc) and 1 or 0)
 	for i = 1, DET_COUNT do
@@ -139,5 +142,37 @@ function update()
 		for ab = 1, 2 do p_agent_low_lt[(w - 1) * 2 + ab]:set((dc and not bottles[w][ab]) and 1 or 0) end
 	end
 end
+
+-- multicrew
+crew.channel(12,
+	function()
+		return {det = det_on, arm = smoke_arm, rot = rot,
+		        bot = {bottles[1][1], bottles[1][2], bottles[2][1], bottles[2][2]}}
+	end,
+	function(t)
+		local changed = false
+		if type(t.det) == "table" then
+			for i = 1, DET_COUNT do
+				local v = t.det[i] and true or false
+				if v ~= (det_on[i] and true or false) then det_on[i] = v; changed = true end
+			end
+		end
+		if type(t.arm) == "boolean" and t.arm ~= smoke_arm then smoke_arm = t.arm; changed = true end
+		if type(t.bot) == "table" then
+			for k = 1, 4 do
+				if type(t.bot[k]) == "boolean" then bottles[math.floor((k + 1) / 2)][(k - 1) % 2 + 1] = t.bot[k] end
+			end
+		end
+		if type(t.rot) == "table" then
+			for n = 1, 4 do
+				local v = tonumber(t.rot[n])
+				if v and (v == -1 or v == 0 or v == 1) and v ~= rot[n] then
+					rot[n] = v; handle[n] = v ~= 0
+					crew.move(dev, device_commands["Button_" .. (CMD_POS_FIRST + n - 1)], v)
+				end
+			end
+		end
+		if changed then push() end
+	end)
 
 need_to_be_closed = false
