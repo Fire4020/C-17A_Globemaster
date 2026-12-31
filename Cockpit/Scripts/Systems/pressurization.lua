@@ -1,4 +1,3 @@
--- Cabin pressurization (device PRESSURIZATION)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -7,13 +6,12 @@ make_default_activity(DT)
 local P = get_param_handle
 local C = device_commands
 
--- ESTIMATES (see the header)
-local INFLOW_PSI_MIN  = {0.9, 1.3}       -- one pack, low / high flow
-local LEAK_PER_MIN    = 0.04             -- psi a minute for each psid
+local INFLOW_PSI_MIN  = {0.9, 1.3}
+local LEAK_PER_MIN    = 0.04
 local VALVE_K         = 8.0
 local RELIEF_K        = 0.3
-local DOOR_K          = 60               -- cargo door / ramp open
-local RAM_VENT_K      = 2.0              -- ram air vent valve full open
+local DOOR_K          = 60
+local RAM_VENT_K      = 2.0
 local THR_TAKEOFF     = 0.70
 local CABIN_LOW_ON_FT, CABIN_LOW_OFF_FT = 10000, 8500
 local FAULT_DELAY_S   = 5
@@ -27,7 +25,6 @@ local SEMI_MIN, SEMI_MAX = -300, 40000
 
 local GROUND, TAKEOFF, CLIMB, CRUISE, DESCENT, LANDING = 0, 1, 2, 3, 4, 5
 
--- standard atmosphere, psi <-> ft
 local function press(h)
 	if h < 36089 then return 14.696 * (1 - 6.87559e-6 * h) ^ 5.25588 end
 	return 3.2825 * math.exp(-(h - 36089) / 20806)
@@ -128,7 +125,7 @@ local function auto_step(alt, ground)
 		if s.mode == GROUND then
 			if takeoff_thr then s.mode = TAKEOFF; s.to_alt = s.cab end
 		elseif s.mode == TAKEOFF then
-			if not takeoff_thr then s.mode = LANDING end              -- takeoff abandoned
+			if not takeoff_thr then s.mode = LANDING end
 		elseif s.mode ~= LANDING then
 			s.mode = LANDING
 		end
@@ -146,19 +143,18 @@ local function auto_step(alt, ground)
 		else return math.max(s.to_alt, ldg9, autoschedule(alt)), up, down, math.max(s.to_alt, ldg9) end
 	end
 	if s.mode == CRUISE then
-		if alt > s.hold_alt + 250 then s.hold_alt = alt end            -- further climb: up the schedule
+		if alt > s.hold_alt + 250 then s.hold_alt = alt end
 		if alt < s.hold_alt - 1000 then s.mode = DESCENT; s.low_alt = alt
 		else return math.max(ldg9, autoschedule(s.hold_alt)), up, down, ldg9 end
 	end
-	-- DESCENT
 	s.low_alt = math.min(s.low_alt, alt)
-	if alt > s.low_alt + 1000 then                                     -- climbing away again (ASSUMPTION)
+	if alt > s.low_alt + 1000 then
 		s.mode = CLIMB; s.stable_ref, s.stable_t = alt, 0
 		return math.max(s.to_alt, ldg9, autoschedule(alt)), up, down, math.max(s.to_alt, ldg9)
 	end
 	local ldg15 = math.min(ldg, 15000)
 	local target = math.max(ldg15 - 100, autoschedule(alt))
-	if s.cab < target then up = RATE_MAX end                           -- venting the cabin up to the field
+	if s.cab < target then up = RATE_MAX end
 	return target, up, down, ldg15
 end
 
@@ -186,7 +182,6 @@ function update()
 	if s.sel == 1 then ctrl = c1 and 1 or (c2 and 2 or 0) else ctrl = c2 and 2 or (c1 and 1 or 0) end
 	local dc_act = p_batt_bus:get() > 0.5
 
-	-- LDG ALT toggle (SEMI): 100 ft steps, faster held
 	if s.ldg_cmd ~= 0 and s.semi then
 		s.ldg_held = s.ldg_held + DT
 		local fps = (s.ldg_held > 2) and 2000 or 300
@@ -201,7 +196,6 @@ function update()
 		if INFLOW_PSI_MIN[sch] and not s.depress then inflow = inflow + INFLOW_PSI_MIN[sch] end
 	end
 
-	-- outflow valve
 	local dp = s.pc - pa
 	local travel = DT / (ground and VALVE_S_GROUND or VALVE_S_FLIGHT)
 	local cmd, window, mode = nil, alt, -1
@@ -222,11 +216,10 @@ function update()
 		if target == nil or (s.semi and ground) then
 			cmd = 1
 		else
-			-- the valve opening that gives the wanted cabin rate
-			if dp > MAX_DP then up = RATE_MAX end                                -- 7.8 psid comes before the rate limit
-			local want = clamp((target - s.cab) * 4, -down, up)                  -- fpm
-			local slope = (press(s.cab + 50) - press(s.cab - 50)) / 100          -- psi per ft (negative)
-			local need = inflow - LEAK_PER_MIN * dp - slope * want               -- psi/min to let out
+			if dp > MAX_DP then up = RATE_MAX end
+			local want = clamp((target - s.cab) * 4, -down, up)
+			local slope = (press(s.cab + 50) - press(s.cab - 50)) / 100
+			local need = inflow - LEAK_PER_MIN * dp - slope * want
 			if need <= 0 then cmd = 0
 			else cmd = math.sqrt(clamp(need / (VALVE_K * math.sqrt(math.max(dp, 0.02))), 0, 1)) end
 		end
@@ -236,7 +229,6 @@ function update()
 	end
 	if s.semi and s.manual == false and ctrl > 0 then window = s.semi_alt end
 
-	-- the cabin
 	local k = VALVE_K * s.valve * s.valve
 	if s.depress then k = k + 3 * RELIEF_K end
 	local ramp = p_ramp:get()
@@ -245,15 +237,14 @@ function update()
 	k = k + RAM_VENT_K * clamp(p_ram_vent:get(), 0, 1)
 	local cab_before = s.cab
 	cabin_step(pa, inflow, k, DT)
-	if s.pc < pa then s.pc = pa end                                         -- negative relief valves
+	if s.pc < pa then s.pc = pa end
 	local relief = s.pc > pa + RELIEF_DP
-	if relief then s.pc = pa + RELIEF_DP; s.relief_t = 5 end                  -- positive relief valves
+	if relief then s.pc = pa + RELIEF_DP; s.relief_t = 5 end
 	s.relief_t = math.max(0, s.relief_t - DT)
 	s.cab = alt_of(s.pc)
 	s.rate = s.rate + ((s.cab - cab_before) / DT * 60 - s.rate) * math.min(1, DT / 1.5)
 	dp = s.pc - pa
 
-	-- warnings
 	if s.cab >= CABIN_LOW_ON_FT then s.cabin_low = true elseif s.cab < CABIN_LOW_OFF_FT then s.cabin_low = false end
 	local one = (c1 ~= c2)
 	s.single_t = one and (s.single_t + DT) or 0

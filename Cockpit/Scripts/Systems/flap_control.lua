@@ -1,4 +1,3 @@
--- FLAP INDEX switch (device FLAP_CONTROL), pedestal Flap Control module
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -13,7 +12,6 @@ local CMD_GEAR_UP, CMD_GEAR_DN = device_commands.Button_3, device_commands.Butto
 dev:listen_command(CMD_GEAR_UP); dev:listen_command(CMD_GEAR_DN)
 local gear_seq = 0
 
--- pedestal levers (see the top)
 local FLAP_ARG = {[0] = -1, [1] = 0, [2] = 0.48, [3] = 0.87, [4] = 1}
 local THR_FWD_IDLE, THR_REV_IDLE = 0.44, 0.40
 local LEVER_RATE = 2.0
@@ -26,7 +24,6 @@ for n = 1, 4 do
 end
 local flap_arg, park = -1, 0
 local function slew(v, tgt, r) if tgt > v then return math.min(tgt, v + r) end return math.max(tgt, v - r) end
--- gear handle and lights
 local p_gear_cmd, p_gear_pos = get_param_handle("GEAR_CMD"), get_param_handle("GEAR_POS")
 local p_handle = get_param_handle("GEAR_HANDLE_ARG")
 local p_slats, p_dc = get_param_handle("SLATS_POS"), get_param_handle("DC_POWER")
@@ -48,12 +45,11 @@ local p_ar_door, p_aar_ready = get_param_handle("AR_DOOR_POS"), get_param_handle
 local p_aar_contact, p_ats_disc = get_param_handle("AAR_CONTACT"), get_param_handle("ATS_DISC_PRESS")
 local p_aar_latched, p_aar_disc = get_param_handle("AAR_LATCHED_LT"), get_param_handle("AAR_DISC_LT")
 local aar_latched_prev, aar_disc, aar_reset_seen = false, false, 0
-local IDLE_EPR = 1.02                         -- ESTIMATE (flight idle EPR)
+local IDLE_EPR = 1.02
 local handle_arg = 1
 local function num(p) return tonumber(p:get()) or 0 end
 local function lights()
 	local dc = num(p_dc) > 0.5
-	-- landing gear handle and position lights
 	local cmd = num(p_gear_cmd) > 0.5
 	handle_arg = slew(handle_arg, cmd and 1 or 0, 4.0 * DT)
 	p_handle:set(handle_arg)
@@ -67,12 +63,10 @@ local function lights()
 		if (cmd and not down) or (not cmd and not up) then mismatch = true end
 	end
 	p_lg_handle_lt:set((dc and mismatch) and 1 or 0)
-	-- slats
 	local slat_cmd = num(p_detent) >= 0.5
 	local sp = num(p_slats)
 	p_slat_ext_lt:set((dc and slat_cmd and sp >= 0.99) and 1 or 0)
 	p_slat_dis_lt:set((dc and math.abs(sp - (slat_cmd and 1 or 0)) > 0.01) and 1 or 0)
-	-- thrust loss
 	local tl = false
 	if dc and num(p_wow) < 0.5 then
 		local ok, e, nn = true, {}, {}
@@ -127,7 +121,7 @@ function SetCommand(command, value)
 		end
 		return
 	end
-	if command == CMD_PARK then                                -- parking brake: toggle / set
+	if command == CMD_PARK then
 		if value > 1.5 or value < -0.5 then park = 1 - park else park = (value > 0.5) and 1 or 0 end
 		p_park:set(park)
 		return
@@ -135,7 +129,7 @@ function SetCommand(command, value)
 	if command ~= CMD then return end
 	if value > 0.5 then dir = 1 elseif value < -0.5 then dir = -1 else dir = 0 end
 	held, acc = 0, 0
-	if dir ~= 0 and powered() then set(index + dir) end      -- one step on the press
+	if dir ~= 0 and powered() then set(index + dir) end
 end
 
 function post_initialize()
@@ -145,13 +139,11 @@ function post_initialize()
 end
 
 local function levers()
-	-- flap/slat handle: to its detent (between two: in between)
 	local d = math.max(0, math.min(4, tonumber(p_detent:get()) or 0))
 	local i = math.floor(d)
 	local tgt = FLAP_ARG[i] + ((i < 4) and (FLAP_ARG[i + 1] - FLAP_ARG[i]) * (d - i) or 0)
 	flap_arg = slew(flap_arg, tgt, LEVER_RATE * DT)
 	p_flap_arg:set(flap_arg)
-	-- throttles
 	local rev = (tonumber(p_rev:get()) or 0) > 0.5
 	for n = 1, 4 do
 		local t = math.max(0, math.min(1, tonumber(p_thr[n]:get()) or 0))

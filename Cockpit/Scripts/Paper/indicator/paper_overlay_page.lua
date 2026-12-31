@@ -6,7 +6,7 @@ local SCREEN = (ScreenType and ScreenType.SCREENSPACE_TRUE) or 1
 local R_HUB, R_IN, R_OUT = PAPER_R_HUB, PAPER_R_IN, PAPER_R_OUT
 local R_ITEM  = 0.5 * (R_IN + R_OUT)
 local STEP    = 2 * math.pi / PAPER_SLOTS
-local TXT     = 0.0040                        -- text height (0.004: ~20 px at 1080p)
+local TXT     = 0.0040
 local CHAR_W  = 0.0210 * TXT / 0.004
 local ICON    = 0.040
 local TEX     = LockOn_Options.script_path .. "../IndicationTextures/"
@@ -15,7 +15,7 @@ local function mat(r, g, b, a) return MakeMaterial(nil, {r, g, b, a}) end
 local function font(r, g, b, a) return MakeFont({used_DXUnicodeFontData = "font_dejavu_lgc_sans_22"}, {r, g, b, a or 255}) end
 
 local CYAN     = mat(80, 200, 255, 255)
-local GLASS    = mat(5, 6, 8, 225)            -- reply bar
+local GLASS    = mat(5, 6, 8, 225)
 local F_WHITE, F_DIM, F_CYAN = font(232, 235, 238), font(140, 146, 152), font(130, 215, 255)
 local F_SHADOW = font(0, 0, 0, 190)
 
@@ -99,7 +99,6 @@ local function tex(file, u1, u2, x, y, half, color, parent)
 end
 local WHITE_RGBA, CYAN_RGBA = {235, 235, 235, 255}, {60, 200, 255, 255}
 
--- the wheel
 local wheel = group("PAPER_OPEN", 0.5, 1.5)
 local EXT = R_OUT + 0.07
 tex("paper_wheel_base.tga", 0, 1, 0, 0, EXT, {255, 255, 255, 255}, wheel)
@@ -119,11 +118,10 @@ local function alt_group(p, s, k, parent)
 	if k == 1 then return group("PAPER_SLOT_" .. p .. "_" .. s, -0.5, 1.5, parent) end
 	return group("PAPER_SLOT_" .. p .. "_" .. s, k - 0.5, k + 0.5, parent)
 end
-for p, page in pairs(PAPER_MENU) do                  -- tiles for the items each page has
+for p, page in pairs(PAPER_MENU) do
 	local g = group("PAPER_PAGE", p - 0.5, p + 0.5, wheel)
 	for s = 1, #page.items do tile("paper_tile.tga", (s - 1) * STEP, slot_group(p, s, g)) end
 end
--- selected tile: the lit sprite, turned to the selection
 do
 	local rot = CreateElement "ceSimple"
 	rot.element_params = {"PAPER_SEL"}
@@ -144,7 +142,7 @@ for p, page in pairs(PAPER_MENU) do
 				tex("paper_icons.tga", it.icon / 8, (it.icon + 1) / 8, x, y + 0.035, ICON, {230, 233, 236, 255}, g)
 				tex("paper_icons.tga", it.icon / 8, (it.icon + 1) / 8, x, y + 0.035, ICON, {80, 200, 255, 255}, hi)
 			end
-			text(it[1], x + 0.0028, ly - 0.0028, F_SHADOW, g)                              -- soft shadow
+			text(it[1], x + 0.0028, ly - 0.0028, F_SHADOW, g)
 			text(it[1], x, ly, F_WHITE, g); text(it[1], x + 0.0012, ly, F_WHITE, g)
 			text(it[1], x, ly, F_CYAN, hi); text(it[1], x + 0.0012, ly, F_CYAN, hi)
 		end
@@ -174,23 +172,21 @@ do
 		return add(e, parent)
 	end
 
-	-- the beam
 	local R0, R1   = R_HUB + 0.012, R_OUT
 	local SEGS     = 18
 	local L        = (R1 - R0) / SEGS
-	local DOT      = 0.0065                        -- the pointer dot's radius
-	local RET      = DOT + 0.004                   -- the beam stops this short of the pointer
+	local DOT      = 0.0065
+	local RET      = DOT + 0.004
 	local rot = CreateElement "ceSimple"
 	rot.element_params = {"PAPER_LOOK_A"}
 	rot.controllers    = {{"rotate_using_parameter", 0, -1}}
 	local beam = add(rot, look)
-	-- the notch on the rim: a small triangle pointing out
 	mesh({{-0.009, R_HUB - 0.002}, {0, R_HUB + 0.012}, {0.009, R_HUB - 0.002}}, {0, 1, 2}, mat(80, 200, 255, 230), beam)
 	for k = 0, SEGS - 1 do
 		local a, b = R0 + k * L, R0 + (k + 1) * L
-		local f    = (k + 0.5) / SEGS                          -- 0 at the hub .. 1 out at the rim
-		local wc   = 0.0020 + 0.0016 * f                       -- core half width: tapers out
-		local wg   = 0.0060 + 0.0030 * f                       -- glow half width
+		local f    = (k + 0.5) / SEGS
+		local wc   = 0.0020 + 0.0016 * f
+		local wg   = 0.0060 + 0.0030 * f
 		local quad = function(w) return {{-w, a}, {-w, b}, {w, b}, {w, a}} end
 		local Q    = {0, 1, 2, 0, 2, 3}
 		ctl_mesh(quad(wg), Q, mat(80, 200, 255, math.floor(20 + 45 * f)), beam, "PAPER_LOOK_R", b + RET - 0.008, 99)
@@ -205,7 +201,6 @@ do
 	ring(0, DOT, mat(150, 225, 255, 255), g)
 end
 
--- the reply bar
 if PAPER_SUBTITLES then
 	local B = PAPER_BAR
 	local Y, H = B.Y, B.H

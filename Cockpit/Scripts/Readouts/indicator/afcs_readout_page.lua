@@ -5,7 +5,7 @@ local A  = GetAspect()
 local sc = GetScale()
 
 local ROW_Y   = -0.001
-local CAPS    = 0.052             -- character height (FOV units)
+local CAPS    = 0.052
 local SEG     = {CAPS / 0.625 * sc, CAPS / 0.625 * 0.41 * sc, 0.06 * CAPS * sc, 0}
 local FONT    = "afcs_lcd"
 
@@ -16,11 +16,11 @@ local WIN = {
 	{name = "mach_thr", x = -0.44, param = "AFCS_MACH_X1000", fmt = "%03.0fTHR", gate = {{MACH, 0.5, 1.5}, {THR, 0.5, 1.5}}},
 	{name = "mach",     x = -0.44, param = "AFCS_MACH_X1000", fmt = "%03.0f",    gate = {{MACH, 0.5, 1.5}, {THR, -0.5, 0.5}}},
 	{name = "path",     x = -0.893, param = "AFCS_APPR_PATH", fmt = "%.1f", align = "CenterCenter", wscale = 0.8},
-	{name = "hdg",      x = -0.11, param = "HDG_SEL",         fmt = "%03.0fM"},                             -- HDG (M: magnetic)
-	{name = "vs_up",    x =  0.54, param = "AFCS_VS_ABS",     fmt = "UP %.0f",   gate = {{"AFCS_VS_DIR", 0.5, 1.5}}},   -- VERT SPD
+	{name = "hdg",      x = -0.11, param = "HDG_SEL",         fmt = "%03.0fM"},
+	{name = "vs_up",    x =  0.54, param = "AFCS_VS_ABS",     fmt = "UP %.0f",   gate = {{"AFCS_VS_DIR", 0.5, 1.5}}},
 	{name = "vs_dn",    x =  0.54, param = "AFCS_VS_ABS",     fmt = "DN %.0f",   gate = {{"AFCS_VS_DIR", -1.5, -0.5}}},
 	{name = "vs_0",     x =  0.54, param = "AFCS_VS_ABS",     fmt = "%.0f",      gate = {{"AFCS_VS_DIR", -0.5, 0.5}}},
-	{name = "alt",      x =  0.885, param = "ALT_SEL",        fmt = "%.0f"},                                -- ALT
+	{name = "alt",      x =  0.885, param = "ALT_SEL",        fmt = "%.0f"},
 }
 
 local root = CreateElement "ceSimple"
@@ -50,14 +50,13 @@ for _i, w in ipairs(WIN) do
 	Add(t)
 end
 
--- DIGIT knob dimming
 local CELL = SEG[2] / sc + SEG[3] / sc
 local DIM_WIN = {
-	{x1 = -0.44 - 7 * CELL, x2 = -0.44 + CELL},          -- MACH/IAS
-	{x1 = -0.95, x2 = -0.84},                            -- APPR PATH (its narrow window)
-	{x1 = -0.11 - 5 * CELL, x2 = -0.11 + CELL},          -- HDG
-	{x1 =  0.54 - 8 * CELL, x2 =  0.54 + CELL},          -- VERT SPD
-	{x1 =  0.885 - 6 * CELL, x2 = 0.885 + CELL},         -- ALT
+	{x1 = -0.44 - 7 * CELL, x2 = -0.44 + CELL},
+	{x1 = -0.95, x2 = -0.84},
+	{x1 = -0.11 - 5 * CELL, x2 = -0.11 + CELL},
+	{x1 =  0.54 - 8 * CELL, x2 =  0.54 + CELL},
+	{x1 =  0.885 - 6 * CELL, x2 = 0.885 + CELL},
 }
 local DIM_H = CAPS * 1.1
 for i, w in ipairs(DIM_WIN) do

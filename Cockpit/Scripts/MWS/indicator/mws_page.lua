@@ -1,20 +1,18 @@
--- Missile Warning System Control Indicator display (TO 1C-17A-1 Fig 1-226, items 2 and 3)
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(FOV)
 
 local A  = GetAspect()
 local sc = GetScale()
 
--- layout (tune in game)
-local STATUS_X = -0.50            -- centre of the STATUS half
+local STATUS_X = -0.50
 local THREAT_X =  0.45
 local LINE_Y   =  0.46
 local CAPS     =  0.50
 local R_ARROW  = {0.84, 1.14}
-local ARROW_W  =  0.17            -- arrow base half width (fraction of A)
+local ARROW_W  =  0.17
 local R_TICK   = {0.50, 0.66}
-local TICK_W   =  0.022           -- tick half width (fraction of A)
-local TICKS    =  16              -- 4 a quadrant
+local TICK_W   =  0.022
+local TICKS    =  16
 local CLASS_Y  =  0.27
 local CLASS_CAPS = 0.17
 
@@ -65,7 +63,7 @@ for id, m in pairs(MSG) do
 	text(m[1], LINE_Y, {"MWS_MSG"}, {show})
 	if m[2] then
 		text(m[2], -LINE_Y, {"MWS_MSG"}, {show})
-	else                                    -- MW: the angle of arrival, degrees
+	else
 		text(nil, -LINE_Y, {"MWS_MSG", "MWS_AOA"}, {show, {"text_using_parameter", 1, 0}}, "%03.0f")
 	end
 end
@@ -95,7 +93,7 @@ for q = 1, 4 do
 	local d = QUAD_DEG[q]
 	local tx, ty = polar(R_ARROW[2], d)
 	local bx, by = polar(R_ARROW[1], d)
-	local px, py = polar(ARROW_W, d + 90)   -- across the arrow
+	local px, py = polar(ARROW_W, d + 90)
 	local verts = {{tx, ty}, {bx + px, by + py}, {bx - px, by - py}}
 	mesh(verts, {0, 1, 2}, DIM,    "MWS_Q" .. q, 0.5, 1.5)
 	mesh(verts, {0, 1, 2}, BRIGHT, "MWS_Q" .. q, 1.5, 2.5)
@@ -118,9 +116,9 @@ local function class(letter, y)
 		Add(t)
 	end
 end
-class("D",  CLASS_Y)       -- designator
-class("BR", 0)             -- beam rider
-class("R", -CLASS_Y)       -- rangefinder
+class("D",  CLASS_Y)
+class("BR", 0)
+class("R", -CLASS_Y)
 
 for i = 0, TICKS - 1 do
 	local d = (i + 0.5) * 360 / TICKS

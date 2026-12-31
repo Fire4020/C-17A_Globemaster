@@ -23,12 +23,11 @@ end
 
 local FT      = 3.28084
 local SLOTS   = {3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19}
-local MAX_RNG = 58000            -- ft
-local FCI_T   = 11.0             -- s
-local WARMUP  = 60.0             -- s
+local MAX_RNG = 58000
+local FCI_T   = 11.0
+local WARMUP  = 60.0
 local RING_U, RING_FT = 0.17, 4000
-                                     -- ft per ring until the MFC's ring interval selector is read
-local SKE_SIDES = {{pfx = "SKE_T"}, {pfx = "SKER_T"}}   -- pilot / copilot PPI SKE symbols
+local SKE_SIDES = {{pfx = "SKE_T"}, {pfx = "SKER_T"}}
 
 local S = {power = 0, freq = 1, own = nil, ld = nil, ld_auto = true, mastr = nil, mastr_auto = true,
            elem = false, altdiff = 0, vert = 0, proxw = 1000, proxt = true, slots_all = true,
@@ -39,7 +38,6 @@ local spc_t = {0, 0, 0, 0}
 local silence = false
 local master_missing, clock = 0, 0
 
--- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)
@@ -80,7 +78,6 @@ local function read_file()
 	if not seq or seq == data.seq then return end
 	data.age = 0
 	if noexp or not own then data.seq, data.nodata = seq, true; return end
-	-- own ground speed from the last sample
 	if gs_prev and t and t > gs_prev.t + 0.2 then
 		local d = math.sqrt((own.x - gs_prev.x) ^ 2 + (own.z - gs_prev.z) ^ 2)
 		data.gs = d / (t - gs_prev.t) * 1.943844
@@ -89,7 +86,6 @@ local function read_file()
 	data.seq, data.t, data.own, data.units, data.nodata = seq, t or 0, own, units, false
 end
 
--- slots
 local slot_of = {}
 local own_set = nil
 local function assign_slots()
@@ -117,7 +113,7 @@ local function assign_slots()
 				slot_of[u.id] = SLOTS[k]; k = k + 1
 			end
 		end
-	else                                                  -- newcomers: the free slots in order
+	else
 		local used = {[S.own_slot] = true}
 		for _id, sl in pairs(slot_of) do used[sl] = true end
 		for _i, u in ipairs(all) do
@@ -142,7 +138,6 @@ local function assign_slots()
 	end
 end
 
--- commands
 local function role()
 	if not S.ld then return 1 end
 	return S.elem and 2 or 3
@@ -151,7 +146,6 @@ local function xmit_sel() return S.power == 2 and pget("EMCON_SKE") < 0.5 end
 local function can_xmit() return xmit_sel() and warm >= WARMUP and role() <= 2 end
 local function valid_slot(v) return v and v >= 1 and v <= 19 and v ~= 10 end
 
--- link to other players' C-17s
 local LINK = {peers = {}, rx_seq = nil, t = 0, tx_seq = 0, tx_last = nil, tx_t = 99, tone = 0, own_key = {0, 0, 0}, rec_key = {0, 0, 0}}
 local function bit(v, k) return math.floor(v / 2 ^ (k - 1)) % 2 == 1 end
 local function link_read()
@@ -212,7 +206,7 @@ function SetCommand(command, value)
 	local v = math.floor((value or 0) + 0.5)
 	if n <= 7 then
 		if value <= 0 or not can_xmit() then return end
-		if n == 4 then                                   -- E: only while a prep is transmitted
+		if n == 4 then
 			if (prep > 0 and prep_t > 0) or spc_t[2] > 0 then e_t = FCI_T; prep_t = 0 end
 		else
 			prep, prep_t, e_t = n, FCI_T, 0
@@ -242,7 +236,6 @@ function SetCommand(command, value)
 	end
 end
 
--- geometry
 local function rel(a, b, hdg)
 	local dn, de, du = (b.x - a.x) * FT, (b.z - a.z) * FT, (b.y - a.y) * FT
 	local c, s = math.cos(hdg), math.sin(hdg)
@@ -264,12 +257,10 @@ function update()
 	if LINK.t >= 0.5 then LINK.t = 0; link_read() end
 	if live then assign_slots(); link_slots() end
 
-	-- FCI timers
 	prep_t, e_t = math.max(0, prep_t - DT), math.max(0, e_t - DT)
 	for k = 1, 4 do spc_t[k] = math.max(0, spc_t[k] - DT) end
 	if not on then prep_t, e_t = 0, 0; for k = 1, 4 do spc_t[k] = 0 end end
 
-	-- targets
 	local own = data.own
 	local ref = pget("MFCP_1_SKEREF") - 1
 	local rx = {}
@@ -286,7 +277,6 @@ function update()
 		for _i, u in ipairs(data.units) do
 			local f, r, up = rel(own, u, own.hdg)
 			local slant = math.sqrt(f * f + r * r + up * up)
-			-- a player's C-17: only while it transmits on our frequency
 			local p = LINK.peers[u.unit]
 			if slant <= MAX_RNG and (not p or (p.xmit == 1 and p.freq == S.freq)) then
 				local s = slot_of[u.id]
@@ -301,7 +291,6 @@ function update()
 			local enabled = S.slots_all or S.en[t.s]
 			local is_lead = (t.s == S.ld)
 			if is_lead then lead, lead_u = t, t.u end
-			-- PPI symbol: at slant range along the relative bearing
 			local b = math.atan2(t.r, t.f)
 			if (enabled or is_lead) and tgt_i < 17 then
 				tgt_i = tgt_i + 1
@@ -315,7 +304,6 @@ function update()
 					out(p .. "MST", (t.s == S.mastr) and 1 or 0)
 				end
 			end
-			-- proximity (para 1-1518)
 			local closing = prev_rng[t.u.id] and (prev_rng[t.u.id] - t.rng) / 1.5 or 0
 			prev_rng[t.u.id] = t.rng
 			local intrude = t.rng < S.proxw
@@ -330,7 +318,7 @@ function update()
 	end
 	for i = tgt_i + 1, 17 do out("SKE_T" .. i .. "_SYM", 0); out("SKER_T" .. i .. "_SYM", 0) end
 	clock = clock + DT
-	local blink = math.floor(clock * 4) % 2                -- strobing
+	local blink = math.floor(clock * 4) % 2
 	for k = 1, 5 do
 		out("SKE_ST" .. k .. "_ROT", strobes[k] or 0)
 		out("SKE_ST" .. k .. "_ON", (strobes[k] and blink == 1) and 1 or 0)
@@ -354,13 +342,12 @@ function update()
 	end
 	out("SKE_REC_PREP", rp); out("SKE_REC_E", re); out("SKE_FCI_TONE", LINK.tone)
 
-	-- lead guidance
 	local r_ = role()
 	local lead_ok = live and lead ~= nil and r_ >= 2
 	out("SKE_LEAD_OK", lead_ok and 1 or 0)
 	local guide = false
 	if lead_ok then
-		local lf, lr, lu = rel(lead_u, own, lead_u.hdg)      -- us relative to lead, in lead's frame
+		local lf, lr, lu = rel(lead_u, own, lead_u.hdg)
 		local act_ltrk, act_xtrk, act_alt = -lf, lr, lu
 		out("SKE_ACT_LTRK", act_ltrk); out("SKE_ACT_XTRK", act_xtrk); out("SKE_ACT_ALT", act_alt)
 		out("SKE_LEAD_RNG", lead.rng); out("SKE_LEAD_BRG", (math.deg(math.atan2(lead.r, lead.f)) + 360) % 360)
@@ -378,7 +365,6 @@ function update()
 	end
 	out("SKE_GUIDE", (guide and on) and 1 or 0)
 
-	-- master status
 	local own_master = (S.mastr ~= nil and S.mastr == S.own_slot)
 	if live and not own_master and S.mastr and not rx[S.mastr] then master_missing = master_missing + DT
 	else master_missing = 0 end
@@ -390,7 +376,6 @@ function update()
 	elseif master_missing > 120 then msg = 1 end
 	out("SKE_MSG", msg)
 
-	-- PPI warning (one at a time)
 	local warn = 0
 	if not on or (xmit_sel() and not testing and (data.nodata or data.age >= 5)) then warn = 1
 	elseif testing then warn = 2
@@ -399,7 +384,6 @@ function update()
 	elseif spc_t[2] > 0 or bit(rs, 2) then warn = 5 end
 	out("SKE_WARN", warn)
 
-	-- state for the MCD / CNC
 	out("SKE_POWER", S.power); out("SKE_ON", on and 1 or 0); out("SKE_TEST", testing and 1 or 0)
 	out("SKE_DATA", live and 1 or 0)
 	out("SKE_FREQ", S.freq); out("SKE_OWN", S.own_slot or S.own or 0); out("SKE_LD", S.ld or 0)

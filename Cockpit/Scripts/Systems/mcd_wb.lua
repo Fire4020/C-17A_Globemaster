@@ -1,10 +1,9 @@
--- MCD weight and balance (loaded by Systems/mcd_device.lua)
 local M = {}
 
 local LEMAC, MAC = 869.0, 309.5
 local MAX_TOW, MAX_RAMP, MAX_LDG, MAX_ZFW, MAX_PAYLOAD = 585000, 586000, 585000, 447400, 170900
-local ARM_OUTBD, ARM_INBD, ARM_ER = 1030, 935, 985             -- tank arms (estimates)
-local BASIC_DEFAULT = {281300, 965}                             -- arm: estimate (~31% MAC)
+local ARM_OUTBD, ARM_INBD, ARM_ER = 1030, 935, 985
+local BASIC_DEFAULT = {281300, 965}
 
 M.oper = {{281300, 965}, {600, 260}, {300, 350}, {300, 600}, false, false, false}
 M.oper_default = {BASIC_DEFAULT, {600, 260}, {300, 350}, {300, 600}}
@@ -15,7 +14,7 @@ M.show_ldg = false
 local function pnum(name) return tonumber(get_param_handle(name):get()) or 0 end
 local function mac(arm) return (arm - LEMAC) * 100 / MAC end
 local function lerp(x, x1, y1, x2, y2) return y1 + (y2 - y1) * (x - x1) / (x2 - x1) end
-local function curve(pts, x)                                    -- piecewise linear, clamped
+local function curve(pts, x)
 	if x <= pts[1][1] then return pts[1][2] end
 	for j = 2, #pts do
 		if x <= pts[j][1] then return lerp(x, pts[j - 1][1], pts[j - 1][2], pts[j][1], pts[j][2]) end
@@ -40,7 +39,7 @@ local function enter(list, idx, s, wmax, default)
 	if w == false then return "bad" end
 	local cur = list[idx]
 	w = w or (cur and cur[1]); a = a or (cur and cur[2])
-	if not w or not a then return "bad" end                       -- a new item needs both
+	if not w or not a then return "bad" end
 	if w < 0 or w > wmax or a < 100 or a > 1800 then return "bad" end
 	list[idx] = {w, a}
 	return "ok"
@@ -105,7 +104,6 @@ function M.publish(out)
 	if M.show_ldg then gw, ga = lg, la end
 	M.to_gwt, M.payload = tg, pw
 
-	-- items
 	for j = 1, 7 do
 		local it = M.oper[j]
 		out("WB_O" .. j .. "_SET", it and 1 or 0); out("WB_O" .. j .. "_W", it and it[1] or 0); out("WB_O" .. j .. "_A", it and it[2] or 0)
@@ -123,7 +121,6 @@ function M.publish(out)
 	out("WB_LDG", M.show_ldg and 1 or 0); out("WB_GWT_OK", show_ok and 1 or 0)
 	out("WB_GWT", gw); out("WB_GWT_A", ga); out("WB_MAC", mac(ga))
 	out("WB_TOW", tg); out("WB_LGW", lg)
-	-- limits
 	local fwd, aft = curve(FWD, gw), curve(AFT, gw)
 	local zf_f, zf_a = curve(ZF_FWD, zfw), curve(ZF_AFT, zfw)
 	out("WB_FWD", fwd); out("WB_AFT", aft); out("WB_ZF_FWD", zf_f); out("WB_ZF_AFT", zf_a)

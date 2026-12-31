@@ -1,4 +1,3 @@
--- Traffic Collision Avoidance System (TCAS), TO 1C-17A-1 paras 1-1184
 local dev = GetSelf()
 local DT = 0.1
 make_default_activity(DT)
@@ -26,7 +25,6 @@ local function sensor(fn)
 	return nil
 end
 
--- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)
@@ -70,7 +68,6 @@ local function read_file()
 	if own and own.x then data.own, data.tgts = own, tgts end
 end
 
--- TA thresholds (TCAS II)
 local SL = {
 	{agl = 1000,  tau = 20, dmod = 0.30, zthr = 850},
 	{agl = 2350,  tau = 25, dmod = 0.33, zthr = 850,  ra = {15, 0.20, 600}},
@@ -88,16 +85,15 @@ local function thresholds(agl, msl)
 	return SL[#SL]
 end
 
--- state
-local ta_until = {}                  -- id -> time the TA is kept until
-local ta_called = {}                 -- id -> true once called out
+local ta_until = {}
+local ta_called = {}
 local aural, last_aural_t = 0, -99
 local ra_until, ra_sense = {}, {}
 local ra_now, ra_call, ra_call_id = 0, 0, 0
 local ra_txt = 0
 local ra_kind, ra_t0 = {}, {}
 local ra_key = 0
-local function alim(msl)             -- ft (TCAS II ALIM by altitude)
+local function alim(msl)
 	if msl < 5000 then return 300 elseif msl < 10000 then return 350 elseif msl < 20000 then return 400 end
 	return 600
 end
@@ -217,15 +213,14 @@ function update()
 		local rng = math.sqrt(rh * rh + dy * dy)
 		if not on_ground and rng > 1 and rng < 40 * NM then
 			local rvx, rvy, rvz = t.vx - o.vx, t.vy - o.vy, t.vz - o.vz
-			local rdot = (dx * rvx + dy * rvy + dz * rvz) / rng      -- m/s, < 0 closing
-			local dh = dy * FT                                     -- ft, + above us
-			local dhdot = rvy * FT                                  -- ft/s
+			local rdot = (dx * rvx + dy * rvy + dz * rvz) / rng
+			local dh = dy * FT
+			local dhdot = rvy * FT
 			local range_ok = rng <= dmod or (rdot < 0 and (dmod * dmod - rng * rng) / (rng * rdot) <= th.tau)
 			local alt_ok = math.abs(dh) <= th.zthr or (dh * dhdot < 0 and -dh / dhdot <= th.tau)
 			local now_ta = range_ok and alt_ok and rng <= 6 * NM
 			if now_ta then ta_until[t.id] = clock + 4 end
 			local is_ta = (ta_until[t.id] or 0) > clock
-			-- RA (TA/RA mode): the same tests with the RA thresholds
 			if ra_mode and th.ra then
 				local rt, rdm, rz = th.ra[1], th.ra[2] * NM, th.ra[3]
 				local r_ok = rng <= rdm or (rdot < 0 and (rdm * rdm - rng * rng) / (rng * rdot) <= rt)
@@ -234,12 +229,12 @@ function update()
 					local tc = (rdot < 0) and math.min(rt, -rng / rdot) or 0
 					local miss = dh + dhdot * tc
 					if not ra_sense[t.id] then
-						ra_sense[t.id] = (miss > 0) and -1 or 1          -- above us -> descend, else climb
+						ra_sense[t.id] = (miss > 0) and -1 or 1
 						ra_kind[t.id] = (math.abs(miss) >= alim(msl)) and "P" or "C"
 						ra_t0[t.id] = clock
 					end
 					local sense, k = ra_sense[t.id], ra_kind[t.id]
-					local ok_side = (miss * sense < 0)                       -- it ends up on the side wanted
+					local ok_side = (miss * sense < 0)
 					if k == "P" and (not ok_side or math.abs(miss) < alim(msl)) then ra_kind[t.id] = "C"
 					elseif k == "C" and clock - (ra_t0[t.id] or clock) >= 6 and ok_side
 					       and math.abs(miss) >= alim(msl) + 200 then ra_kind[t.id] = "A" end
@@ -283,7 +278,7 @@ function update()
 		elseif kind == "P" then ra_txt = 1 elseif kind == "A" then ra_txt = 3 else ra_txt = 0 end
 		ra_key = key
 	end
-	ra_now = (kind == "C") and best_ra or 0                  -- TCAS_RA: corrective CLIMB / DESCEND only
+	ra_now = (kind == "C") and best_ra or 0
 	out("TCAS_RA_TXT", ra_txt)
 	out("TCAS_RA", ra_now); out("TCAS_RA_VS", ra_now * 1500); out("TCAS_RA_ON", (best_ra ~= 0) and 1 or 0)
 	local zone_v = 0
@@ -303,7 +298,6 @@ function update()
 	write_targets(list)
 end
 
--- the targets in list (sorted) to the formats' slots
 write_targets = function(list)
 	local any_ta = false
 	for i = 1, MAXT do
@@ -327,7 +321,7 @@ write_targets = function(list)
 				local iv = pnum("TCAS" .. s .. "_INTVL")
 				local r = t.rng * FT / iv * RING_U
 				local on, outr = 1, 0
-				if r > 4 * RING_U then                                -- TA / RA: a half symbol on the outer ring
+				if r > 4 * RING_U then
 					if t.cls >= 3 then r, outr = 4 * RING_U, 1 else on = 0 end
 				end
 				out("TCAS" .. s .. "_T" .. i .. "_OUT", outr)

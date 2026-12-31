@@ -1,4 +1,3 @@
--- Paperweight's brain - loaded by Paper.dll (src/Brain.cpp) from <mod>/Paper/brain/
 require("core")
 require("phrases")
 require("wheel")

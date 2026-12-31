@@ -15,8 +15,7 @@ end
 local okT, Terrain = pcall(require, "terrain")
 if not okT then Terrain = nil end
 
--- beams
-local NB   = 80   -- range bins per beam
+local NB   = 80
 local GEO_PPI  = {cy = -0.86, upr = 1.74, rmax = 1.20}
 local GEO_TAWS = {cy = -0.78,  upr = 1.55, rmax = 1.30}
 local function geo_nd(ref) return {cy = ref * 0.44, upr = 1.16, rmax = 1.50} end
@@ -25,9 +24,9 @@ local EFM_CAST    = true
 local RADAR_AZ_BW = 0.6
 local SAMPLE_S    = 0.0015
 local MAX_ROWS    = 16
-local EVICT_M     = 450000   -- = EFM RadarTexture.cpp eviction distance
+local EVICT_M     = 450000
 local MAX_TILES   = 2000
-local START_HOLD  = 10   -- s after load before any of it starts
+local START_HOLD  = 10
 local life_t      = 0
 
 local P = {}
@@ -55,17 +54,16 @@ local warm = 0
 local WARM_T = 180
 
 local KNOB = {
-	[0] = {func = 0},   -- OFF
-	[1] = {func = 2},   -- TEST
-	[2] = {func = 3, mode = 1},   -- WX
-	[3] = {func = 3, mode = 2},   -- MAP 1
-	[4] = {func = 3, mode = 3},   -- MAP 2
-	[5] = {func = 3, mode = 3, sc = -30, sw = 30},   -- SKIN L
-	[6] = {func = 3, mode = 3, sc = 0,   sw = 30},   -- SKIN C
-	[7] = {func = 3, mode = 3, sc = 30,  sw = 30},   -- SKIN R
+	[0] = {func = 0},
+	[1] = {func = 2},
+	[2] = {func = 3, mode = 1},
+	[3] = {func = 3, mode = 2},
+	[4] = {func = 3, mode = 3},
+	[5] = {func = 3, mode = 3, sc = -30, sw = 30},
+	[6] = {func = 3, mode = 3, sc = 0,   sw = 30},
+	[7] = {func = 3, mode = 3, sc = 30,  sw = 30},
 }
-local sect_c, sect_w = 0, 60   -- antenna sweep: centre, half width
--- the model's RDR MODE knob: arg of each detent
+local sect_c, sect_w = 0, 60
 local KNOB_ARG = {[0] = 0.0, 0.13, 0.25, 0.39, 0.50, 0.62, 0.75, 1.0}
 local knob_arg = 0
 local function set_knob(k)
@@ -83,15 +81,14 @@ function SetCommand(command, value)
 	local n = CMD[command]
 	if not n then return end
 	crew.touch()
-	-- the knobs: the value is where the knob is now
-	if n == 14 then   -- RDR MODE knob: value = its position (arg)
+	if n == 14 then
 		local v, best, bd = value or 0, 0, 9
 		for k = 0, 7 do
 			local d = math.abs(KNOB_ARG[k] - v)
 			if d < bd then best, bd = k, d end
 		end
 		set_knob(best)
-		if bd > 0.002 then snap_knob = true end   -- onto the detent exactly
+		if bd > 0.002 then snap_knob = true end
 		return
 	end
 	if n == 16 then return end
@@ -99,7 +96,7 @@ function SetCommand(command, value)
 	if (value or 0) <= 0 then return end
 	if n == 1 then set_knob(S.knob + 1); move_mode_knob()
 	elseif n == 2 then set_knob(S.knob - 1); move_mode_knob()
-	elseif n == 3 or n == 4 then   -- WX / MAP 1 / MAP 2 (OPR positions)
+	elseif n == 3 or n == 4 then
 		if S.knob >= 2 then
 			local m = (S.knob >= 5) and 3 or S.mode
 			m = (n == 3) and (m % 3 + 1) or ((m + 1) % 3 + 1)
@@ -117,7 +114,6 @@ function SetCommand(command, value)
 	end
 end
 
--- ground return
 local WATER = {sea = true, lake = true, river = true, SEA = true, LAKE = true, RIVER = true,
                shallow_sea = true, SHALLOW_SEA = true, water = true, WATER = true}
 local SMOOTH = {runway = true, road = true, RUNWAY = true, ROAD = true}
@@ -132,29 +128,29 @@ end
 
 local own = {}
 local function gain_factor()
-	if S.gain >= 11 then return 1.0 end   -- AUTO: optimum
-	return 0.05 * (0.8 / 0.05) ^ (S.gain / 10)   -- MIN .. MAX (MAX below AUTO)
+	if S.gain >= 11 then return 1.0 end
+	return 0.05 * (0.8 / 0.05) ^ (S.gain / 10)
 end
 local function beam_gain(el)
 	local bw = 3.6
-	if S.beam == 1 and S.mode >= 2 then   -- fan: tilt down to 20 deg below
+	if S.beam == 1 and S.mode >= 2 then
 		local g
 		if el <= S.tilt and el >= S.tilt - 20 then g = 1
 		elseif el > S.tilt then g = math.exp(-2.77 * ((el - S.tilt) / bw) ^ 2)
 		else g = math.exp(-2.77 * ((el - (S.tilt - 20)) / bw) ^ 2) end
-		return g * 0.6   -- energy spread over the fan
+		return g * 0.6
 	end
 	return math.exp(-2.77 * ((el - S.tilt) / bw) ^ 2)
 end
 
 local function radar_beam(az, bin_nm, stab)
-	if S.mode == 1 or not stab then return string.rep("0", NB) end   -- WX: no weather in DCS
+	if S.mode == 1 or not stab then return string.rep("0", NB) end
 	local brg = own.hdg + math.rad(az)
 	local cn, ce = math.cos(brg), math.sin(brg)
 	local blank = (S.mode == 3) and 0.25 or 0.75
 	local far = (S.mode == 3) and 80 or 250
-	local t = own.ground   -- terrain height guess (last bin's)
-	local max_el = -1e9   -- highest ground seen so far (shadowing)
+	local t = own.ground
+	local max_el = -1e9
 	local prev_t, prev_rg
 	local gf = gain_factor()
 	local out_c = {}
@@ -178,7 +174,7 @@ local function radar_beam(az, bin_nm, stab)
 				else
 					local slope = 0
 					if prev_rg and rg > prev_rg then slope = (t - prev_t) / (rg - prev_rg) end
-					local psi = -math.rad(el) + math.atan(slope)   -- grazing angle
+					local psi = -math.rad(el) + math.atan(slope)
 					refl = 0.12 + 2.5 * math.max(0, math.sin(psi))
 				end
 				local rng = (rs > 80) and (80 / rs) ^ 2 or 1
@@ -219,7 +215,7 @@ local BANDS = {
 }
 local function taws_mode_update(dt)
 	TW.t = TW.t + dt
-	if TW.t >= 1 then   -- nearest airport, once a second
+	if TW.t >= 1 then
 		TW.t = 0
 		local s = get_param_handle("NAV_NEAR"):get()
 		local best = 999
@@ -239,7 +235,6 @@ local function taws_mode_update(dt)
 	elseif pnum("GPWS_TAC") < 0.5 or (TW.mode ~= 2) then TW.mode = 1 end
 end
 
--- one TAWS beam , the colours of the TAWS mode
 local function taws_beam(az, bin_nm)
 	local bands = BANDS[TW.mode] or BANDS[1]
 	local brg = own.hdg + math.rad(az)
@@ -275,7 +270,6 @@ local function test_beam(bin_nm, R)
 	return table.concat(out_c)
 end
 
--- terrain for the EFM's cache
 local SURF_CODE = function(st) if WATER[st] then return "1" elseif SMOOTH[st] then return "2" end return "0" end
 local smp = {done = {}, job = nil, seq = 0, sent = nil, sent_t = 0, msg = nil, clk = 0, evict_t = 0}
 local own_seq = 0
@@ -293,7 +287,7 @@ local function next_tile(sides, coarse)
 		local ts = 64 * cell_m(L)
 		local taws = (sd.kind == 5)
 		local D = sd.geo.rmax * sd.R * NM
-		if taws then D = math.min(D, 160 * NM) end   -- TAWS: nothing beyond 160 NM
+		if taws then D = math.min(D, 160 * NM) end
 		local half = taws and (sd.nd_centre and 90 or 180) or 62
 		local hd = ts * 0.7072
 		for tx = math.floor((own.x - D) / ts), math.floor((own.x + D) / ts) do
@@ -335,7 +329,6 @@ end
 
 local function sampler(sides)
 	smp.clk = smp.clk + DT
-	-- forget far tiles
 	if smp.clk - smp.evict_t > 10 then
 		smp.evict_t = smp.clk
 		local list = {}
@@ -349,7 +342,6 @@ local function sampler(sides)
 			for i = MAX_TILES + 1, #list do smp.done[list[i][1]] = nil end
 		end
 	end
-	-- the last string not taken yet: wait
 	if smp.sent and pnum("RDR_CELLS_ACK") ~= smp.sent then
 		if smp.clk - smp.sent_t > 3 then
 			smp.seq = smp.seq + 1; smp.sent = smp.seq; smp.sent_t = smp.clk
@@ -410,7 +402,7 @@ local function sampler(sides)
 		smp.n, smp.spent, smp.stat_t = 0, 0, smp.clk
 		smp.t_h, smp.t_s = 0, 0
 	end
-	if rows == 0 then return end   -- no whole row yet: nothing to send
+	if rows == 0 then return end
 	if j.row >= 64 then smp.done[j.key] = {j.cx, j.cz}; smp.job = nil end
 	smp.msg = table.concat(parts)
 	smp.seq = smp.seq + 1; smp.sent = smp.seq; smp.sent_t = smp.clk
@@ -419,8 +411,8 @@ end
 
 local ant, ant_dir = -60, 1
 local knobs_synced = false
-local RADAR_W, TAWS_W = 1.25, 2.5   -- degrees per beam
-local TAWS_RATE = 120   -- deg/s round the TAWS picture (3 s a turn)
+local RADAR_W, TAWS_W = 1.25, 2.5
+local TAWS_RATE = 120
 local SIDE = {
 	{sfx = "",  mfcp = "MFCP_1_", mfds = {1, 2}, seq = 0, clear_id = 0, mode_prev = "", taws_az = -180},
 	{sfx = "R", mfcp = "MFCP_2_", mfds = {3, 4}, seq = 0, clear_id = 0, mode_prev = "", taws_az = -180},
@@ -446,7 +438,6 @@ function update()
 	local available = powered and warmed and S.sys == 1 and (S.func == 3 or S.func == 2)
 	local on_ground = pnum("WOW") > 0.5
 
-	-- own state
 	local x, y, z = sensor("getSelfCoordinates")
 	local hdg = sensor("getHeading")
 	if hdg then hdg = (2 * math.pi - hdg) % (2 * math.pi) end
@@ -460,7 +451,6 @@ function update()
 	own.ground = (Terrain and x) and height(own.x, own.z) or 0
 	local have_world = Terrain ~= nil and x ~= nil
 
-	-- each side: what it shows
 	local any_sweep, any_radiating = false, false
 	for _k, sd in ipairs(SIDE) do
 		local rdr, bcn = pnum(sd.mfcp .. "RDR"), pnum(sd.mfcp .. "BCN")
@@ -512,11 +502,10 @@ function update()
 		if #want > 0 and have_world and pnum("RDR_NATIVE") < 0.5 then sampler(want) end
 	end
 
-	-- the antenna and the span it swept this step
 	local a0 = ant
 	if any_sweep then
-		local alo, ahi = sect_c - sect_w, sect_c + sect_w   -- +-60, or the SKIN sector
-		if ant < alo - 1 or ant > ahi + 1 then   -- a new sector: slew over to it
+		local alo, ahi = sect_c - sect_w, sect_c + sect_w
+		if ant < alo - 1 or ant > ahi + 1 then
 			ant_dir = (ant < alo) and 1 or -1
 			ant = ant + ant_dir * 90 * DT
 			a0 = ant
@@ -530,7 +519,6 @@ function update()
 	for _k, sd in ipairs(SIDE) do
 		local beams = {}
 		if (sd.kind == 1 or sd.kind == 3) and hi > lo then
-			-- a beam every RADAR_W degrees the antenna passed
 			local first = math.ceil(lo / RADAR_W) * RADAR_W
 			for az = first, hi + 1e-6, RADAR_W do
 				if #beams >= 8 then break end
@@ -538,13 +526,12 @@ function update()
 				beams[#beams + 1] = string.format(";%.2f:%s", az, codes)
 			end
 		elseif sd.kind == 2 then
-			-- TAWS: round the full circle
 			local a1 = sd.taws_az + TAWS_RATE * DT
 			local first = math.ceil(sd.taws_az / TAWS_W) * TAWS_W
 			for az = first, a1 - 1e-6, TAWS_W do
 				if #beams >= 8 then break end
 				local a = ((az + 180) % 360) - 180
-				if not (sd.nd_centre and math.abs(a) > 90) then   -- centred ND MAP: nothing aft
+				if not (sd.nd_centre and math.abs(a) > 90) then
 					beams[#beams + 1] = string.format(";%.2f:%s", a, taws_beam(a, sd.bin_nm))
 				end
 			end
@@ -563,7 +550,7 @@ function update()
 	out("RDR_ANT", ant)
 	out("RDR_TILT", S.tilt); out("RDR_GAIN", S.gain); out("RDR_STC", S.stc); out("RDR_BEAM", S.beam)
 	out("RDR_FUNC", S.func); out("RDR_MODE", S.mode); out("RDR_WARM", warmed and 1 or 0)
-	out("RDR_KNOB", S.knob)   -- RDR MODE knob position
+	out("RDR_KNOB", S.knob)
 	knob_arg = KNOB_ARG[S.knob]
 	out("RDR_KNOB_ARG", knob_arg)
 	if not knobs_synced then knobs_synced = true; move_mode_knob(); move_tilt_knob() end
@@ -577,7 +564,7 @@ end
 function post_initialize()
 	local birth = LockOn_Options.init_conditions and LockOn_Options.init_conditions.birth_place
 	if birth == "GROUND_HOT" or birth == "AIR_HOT" then
-		set_knob(3); S.tilt, warm = -3, WARM_T   -- MAP 1, 3 deg down
+		set_knob(3); S.tilt, warm = -3, WARM_T
 	end
 	out("RDR_KNOB", S.knob)
 	knob_arg = KNOB_ARG[S.knob]; out("RDR_KNOB_ARG", knob_arg)

@@ -1,4 +1,3 @@
--- Radio menu / comms setup (uses ED's standard airplane radio menu)
 local parameters = {
 	fighter   = false,
 	radar     = false,
@@ -209,7 +208,6 @@ local bridge_ok, bridge_err = G.pcall(function()
 			G.pcall(function() size = G.tonumber(d:getSize()) or 0 end)
 			return size .. "|" .. n
 		end
-		-- a request from the cargo window
 		local f = req
 		if f then
 			local line = f:read("*l") or ""; f:close(); os.remove(REQUEST)
@@ -221,7 +219,7 @@ local bridge_ok, bridge_err = G.pcall(function()
 			elseif what == "load" and ramp == 0 then
 				say("load " .. G.tostring(i) .. " not asked: DCS says the ramp is not open")
 			elseif what == "load" and near[i] and resources_load(near[i]) then
-				pending = {t = now, n = #board, tries = 3}       -- asked the other way: just watch for it
+				pending = {t = now, n = #board, tries = 3}
 			elseif what == "load" and near[i] then
 				local out = io.open(DIR .. "C17A_cargo_hookreq.txt", "w")
 				if out then

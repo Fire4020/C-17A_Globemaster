@@ -25,7 +25,7 @@ declare_plugin(self_ID,
 		},
 	},
 
-	Skins         =                    -- module icons: Theme/icon*.png
+	Skins         =
 	{
 		{ name = _("C-17A"), dir = "Theme" },
 	},

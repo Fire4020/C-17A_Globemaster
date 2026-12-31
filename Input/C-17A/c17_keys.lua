@@ -10,8 +10,6 @@ local function dev(device, n, name, cat, kb, value_down, hold)
 end
 local function key(k, mods) return {{key = k, reformers = mods}} end
 
--- flight controls (EFM)
-
 add({kb = key('Down'),  down = 195, up = 196, name = _('Pitch Up'),      category = _('Flight Control')})
 add({kb = key('Up'),    down = 193, up = 194, name = _('Pitch Down'), category = _('Flight Control')})
 add({kb = key('Left'),  down = 197, up = 198, name = _('Roll Left'),                  category = _('Flight Control')})
@@ -91,7 +89,6 @@ for i, p in ipairs({{devices.MFCP_1, 'MFC 1'}, {devices.MFCP_2, 'MFC 2'}}) do
 	dev(p[1], 26, p[2] .. ' Range Rings Decrease', 'MFC')
 end
 
--- radar
 for i, r in ipairs({
 	{1, 'Radar MODE Knob - CW'}, {2, 'Radar MODE Knob - CCW'},
 	{3, 'Radar Mode Next'}, {4, 'Radar Mode Previous'},
@@ -100,8 +97,6 @@ for i, r in ipairs({
 	{10, 'Radar STC Increase'}, {11, 'Radar STC Decrease'}, {12, 'Radar SYS 1/INOP'},
 	{13, 'Radar ACTIVE/STANDBY'},
 }) do dev(devices.WXR, r[1], r[2], 'Radar') end
-
--- IRUs
 
 for n = 1, 4 do dev(devices.IRS, n, 'IRU ' .. n .. ' Switch - ON/OFF', 'Navigation', nil, -1) end
 
@@ -114,14 +109,12 @@ dev(devices.WACS, 92, 'ANN/DIGIT TEST', 'Warning System', nil, 1, true)
 for n = 1, 4 do dev(devices.FIRE_DETECTION, 95 + n, 'FIRE ' .. n .. ' PULL Handle - Rotate Left (Agent A)', 'Fire Protection') end
 for n = 1, 4 do dev(devices.FIRE_DETECTION, 99 + n, 'FIRE ' .. n .. ' PULL Handle - Rotate Right (Agent B)', 'Fire Protection') end
 
--- electrical
 for i, s in ipairs({
 	{28, -1, 'EMERG PWR Switch - OFF'}, {28, 0, 'EMERG PWR Switch - AUTO'}, {28, 1, 'EMERG PWR Switch - ON'},
 	{29, -1, 'DC X TIE Switch - OFF'},  {29, 0, 'DC X TIE Switch - AUTO'},  {29, 1, 'DC X TIE Switch - TIE'},
 	{11, 0, 'XFER BUSES Switch - OFF'}, {11, 1, 'XFER BUSES Switch - NORM'},
 }) do dev(devices.ELEC_SYSTEM, s[1], s[3], 'Electrical', nil, s[2]) end
 
--- pilot CNC
 for i, c in ipairs({
 	{41, 'CNC LSK COM'}, {42, 'CNC LSK UHF'}, {43, 'CNC LSK VHF'}, {44, 'CNC LSK HF'},
 	{46, 'CNC LSK NAV'}, {47, 'CNC LSK TAC'}, {48, 'CNC LSK ADF'}, {49, 'CNC LSK IFF'},
@@ -136,8 +129,6 @@ for i, c in ipairs({
 	{62, 1, 'CNC CRS Outer Knob - Increase'}, {62, -1, 'CNC CRS Outer Knob - Decrease'},
 	{63, 1, 'CNC CRS Inner Knob - Increase'}, {63, -1, 'CNC CRS Inner Knob - Decrease'},
 }) do dev(devices.CNC_LEFT, c[1], c[3], 'CNC', nil, c[2]) end
-
--- countermeasures
 
 dev(devices.CMDS, 1, 'Flare Dispense', 'Countermeasures', key('Delete'))
 dev(devices.CMDS, 2, 'Chaff Dispense', 'Countermeasures', key('Insert'))
@@ -155,7 +146,6 @@ add({down = gc.PAPER_RELOAD, name = _('Paperweight Reload Scripts'),      catego
 
 add({kb = key('W', {'RShift'}), down = gc.WALK_TOGGLE, name = _('Loadmaster Stand Up'), category = _('Loadmaster')})
 
--- night vision goggles
 if E.nvg then
 	add({kb = key('H', {'RShift'}), down = E.nvg, once = true, name = _('Night Vision Goggles'), category = _('General')})
 end
@@ -164,7 +154,6 @@ if E.nvg_up and E.nvg_down then
 	add({kb = key('H', {'RShift', 'RAlt'}),  pressed = E.nvg_down, once = true, name = _('Night Vision Goggles Gain Down'), category = _('General')})
 end
 
--- crew seats
 for n, nm in ipairs({'Pilot', 'Copilot', 'Navigator', 'Loadmaster', 'AFCS Panel View', 'Extra Crew'}) do
 	if n == 4 and gc.WALK_LM_SEAT then
 		add({kb = key(tostring(n)), down = gc.WALK_LM_SEAT, name = _('Occupy ' .. nm .. ' Seat'), category = _('Crew Control')})

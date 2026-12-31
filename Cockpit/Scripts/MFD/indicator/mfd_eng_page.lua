@@ -1,4 +1,3 @@
--- MFD ENGINE page (extended, ENG page 2): thrust LIMIT / RATING, then N1 % RPM, N2 % RPM and
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX = "mfd_eng"
 MFD_PAGE_ID = 2
@@ -11,7 +10,7 @@ local O = {r = R, w = 0.011 * SIZE, a0 = 205, sweep = 170, rot_sign = -1,
            val_def = mfd_textdef(0.052 * SIZE)}
 local COL_X = {-0.76, -0.31, 0.31, 0.76}
 local LBL   = mfd_textdef(0.045 * SIZE)
-local LINE  = 0.075 * SIZE          -- centre-label line spacing
+local LINE  = 0.075 * SIZE
 
 local ROWS = {
 	{y =  0.27, g = {param = "ENG_N1",  max = 110, fmt = "%.1f", marks = {{100.5, "red"}}},  l = {"N1", "%", "RPM"}},
@@ -26,7 +25,7 @@ mfd_text("LIMIT",  -0.80, HDR_Y * A, HDR, MFD_FONT.white, "LeftCenter")
 mfd_ptext("EPR_LIMIT", "%.2f", -0.52, HDR_Y * A, HDR, MFD_FONT.white, "LeftCenter")
 mfd_text("RATING", -0.80, HDR_Y * A - 0.07, HDR, MFD_FONT.cyan, "LeftCenter")
 mfd_ptext("EPR_RATING", "%.2f", -0.47, HDR_Y * A - 0.07, HDR, MFD_FONT.cyan, "LeftCenter")
-for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do      -- thrust rating mode (ESD)
+for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do
 	mfd_text(m,    -0.25, HDR_Y * A - 0.07, HDR, MFD_FONT.cyan, "LeftCenter", {element_params = {"ESD_MODE"},
 	         controllers = {{"parameter_in_range", 0, i - 0.5, i + 0.5}}})
 end
@@ -72,8 +71,8 @@ do
 			local g = mfd_group(COL_X[e] + 0.125, REV_Y, {element_params = {"REV_POS_" .. e},
 			                                      controllers = {{"parameter_in_range", 0, REV_RNG[st][1], REV_RNG[st][2]}}})
 			local ex = {parent_element = g.name}
-			mfd_arc(0, 0, REV_R, LW * 1.4, 235, 110, sym.mat, ex)     -- left arc
-			mfd_arc(0, 0, REV_R, LW * 1.4, 55, 110, sym.mat, ex)      -- right arc
+			mfd_arc(0, 0, REV_R, LW * 1.4, 235, 110, sym.mat, ex)
+			mfd_arc(0, 0, REV_R, LW * 1.4, 55, 110, sym.mat, ex)
 			mfd_text(sym.txt, 0, 0, d, sym.font, "CenterCenter", ex)
 		end
 	end
@@ -116,7 +115,7 @@ mfd_text("FF",  0, FF_Y * A + LINE / 2, LBL, MFD_FONT.white)
 mfd_text("PPH", 0, FF_Y * A - LINE / 2, LBL, MFD_FONT.white)
 for e = 1, 4 do
 	local x = COL_X[e] + 0.02
-	local on = {"ENG_RPM_" .. e, 0.5, 1.5}                      -- blank with the engine stopped
+	local on = {"ENG_RPM_" .. e, 0.5, 1.5}
 	mfd_ptext("ENG_FF_K_" .. e, "%.0f", x, FF_Y * A, FF_BIG, MFD_FONT.green, "RightCenter", on)
 	mfd_ptext("ENG_FF_R_" .. e, "%03.0f", x + 0.005, FF_Y * A + 0.012, FF_SMALL, MFD_FONT.green, "LeftCenter", on)
 end

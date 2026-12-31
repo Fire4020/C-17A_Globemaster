@@ -10,7 +10,6 @@ local KEYS = {"WALK_TOGGLE", "WALK_FWD", "WALK_FWD_STOP", "WALK_BACK", "WALK_BAC
               "WALK_SEAT_1", "WALK_SEAT_2", "WALK_SEAT_3", "WALK_SEAT_4", "WALK_SEAT_5", "WALK_NOP", "WALK_USE", "WALK_SEAT_6", "WALK_LM_SEAT"}
 local NAME = {}
 for _i, k in ipairs(KEYS) do NAME[G[k]] = k; dev:listen_command(G[k]) end
--- the mouse while walking : its two axes come here
 local LOOK_X, LOOK_Y = device_commands.Button_391, device_commands.Button_392
 dev:listen_command(LOOK_X); dev:listen_command(LOOK_Y)
 local LOOK_SENS_X, LOOK_SENS_Y = 1300.0, 1300.0
@@ -43,7 +42,7 @@ end
 
 local S = {on = false, fwd = false, back = false, left = false, right = false, crouch = false, jump = 0, yaw = 0,
            want = false, want_t = 0, want_seq = 0, pitch = 0, t = 0, seat = 4,
-           away = false, away_t = 0, away_left = false}   -- away: he stands, this player is in another seat
+           away = false, away_t = 0, away_left = false}
 local AWAY_MIN_S = 0.6
 local SEAT = {15.24, -0.24, 1.51}
 local SEAT_TOL = {6.0, 0.9, 1.2}
@@ -91,12 +90,12 @@ function SetCommand(command, value)
 		if not S.on or S.away then return end
 		if to_seat == 4 then return end
 		S.seat = to_seat
-		S.away, S.away_t, S.away_left, S.want_seq = true, 0, false, pnum("C17_CAM_SEQ")   -- another seat: he stays standing
+		S.away, S.away_t, S.away_left, S.want_seq = true, 0, false, pnum("C17_CAM_SEQ")
 		publish()
 		return
 	end
 	if k == "WALK_USE" then
-		if S.on and not S.away then   -- walking: sit down, if he stands by a seat
+		if S.on and not S.away then
 			local spot = S.near
 			if not spot then say("No seat here (F sits down by the loadmaster seat or the extra crew seat)"); return end
 			S.fwd, S.back, S.left, S.right, S.crouch = false, false, false, false, false
@@ -111,9 +110,9 @@ function SetCommand(command, value)
 	end
 	if k == "WALK_TOGGLE" then
 		S.fwd, S.back, S.left, S.right, S.crouch = false, false, false, false, false
-		if S.on and S.away then S.on, S.away = false, false; say("The loadmaster sat down")   -- from another seat: no seat change
-		elseif S.on then S.seat, S.on, S.home = 4, false, 4   -- sit down
-		elseif not S.want then S.want, S.want_t, S.want_seq, S.want_use = true, 0, pnum("C17_CAM_SEQ"), false end   -- get up: first, which seat
+		if S.on and S.away then S.on, S.away = false, false; say("The loadmaster sat down")
+		elseif S.on then S.seat, S.on, S.home = 4, false, 4
+		elseif not S.want then S.want, S.want_t, S.want_seq, S.want_use = true, 0, pnum("C17_CAM_SEQ"), false end
 		publish()
 	elseif k == "WALK_CROUCH" then S.crouch = not S.crouch
 	elseif k == "WALK_JUMP" then S.jump = S.jump + 1
@@ -167,7 +166,6 @@ local function at_seat()
 	if spot == nil then return nil end
 	return spot ~= false and spot.seat == 4
 end
--- the seat he stands by , or nil
 local function near_spot()
 	local x, y, z = pnum("C17_WALK_X"), pnum("C17_WALK_Y"), pnum("C17_WALK_Z")
 	for _i, spot in ipairs(SPOTS) do
@@ -190,23 +188,23 @@ function update()
 			S.want, S.on, S.from = false, true, spot.seat
 			S.near, S.near_t = spot, 0
 			out("C17_WALK_FROM", S.from)
-			local y, p = view_now()   -- looks on the way he was looking
+			local y, p = view_now()
 			S.yaw, S.pitch = y or math.rad(-120), p or 0
 			publish()
 		elseif spot == false or S.want_t > (S.want_use and 0.3 or 1.5) then
 			S.want = false
-			if S.want_use then flaps_n = flaps_n + 1   -- F in any other seat (or outside): the flaps
+			if S.want_use then flaps_n = flaps_n + 1
 			elseif spot == false then say("Only the loadmaster seat or the extra crew seat can get up and walk")
 			else say("Cannot get up: the view is not in the cockpit") end
 		end
 	end
 	out("C17_WALK_FLAPS", flaps_n)
-	if S.on and not S.away then   -- by a seat: say so, once as he comes to it
+	if S.on and not S.away then
 		S.near_t = (S.near_t or 0) + DT
 		if S.near_t > 0.5 then
 			local spot = near_spot()
 			if spot and spot ~= S.near then say("F - sit down (" .. spot.name .. ")") end
-			S.near = spot   -- nil away from the seats: F does nothing there
+			S.near = spot
 		end
 	else S.near = nil end
 	if S.away then
@@ -237,12 +235,11 @@ function update()
 	out("C17_WALK_JUMP", S.jump)
 	out("C17_WALK_CROUCH", S.crouch and 1 or 0)
 	out("C17_WALK_YAW", S.yaw)
-	out("C17_WALK_SEAT", S.seat)   -- the seat the flight model chooses as he sits
+	out("C17_WALK_SEAT", S.seat)
 	out("C17_WALK_PITCH", S.pitch)
 end
 
 function post_initialize()
-	-- the head bob special option for the EFM's walker
 	local bob = 0.5
 	if get_plugin_option_value then
 		local ok, v = pcall(get_plugin_option_value, "C17A", "HeadBob", "local")

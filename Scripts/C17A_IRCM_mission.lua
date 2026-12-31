@@ -1,17 +1,16 @@
--- C-17A IRCM, server side: defeats heat-seeking missiles that a C-17A's laser jammer is
 if C17A_IRCM then return end
 C17A_IRCM = {}
 
 local TYPE        = "C-17A_GM"
-local ARG_JAM     = 497      -- Systems/ircm.lua
-local LASER_RANGE = 6000     -- m
+local ARG_JAM     = 497
+local LASER_RANGE = 6000
 local CONE_COS    = math.cos(math.rad(30))
 local NEED_S      = {4.0, 10.0}
 local IMMUNE      = 0.10
-local TICK        = 0.25     -- s
-local MAX_AGE     = 60       -- s: forget a missile after this
+local TICK        = 0.25
+local MAX_AGE     = 60
 
-local tracked, count = {}, 0   -- [missile] = {need, jammed, born}
+local tracked, count = {}, 0
 local aircraft, listed_at = {}, -100
 local lock = {}
 local running = false
@@ -50,7 +49,7 @@ end
 
 local function tick(_, now)
 	list_aircraft(now)
-	for w, m in pairs(tracked) do                -- missiles gone or too old
+	for w, m in pairs(tracked) do
 		local ok, alive = pcall(w.isExist, w)
 		if not ok or not alive or now - m.born > MAX_AGE then tracked[w] = nil; count = count - 1 end
 	end
@@ -62,7 +61,7 @@ local function tick(_, now)
 				lock[name] = nil
 			else
 				local w = lock[name]
-				if not (w and tracked[w] and workable(w, u)) then      -- free: take the nearest one
+				if not (w and tracked[w] and workable(w, u)) then
 					w = nil
 					local best
 					for cand in pairs(tracked) do

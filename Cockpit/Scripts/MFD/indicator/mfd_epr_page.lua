@@ -1,4 +1,3 @@
--- MFD ENGINE (EPR) page, ENG page 1 (MSFS C-17 manual 4.4)
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_epr"
 MFD_PAGE_ID = 1
@@ -8,22 +7,21 @@ local A = MFD_A
 local SIZE  = 1.0
 local TAPE_X = {-0.62, -0.30, 0.30, 0.62}
 local TAPE_W = 0.07 * SIZE
-local Y_BOT, Y_TOP = -0.50, 0.56                  -- EPR 0.9 at the bottom, 1.8 at the top
+local Y_BOT, Y_TOP = -0.50, 0.56
 local E_MIN, E_MAX = 0.9, 1.8
-local STEP = 0.02                                 -- tape fill resolution (EPR)
+local STEP = 0.02
 local function y_of(epr) return Y_BOT + (epr - E_MIN) / (E_MAX - E_MIN) * (Y_TOP - Y_BOT) end
 
 local LBL = mfd_textdef(0.045 * SIZE)
 local VAL = mfd_textdef(0.052 * SIZE)
 local LW  = 0.008 * SIZE
 
--- header
 local HDR_Y = 0.80
 mfd_text("LIMIT",  -0.80, HDR_Y - 0.06, mfd_textdef(0.046), MFD_FONT.white, "LeftCenter")
 mfd_ptext("EPR_LIMIT", "%.2f", -0.52, HDR_Y - 0.06, mfd_textdef(0.046), MFD_FONT.white, "LeftCenter")
 mfd_text("RATING", -0.80, HDR_Y - 0.13, mfd_textdef(0.046), MFD_FONT.cyan, "LeftCenter")
 mfd_ptext("EPR_RATING", "%.2f", -0.47, HDR_Y - 0.13, mfd_textdef(0.046), MFD_FONT.cyan, "LeftCenter")
-for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do      -- thrust rating mode (ESD)
+for i, m in ipairs({"MAX", "INT", "MCT", "DRT", "MAN"}) do
 	mfd_text(m, -0.25, HDR_Y - 0.13, mfd_textdef(0.046), MFD_FONT.cyan, "LeftCenter", {element_params = {"ESD_MODE"},
 	         controllers = {{"parameter_in_range", 0, i - 0.5, i + 0.5}}})
 end
@@ -75,13 +73,12 @@ for e = 1, 4 do
 		local g = mfd_group(TAPE_X[e], REV_Y, {element_params = {"REV_POS_" .. e},
 		                                       controllers = {{"parameter_in_range", 0, REV_RNG[st][1], REV_RNG[st][2]}}})
 		local ex = {parent_element = g.name}
-		mfd_arc(0, 0, REV_R, LW * 1.4, 235, 110, sym.mat, ex)     -- left arc  (235 -> 125 deg)
-		mfd_arc(0, 0, REV_R, LW * 1.4, 55, 110, sym.mat, ex)      -- right arc (55 -> -55 deg)
+		mfd_arc(0, 0, REV_R, LW * 1.4, 235, 110, sym.mat, ex)
+		mfd_arc(0, 0, REV_R, LW * 1.4, 55, 110, sym.mat, ex)
 		mfd_text(sym.txt, 0, 0, mfd_textdef(0.034), sym.font, "CenterCenter", ex)
 	end
 end
 
--- centre scale (ticks and line: one element)
 do
 	local segs = {{0.09, Y_BOT, 0.09, Y_TOP}}
 	for i = 0, 9 do
@@ -111,7 +108,7 @@ do
 end
 
 local SC = MFD_SC
-local K = (Y_TOP - Y_BOT) / (E_MAX - E_MIN)      -- units per EPR
+local K = (Y_TOP - Y_BOT) / (E_MAX - E_MIN)
 local Y_ZERO = Y_BOT - E_MIN * K
 local function at_param(param, lo, hi, parent)
 	local x = {element_params = {param}, controllers = {{"move_up_down_using_parameter", 0, K * SC}}}

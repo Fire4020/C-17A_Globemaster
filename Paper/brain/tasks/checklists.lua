@@ -15,7 +15,6 @@ end
 local function v(item) return get(item) or 0 end
 local function all(names) for _i, n in ipairs(names) do if not on(n) then return false end end return true end
 
--- the items
 local battery    = {ok = function() return on("BATTERY") end,                     say = "chk_battery"}
 local apu        = {ok = function() return v("APU_RPM") > 90 end,                 say = "chk_apu"}
 local covers_off = {ok = function() return not on("COVERS") end,                  say = "chk_covers"}
@@ -30,10 +29,9 @@ local flaps_up   = {ok = function() return v("FLAPS") < 0.02 end,               
 local flaps_ldg  = {ok = function() return v("FLAPS") > 0.4 end,                  say = "chk_flaps_ldg"}
 local slats_out  = {ok = function() return on("SLATS") end,                       say = "chk_slats"}
 local spoilers   = {ok = function() return v("SPOILERS") < 0.05 end,              say = "chk_spoilers"}
-local tcas       = {ok = function() local m = v("TCAS"); return m == 2 or m == 4 end, say = "chk_tcas"}   -- TA ONLY / TA/RA
+local tcas       = {ok = function() local m = v("TCAS"); return m == 2 or m == 4 end, say = "chk_tcas"}
 local gear_up    = {ok = function() return v("GEAR") < 0.05 end,                  say = "chk_gear_up"}
 local gear_down  = {ok = function() return v("GEAR") > 0.9 end,                   say = "chk_gear_down"}
--- his own switches: he sets them
 local ldg_on   = {ok = lights_landing_on, fix = function() return lights_landing(true) end,  say = "switch_failed"}
 local ldg_off  = {ok = lights_landing_off, fix = function() return lights_landing(false) end, say = "switch_failed"}
 local taxi_on  = {ok = lights_taxi_on,    fix = function() return lights_taxi(true) end,     say = "switch_failed"}

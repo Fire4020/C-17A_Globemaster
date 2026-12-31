@@ -1,4 +1,3 @@
--- Troop doors (device TROOP_DOORS): lock, operating handle, lift
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")

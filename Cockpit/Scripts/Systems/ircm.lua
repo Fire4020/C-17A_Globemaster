@@ -1,4 +1,3 @@
--- AN/AAQ-24(V)12 Infrared Countermeasures (IRCM) system: the directional laser jammer
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
@@ -7,11 +6,10 @@ local DT  = 0.1
 make_default_activity(DT)
 
 local ARG_JAM   = 497
-                           -- and in the server script
 local RANGE_M   = 9000
 local MIN_CLOSE = 60
 local HOLD_S    = 1.5
-local PBIT_S    = 20       -- power-on BIT / warm-up
+local PBIT_S    = 20
 local AIR_S     = 2
 
 local P = get_param_handle
@@ -25,14 +23,13 @@ local CMD_MODE = device_commands.Button_1
 dev:listen_command(CMD_MODE)
 
 local mode     = 0
-local warm     = 0         -- s of warm-up done
-local airborne = 0         -- s with weight off wheels
+local warm     = 0
+local airborne = 0
 local clock    = 0
-local seq, prev = nil, {}  -- EFM list last read; [id] = {dist, t}
-local seen_at  = -100      -- when a closing missile was last seen
+local seq, prev = nil, {}
+local seen_at  = -100
 local drawn    = nil
 
--- a missile closing on the aircraft in the EFM's list?
 local function closing_missile()
 	local s = p_seq:get()
 	if s == seq then return end

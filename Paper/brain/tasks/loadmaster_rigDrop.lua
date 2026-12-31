@@ -1,5 +1,4 @@
--- LOADMASTER
-local RIG_TIME = 12   -- s he takes over it (the locks run 2.5 s)
+local RIG_TIME = 12
 
 task("loadmaster_rig_drop", function()
 	if on("LM_CREW") then return "rig_lm_aboard" end

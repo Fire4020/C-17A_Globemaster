@@ -6,9 +6,8 @@ local PFX = "MCD_" .. N .. "_"
 local A   = GetAspect()
 local sc  = GetScale()
 
--- layout
 local ROWS   = 14
-local MARGIN = 0.05                            -- in from the glass edges
+local MARGIN = 0.05
 local PITCH  = 2 * A / ROWS
 local function row_y(r) return A - (r - 0.5) * PITCH end
 local MENU_CAPS = math.min(0.95 * PITCH, (2 - 2 * MARGIN) / 23 / (0.5 / 0.625 + 0.10))
@@ -17,16 +16,15 @@ local function def(caps)
 	local h = caps / 0.625
 	return {h * sc, h * 0.5 * sc, 0.10 * caps * sc, 0}
 end
-local function adv(caps) return ((caps / 0.625) * 0.5 + 0.10 * caps) * 1.05 end   -- per character
+local function adv(caps) return ((caps / 0.625) * 0.5 + 0.10 * caps) * 1.05 end
 local MENU = def(MENU_CAPS)
 local BIG, MED, SMALL = def(CAPS), def(0.85 * CAPS), def(0.70 * CAPS)
 local function char_w(caps) return (caps / 0.625) * 0.5 + 0.10 * caps end
 local GREEN, BLACK, BOX = "mcd_green", "mcd_black", "mcd_box_green"
 local XL, XR = -1 + MARGIN, 1 - MARGIN
-local function label_y(i) return row_y(2 * i) end      -- LSK pair i: small label line
-local function data_y(i)  return row_y(2 * i + 1) end  --             large data line
+local function label_y(i) return row_y(2 * i) end
+local function data_y(i)  return row_y(2 * i + 1) end
 
--- helpers
 local root = CreateElement "ceSimple"
 root.name           = "mcd" .. N .. "_root"
 root.element_params = {PFX .. "POWER"}
@@ -44,7 +42,6 @@ local function group(parent, param, lo, hi)
 	Add(g)
 	return g.name
 end
--- fixed text, or a numeric parameter with a format (fmt / param)
 local function text(str, x, y, d, align, parent, o)
 	o = o or {}
 	local t = CreateElement "ceStringPoly"
@@ -126,7 +123,7 @@ local function latlon(x, y, d, caps, style, parent, pre)
 		text(pos, at(c), y, d, "LeftCenter", group(g, param, 0.5, 1.5))
 		text(neg, at(c), y, d, "LeftCenter", group(g, param, -0.5, 0.5))
 	end
-	local function degree(c)                     -- small raised o in its own character cell
+	local function degree(c)
 		text("o", at(c) + 0.15 * w, y + 0.32 * caps, def(0.55 * caps), "LeftCenter", g)
 	end
 	local function coord(hp, pos, neg, dparam, ddig, c)
@@ -147,14 +144,12 @@ local function latlon(x, y, d, caps, style, parent, pre)
 	return (style == "dms") and 24 or 18
 end
 
--- 1 MSN INDEX 1 (photo)
 local MSN1_L = {"<MSN INIT", "<NAV SENSOR", {"<ROUTE DATA", inverse = true}, "<WT-CG", "<FUEL PLAN", "<GPWS/TAWS"}
 local MSN1_R = {{"TOLD MENU>", inverse = true}, "APPROACH>", "A/D MENU>", "R/Z MENU>", "AOC MENU>", "ATS MENU>"}
 menu_page(1, "MSN INDEX 1", "1/2", MSN1_L, MSN1_R)
 menu_page(2, "MSN INDEX 2", "2/2", {"<DTC LOAD", "<NAV EMIT", "<TACAN/ADF", "<MAG VAR"},
           {"COMM EMIT>", "IFF MODES>", "PERF>"})
 
--- 3 COMM INDEX 1
 do
 	local g = menu_page(3, "COMM INDEX 1", "1/2", {"<COM RADIOS", "<UHF/VHF RADIOS", "<HF RADIOS", "<TCAS MODES"},
 		{"COM 1>", "COM 2>", "UHF>", "VHF>", "HF 1>", "HF 2>"})
@@ -163,7 +158,6 @@ do
 	text("*QUICK ON",  XL, data_y(6), MENU, "LeftCenter", group(g, PFX .. "QUICK", -0.5, 0.5))
 end
 
--- 5 COMM/NAV SUMMARY
 do
 	local g = new_page(5, "COMM/NAV SUMMARY")
 	local rows = {
@@ -184,7 +178,6 @@ do
 	text("%.0fY", XL, data_y(6), BIG, "LeftCenter", group(g, "CNC_TAC_Y", 0.5, 1.5), {param = "CNC_TAC_CHAN"})
 end
 
--- 6 MSN INITIALIZE (Fig 1-266)
 do
 	local g = new_page(6, "MSN INITIALIZE")
 	text("C-17A F117-PW-100", XL, label_y(1), MED, "LeftCenter", g)
@@ -210,11 +203,10 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 7 NAV SENSORS - IRS (Fig 1-265)
 do
 	local g = new_page(7, "NAV SENSORS - IRS", "1/5")
-	local lw = adv(0.70 * CAPS)                           -- label character width
-	local pw = adv(0.85 * CAPS)                           -- position character width
+	local lw = adv(0.70 * CAPS)
+	local pw = adv(0.85 * CAPS)
 	local STAT = {"OFF", "ALN", "ALN*", "NAV*", "NAV", "DNAV", "ATT"}
 	for i = 1, 4 do
 		local lx = XL + 0.5 * lw
@@ -223,14 +215,14 @@ do
 		     group(g, "IRS_FOM_" .. i, 0.5, 99), {param = "IRS_FOM_" .. i})
 		local on = group(g, "IRS_MODE_" .. i, 0.5, 9)
 		latlon(XL + pw, data_y(i), MED, 0.85 * CAPS, "dm", on)
-		local br = group(on, "IRS_PRE_" .. i, 0.5, 1.5)     -- PRE-ALIGN brackets
+		local br = group(on, "IRS_PRE_" .. i, 0.5, 1.5)
 		text("[", XL, data_y(i), MED, "LeftCenter", br)
 		text("]", XL + 19 * pw, data_y(i), MED, "LeftCenter", br)
 		for v, w in ipairs(STAT) do
 			text(w, XR, data_y(i), MED, "RightCenter", group(g, "IRS_STAT_" .. i, v - 0.5, v + 0.5))
 		end
 	end
-	local gps = group(g, "IRS_MODE_1", 0.5, 9)              -- GPS 1 is embedded in IRU 1
+	local gps = group(g, "IRS_MODE_1", 0.5, 9)
 	text("GPS1  ERR-1  HE-32FT", XL + 0.5 * lw, label_y(5), SMALL, "LeftCenter", gps)
 	latlon(XL + pw, data_y(5), MED, 0.85 * CAPS, "dm", gps)
 	text("ALN*", XR, data_y(5), MED, "RightCenter", group(g, "IRS_SELECT_ALL", 2.5, 3.5))
@@ -243,14 +235,12 @@ do
 	     {param = "IRS_REALIGN"})
 end
 
--- 40 INDEX
 local IDX_L = {"<COMM", "<MSN", "<SKE", "<POS FIX", "<SEC PLN", "<DTC LOAD"}
 local IDX_R = {"FLT PLN>", "PROG>", "DEP ARR>", "PRFM>", "TOLD>", "FPL OPTS>"}
 menu_page(40, "INDEX", nil, IDX_L, IDX_R)
 for id, t in pairs({[53] = "ATC", [55] = "FMC COMM"}) do placeholder(id, t) end
 for _i, i in ipairs({1, 5}) do placeholder(46 + i, (IDX_R[i]:gsub(">", ""))) end
 
--- 60 DTC LOAD (our page)
 do
 	local g = new_page(60, "DTC LOAD")
 	text("SLOT", XL, label_y(1), SMALL, "LeftCenter", g)
@@ -284,7 +274,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- text cells
 dofile(LockOn_Options.script_path .. "Systems/mcd_charset.lua")
 local function cells(prefix, n, x, y, d, caps, parent, _max_code, font)
 	local w = adv(caps)
@@ -295,7 +284,7 @@ end
 cells(PFX .. "SP_", MCD_SCRATCH_LEN, XL, row_y(14), BIG, CAPS, root.name)
 
 do
-	local tx = group(root.name, PFX .. "TXON", 0.5, 1.5)    -- LEGS, WPT DATA, FIX, PROG, HOLD, VNAV
+	local tx = group(root.name, PFX .. "TXON", 0.5, 1.5)
 	for r = 1, MCD_TEXT_ROWS do cells(PFX .. "TX_" .. r .. "_", MCD_TEXT_LEN, XL, data_y(r), BIG, CAPS, tx, MCD_NAME_CHARS) end
 end
 do
@@ -323,15 +312,15 @@ local function options(list, x, y, param, values, parent)
 		col = col + #o + 1
 	end
 end
-local function lbl(s, side, i, g)               -- small label above LSK pair i
+local function lbl(s, side, i, g)
 	text(s, side == "L" and XL or XR, label_y(i), SMALL, side == "L" and "LeftCenter" or "RightCenter", g)
 end
-local function val(fmt, param, side, i, g, cond)  -- value on data line i
+local function val(fmt, param, side, i, g, cond)
 	local p = g
 	if cond then p = group(g, cond[1], cond[2], cond[3]) end
 	text(fmt, side == "L" and XL or XR, data_y(i), BIG, side == "L" and "LeftCenter" or "RightCenter", p, {param = param})
 end
-local function dashes(s, side, i, g, cond)        -- shown instead while cond holds
+local function dashes(s, side, i, g, cond)
 	text(s, side == "L" and XL or XR, data_y(i), BIG, side == "L" and "LeftCenter" or "RightCenter",
 	     group(g, cond[1], cond[2], cond[3]))
 end
@@ -341,7 +330,6 @@ local function bottom(list, g)
 	end
 end
 
--- 70-74 TOLD
 do
 	local g = menu_page(70, "TOLD INDEX", nil, {"<T/O DATA 1", "<TOLD DATA 2", "<LDG DATA 3", "<T/O PERF"}, {})
 	local w = adv(CAPS)
@@ -373,8 +361,7 @@ do
 	box(X0 - pad, data_y(1) - 0.62 * CAPS, XR + pad, data_y(1) + 0.62 * CAPS, act.name)
 	slot_cells("TOLD_SA_C", data_y(1), act.name, BLACK)
 end
--- 25 FUEL PLAN / 28 APPROACH /
-local function hhmm(pfx, side, i, parent)          -- hh:mm from <pfx>_H / _M
+local function hhmm(pfx, side, i, parent)
 	local w, y = adv(CAPS), data_y(i)
 	if side == "L" then
 		text("%02.0f:", XL, y, BIG, "LeftCenter", parent, {param = pfx .. "_H"})
@@ -465,7 +452,6 @@ do
 	item("ACTIVATE>", "R", data_y(6), group(g, "MCD_SEC_COUNT", 0.5, 999))
 end
 
--- 56 FLT PLN OPTIONS
 do
 	local g = new_page(56, "FLT PLN OPTIONS")
 	lbl("AUTO SEQ", "L", 1, g)
@@ -484,7 +470,7 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
-do  -- TOLD INIT 1/2
+do
 	local g = new_page(71, "T/O DATA 1", "1/3")
 	lbl("SFC WINDS", "L", 1, g)
 	text("%03.0f/", XL, data_y(1), BIG, "LeftCenter", g, {param = "TOLD_IN_WIND_DIR"})
@@ -514,7 +500,7 @@ do  -- TOLD INIT 1/2
 	item("<T/O PERF", "L", data_y(6), g)
 	item("LDG DATA>", "R", data_y(6), g)
 end
-do  -- TOLD INIT 2/2
+do
 	local g = new_page(72, "TOLD DATA 2", "2/3")
 	lbl("T/O THRUST", "L", 1, g); options({"MAX", "INT", "MCT", "DRT"}, XL, data_y(1), "TOLD_IN_RATING", {1, 2, 3, 4}, g)
 	lbl("ANTI SKID", "L", 2, g);  options({"ON", "OFF"}, XL, data_y(2), "TOLD_IN_ANTISKID_OFF", {0, 1}, g)
@@ -533,7 +519,7 @@ do  -- TOLD INIT 2/2
 	item("<T/O DATA 1", "L", data_y(6), g)
 	item("LDG DATA>", "R", data_y(6), g)
 end
-do  -- TAKEOFF DATA
+do
 	local g = new_page(73, "TAKEOFF PERF")
 	lbl("T/O FLAPS", "L", 1, g); val("%.1f", "TOLD_TO_FLAPS_DEG", "L", 1, g)
 	lbl("THRUST", "R", 1, g)
@@ -584,12 +570,11 @@ do
 	text("EFM NOT ACTIVE", 0, row_y(7), BIG, "CenterCenter", group(g, "TOLD_VALID", -0.5, 0.5))
 end
 
--- 80 ACT LEGS / 81 WAYPOINT DATA
 do
 	local g = new_page(80, nil)
 	text("ACT LEGS", 0, row_y(1.2), BIG, "CenterCenter", group(g, "MCD_FPL_MOD", -0.5, 0.5))
 	text("MOD LEGS", 0, row_y(1.2), BIG, "CenterCenter", group(g, "MCD_FPL_MOD", 0.5, 1.5))
-	local cnt = group(g, "MCD_LEGS_NPG", 1.5, 99)          -- page counter only with more pages
+	local cnt = group(g, "MCD_LEGS_NPG", 1.5, 99)
 	text("%.0f", XR, row_y(1.2), SMALL, "RightCenter", cnt, {param = "MCD_LEGS_NPG"})
 	text("%.0f/", XR - 1 * adv(0.70 * CAPS), row_y(1.2), SMALL, "RightCenter", cnt, {param = "MCD_LEGS_PG"})
 	local sw = adv(0.70 * CAPS)
@@ -616,7 +601,7 @@ end
 do
 	local g = new_page(81, "WAYPOINT DATA")
 	local on = group(g, "MCD_W_ON", 0.5, 1.5)
-	lbl("IDENT", "L", 1, on)                                -- name: text row 1
+	lbl("IDENT", "L", 1, on)
 	lbl("WPT NO", "R", 1, on); val("%.0f", "MCD_W_NUM", "R", 1, on)
 	lbl("LAT/LON", "L", 2, on)
 	latlon(XL, data_y(2), MED, 0.85 * CAPS, "dm", on, "MCD_W_")
@@ -635,20 +620,18 @@ do
 	item("<LEGS", "L", data_y(6), g)
 end
 
--- flight plan pages
-local function num_at(fmt, param, x, i, g, d, al)        -- a number on data line i at x
+local function num_at(fmt, param, x, i, g, d, al)
 	text(fmt, x, data_y(i), d or MED, al or "RightCenter", g, {param = param})
 end
-local function deg(x, y, caps, g)                       -- the small raised "o" after a course
+local function deg(x, y, caps, g)
 	text("o", x, y + 0.25 * caps, def(0.4 * caps), "LeftCenter", g)
 end
 
--- 82 AIRDROP DATA
 do
 	local g = new_page(82, "AIRDROP DATA", "1/3")
 	local on = group(g, "MCD_AD_ON", 0.5, 1.5)
 	local w = adv(CAPS)
-	lbl("WPT", "L", 1, on)                                   -- name: text row 1
+	lbl("WPT", "L", 1, on)
 	lbl("RELEASE", "R", 1, on)
 	options({"OFF", "CARP", "HARP"}, XR - 13 * w, data_y(1), "MCD_AD_MODE", {0, 1, 2}, on)
 	lbl("LOAD", "L", 2, on)
@@ -849,19 +832,18 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 17 NAV SENSORS - IRS 2/2
 do
 	local g = new_page(17, "NAV SENSORS - IRS", "2/5")
 	local mw = adv(0.85 * CAPS)
 	local C_MODE = XL + 3 * mw
-	local C_EL   = XL + 14 * mw                              -- right edges
+	local C_EL   = XL + 14 * mw
 	local C_DNAV = math.min(XR - 6.5 * mw, XL + 20 * mw)
 	local C_NAV  = XR
 	local function hdr(s, x, al) text(s, x, label_y(1), SMALL, al, g) end
 	hdr("IRU", XL, "LeftCenter"); hdr("MODE", C_MODE, "LeftCenter"); hdr("ELAPSED", C_EL, "RightCenter")
 	hdr("DNAV", C_DNAV, "RightCenter"); hdr("NAV", C_NAV, "RightCenter")
 	local MODES = {[0] = "OFF", "PRE", "ALIGN", "DNAV", "NAV", "ATT"}
-	local function mmss(pfx, x, y, parent)                  -- mm:ss right-aligned at x
+	local function mmss(pfx, x, y, parent)
 		text("%02.0f", x, y, MED, "RightCenter", parent, {param = pfx .. "_S"})
 		text("%02.0f:", x - 2 * mw, y, MED, "RightCenter", parent, {param = pfx .. "_M"})
 	end
@@ -871,7 +853,7 @@ do
 		for v, w in pairs(MODES) do
 			text(w, C_MODE, y, MED, "LeftCenter", group(g, "IRS_MODE_" .. i, v - 0.5, v + 0.5))
 		end
-		local al = group(g, "IRS_MODE_" .. i, 1.5, 2.5)        -- aligning
+		local al = group(g, "IRS_MODE_" .. i, 1.5, 2.5)
 		mmss("IRS_T_" .. i, C_EL, y, al)
 		for _j, c in ipairs({{"IRS_DNAV_TGO_" .. i, C_DNAV}, {"IRS_NAV_TGO_" .. i, C_NAV}}) do
 			text("--", c[2], y, MED, "RightCenter", group(g, c[1], -1.5, -0.5))
@@ -896,7 +878,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 90 RADIO / 91 PRESETS
 local RADIO_NAMES = {"COM 1", "COM 2", "UHF", "VHF", "HF 1", "HF 2"}
 local function sel_title(g, suffix)
 	for i, n in ipairs(RADIO_NAMES) do
@@ -954,7 +935,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 92 TCAS MODES
 do
 	local g = new_page(92, "TCAS MODES")
 	lbl("TCAS MODE", "L", 1, g)
@@ -975,7 +955,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 100-104 WT-CG
 local function wt_arm(pw, pa, side, i, parent, cond, font)
 	local p = parent
 	if cond then p = group(parent, cond[1], cond[2], cond[3]) end
@@ -1087,7 +1066,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- 4 / 18 / 19 SKE
 local function two(g, param, s, side, i)
 	item(s, side, data_y(i), group(g, param, 0.5, 1.5), true)
 	item(s, side, data_y(i), group(g, param, -0.5, 0.5))
@@ -1096,7 +1074,7 @@ local function slotval(param, side, i, g)
 	val("%02.0f", param, side, i, g, {param, 0.5, 99})
 	dashes("--", side, i, g, {param, -0.5, 0.5})
 end
-local function ske_status(g)                        -- small line 6: warm-up / master state
+local function ske_status(g)
 	text("IN TEST", XL, label_y(6), SMALL, "LeftCenter", group(g, "SKE_TEST", 0.5, 1.5))
 	text("MASTER", XR, label_y(6), SMALL, "RightCenter", group(g, "SKE_MST", 0.5, 1.5))
 	text("MASTER LOST", XR, label_y(6), SMALL, "RightCenter", group(g, "SKE_MST", 1.5, 2.5))
@@ -1174,7 +1152,6 @@ do
 	item("SLOT ENABLE>", "R", data_y(6), g)
 end
 
--- navigation / emitters / GPWS
 local function choice(side, i, param, words, values, g)
 	for v, w in ipairs(words) do
 		local s = (side == "L") and (">" .. w) or (w .. "<")
@@ -1183,7 +1160,7 @@ local function choice(side, i, param, words, values, g)
 	end
 end
 local SA = {"ACTIVE", "STANDBY"}
-do  -- 110 NAV EMITTER CONTROL PG1 (Fig 1-271)
+do
 	local g = new_page(110, "NAV EMITTER CONTROL PG1", "1/2")
 	for i, r in ipairs({{"RAD ALT1", "EMCON_RA1"}, {"DME1", "EMCON_DME1"}, {"WX RADAR", "EMCON_WX"},
 	                    {"TACAN", "EMCON_TAC"}, {"AERO-I", "EMCON_AERO"}}) do
@@ -1195,7 +1172,7 @@ do  -- 110 NAV EMITTER CONTROL PG1 (Fig 1-271)
 	end
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 111 NAV EMITTER CONTROL PG2 (ours)
+do
 	local g = new_page(111, "NAV EMITTER CONTROL PG2", "2/2")
 	item("*ALL STANDBY", "L", data_y(1), g)
 	item("*ALL ACTIVE", "L", data_y(2), g)
@@ -1229,12 +1206,12 @@ do
 	item("ABORT*", "R", data_y(5), g)
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 114 NAV SENSORS - MLS 4/5
+do
 	local g = new_page(114, "NAV SENSORS-MLS", "4/5")
 	text("NOT INSTALLED", 0, row_y(7), BIG, "CenterCenter", g)
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 115 NAV SENSORS - CONTROL 5/5 (ours)
+do
 	local g = new_page(115, "NAV SENSORS-CONTROL", "5/5")
 	lbl("GPS1", "L", 1, g); choice("L", 1, "GPS1_IN", {"OUT", "IN"}, {0, 1}, g)
 	lbl("GPS2", "L", 2, g); choice("L", 2, "GPS2_IN", {"OUT", "IN"}, {0, 1}, g)
@@ -1244,7 +1221,7 @@ do  -- 115 NAV SENSORS - CONTROL 5/5 (ours)
 	text("MANUAL", XR, data_y(4), BIG, "RightCenter", group(g, "MAGVAR_MAN", 0.5, 1.5))
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 116 DEAD RECKON - MAG VAR
+do
 	local g = new_page(116, "DEAD RECKON-MAG VAR")
 	lbl("MAG VAR:AUTO,MAN", "L", 1, g); choice("L", 1, "MAGVAR_MAN", {"AUTO", "MAN"}, {0, 1}, g)
 	lbl("MANUAL VARIATION", "L", 2, g)
@@ -1269,7 +1246,7 @@ do
 	end
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 120 IFF MODES (CCU; ours)
+do
 	local g = new_page(120, "IFF MODES")
 	lbl("MASTER", "L", 1, g); options({"NORM", "STBY"}, XL, data_y(1), "CNC_IFF_STB", {0, 1}, g)
 	lbl("MODE 3A", "L", 2, g); val("%04.0f", "CNC_IFF_CODE", "L", 2, g)
@@ -1309,7 +1286,7 @@ do
 	text("NO TANKER", 0, row_y(9), BIG, "CenterCenter", group(g, "TAC_AA_LOCK", -0.5, 0.5))
 	item("RETURN>", "R", data_y(6), g)
 end
-do  -- 119 PROGRESS 2 (ours)
+do
 	local g = new_page(119, "PROGRESS 2", "2/2")
 	local ok = group(g, "PG2_SAT_OK", 0.5, 1.5)
 	lbl("SAT", "L", 1, g); val("%+.0fC", "PG2_SAT", "L", 1, ok); dashes("---C", "L", 1, g, {"PG2_SAT_OK", -0.5, 0.5})
@@ -1327,7 +1304,6 @@ do  -- 119 PROGRESS 2 (ours)
 	lbl("FUEL", "R", 5, g); val("%.1fK", "PG2_FOB", "R", 5, g)
 	item("RETURN>", "R", data_y(6), g)
 end
--- 75 STD / NON-STD CONFIG, 77 PERF FACTORS (Systems/mcd_told.lua)
 do
 	local g = new_page(75, nil)
 	text("STD CONFIG", 0, row_y(1.2), BIG, "CenterCenter", group(g, "TOLD_NONSTD", -0.5, 0.5))
@@ -1351,7 +1327,6 @@ do
 	item("RETURN>", "R", data_y(6), g)
 end
 
--- placeholders
 local function strip(s) s = type(s) == "table" and s[1] or s; return (s:gsub("[<>]", "")) end
 local BUILT = {[25] = true, [28] = true,
                [26] = true, [30] = true}
@@ -1360,7 +1335,6 @@ for i = 1, 6 do
 	if not BUILT[26 + i] then placeholder(26 + i, strip(MSN1_R[i])) end
 end
 
--- brightness
 for k = 1, 20 do
 	local e = CreateElement "ceMeshPoly"
 	e.name            = name()

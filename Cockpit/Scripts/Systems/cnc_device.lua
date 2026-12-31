@@ -1,26 +1,25 @@
--- C-17A CNC's (Communication/Navigation Control panels), the AMLCD version of
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "devices.lua")
-dofile(LockOn_Options.script_path .. "Systems/mcd_charset.lua")      -- mcd_chr: one-element "%c" text cells
+dofile(LockOn_Options.script_path .. "Systems/mcd_charset.lua")
 
 local dev = GetSelf()
 local DT  = 0.05
 make_default_activity(DT)
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
-local CMD = {}                                         -- command -> {n (41 .. 72), panel}
+local CMD = {}
 for i = 41, 72 do
 	for pn, base in ipairs({0, 120}) do
 		local c = device_commands["Button_" .. (i + base)]
 		CMD[c] = {i, pn}; dev:listen_command(c)
 	end
 end
-local MCD_NAV = {}                                     -- MCD NAV / IFF pages: Button_201 .. 206
+local MCD_NAV = {}
 for i = 201, 206 do
 	local c = device_commands["Button_" .. i]
 	MCD_NAV[c] = i; dev:listen_command(c)
 end
-local MCD_CMD = {}                                     -- MCD radio pages: Button_101 .. 158
+local MCD_CMD = {}
 for i = 101, 158 do
 	if i % 10 >= 1 and i % 10 <= 8 then
 		local c = device_commands["Button_" .. i]
@@ -31,7 +30,6 @@ local RADIO_ORDER = {"COM1", "COM2", "UHF", "VHF", "HF1", "HF2"}
 local comm_sync_mhz = nil
 local presets_dirty = true
 
--- helpers
 local P = {}
 local function out(name, v)
 	P[name] = P[name] or get_param_handle(name)
@@ -46,7 +44,6 @@ local function wrap(v, lo, hi)
 	return lo + ((v - lo) % span + span) % span
 end
 
--- systems
 local function com(title, act, stby, lo, hi, outer, inner, guard)
 	return {kind = "com", title = title, act = act, stby = stby, lo = lo, hi = hi,
 	        outer = outer, inner = inner, guard = guard, presets = {},
@@ -63,24 +60,23 @@ local R = {
 	        mls_ch = 500, act_mls_ch = 500, crs = 0},
 	NAV2 = {kind = "nav", act = 109500, stby = 112000, mls = false, act_mls = false,
 	        mls_ch = 500, act_mls_ch = 500, crs = 0},
-	TAC  = {kind = "tac", act = 71, stby = 29, y = false, act_y = false, mode = 2, crs = 0, off = false},  -- mode 1 REC 2 T/R 3 A/REC 4 AT/R
+	TAC  = {kind = "tac", act = 71, stby = 29, y = false, act_y = false, mode = 2, crs = 0, off = false},
 	ADF  = {kind = "adf", act = 375, stby = 1000, ant = false, off = false},
-	IFF  = {kind = "iff", act = 4543, stby = 3703, m1_act = 43, m1_stby = 21,   -- M1: 2 digits (0-7, 0-3)
+	IFF  = {kind = "iff", act = 4543, stby = 3703, m1_act = 43, m1_stby = 21,
 	        standby = true, emerg = false, view = "M3A"},
 }
-R.HF1.sql_level, R.HF2.sql_level = 0, 0                -- HF squelch: 0 off, 1 LO, 2 MED, 3 HI
+R.HF1.sql_level, R.HF2.sql_level = 0, 0
 R.HF1.sql, R.HF2.sql = false, false
 R.UHF.df = false
 R.COM1.e833, R.COM2.e833 = false, false
 R.HF1.mute, R.HF2.mute = false, false
 
-local sel        = "COM1"                             -- the panel being worked on's selection
-local PFX        = "CNC_"                             -- ... and its display parameter prefix
-local ident_time = 0                                   -- seconds of IFF IDENT left (20 s)
+local sel        = "COM1"
+local PFX        = "CNC_"
+local ident_time = 0
 local MODE_NUM = {COM1 = 1, COM2 = 2, UHF = 3, VHF = 4, HF1 = 5, NAV1 = 6, TAC = 7, ADF = 8,
                   HF2 = 10, NAV2 = 11}
 
--- power, boot, lamp test
 local BOOT_AMBER, BOOT_BLANK = 1.5, 6.0
 local p_ac        = get_param_handle("LEFT_AC_BUS")
 local p_xfer      = get_param_handle("XFER_BUS_POWER")
@@ -104,11 +100,10 @@ local function panel(pfx, bus)
 	        down_held = nil, powered = nil, boot_time = 0, boot_state = 0, test_fill = 0}
 end
 local PANELS = {
-	panel("CNC_",  function() return p_ac:get() > 0.5 or p_xfer:get() > 0.5 end),   -- pilot
-	panel("CNCR_", function() return p_av_dc3:get() > 0.5 end),                      -- copilot
+	panel("CNC_",  function() return p_ac:get() > 0.5 or p_xfer:get() > 0.5 end),
+	panel("CNCR_", function() return p_av_dc3:get() > 0.5 end),
 }
 
--- knob helpers
 local function step_freq(r, delta_khz, lo, hi, inner)
 	local mhz_part, khz_part = math.floor(r.stby / 1000), r.stby % 1000
 	if math.abs(delta_khz) >= 1000 then
@@ -127,7 +122,7 @@ local function n_presets(r)
 	for i = 1, 40 do if r.presets[i] then n = i end end
 	return n
 end
-local function preset_of(r, khz)                        -- channel holding this frequency
+local function preset_of(r, khz)
 	for i = 1, 40 do if r.presets[i] == khz then return i end end
 	return nil
 end
@@ -153,7 +148,7 @@ local function freq_knob(outer, dir)
 			if n > 0 then r.stby_ch = wrap(r.stby_ch + dir, 1, n) end
 		else
 			local inner = r.inner
-			if r.e833 and in_833_range(r.stby) then inner = 5 end   -- 8.33 kHz channel names (5 kHz grid)
+			if r.e833 and in_833_range(r.stby) then inner = 5 end
 			step_freq(r, dir * (outer and r.outer or inner), r.lo, r.hi, inner)
 		end
 	elseif r.kind == "nav" then
@@ -163,7 +158,7 @@ local function freq_knob(outer, dir)
 			step_freq(r, dir * (outer and 1000 or 50), 108000, 117950, 50)
 		end
 	elseif r.kind == "tac" then
-		if outer then r.stby = wrap(r.stby + dir, 1, 126) else r.y = not r.y end   -- inner: X / Y
+		if outer then r.stby = wrap(r.stby + dir, 1, 126) else r.y = not r.y end
 	elseif r.kind == "adf" then
 		r.stby = wrap(r.stby + dir * (outer and 100 or 1), 190, 1750)
 	elseif r.kind == "iff" then
@@ -174,16 +169,15 @@ end
 
 local function crs_knob(outer, dir)
 	local r = R[sel]
-	if r.kind == "nav" or (r.kind == "tac" and r.mode <= 2) then   -- not in TACAN air-to-air
+	if r.kind == "nav" or (r.kind == "tac" and r.mode <= 2) then
 		r.crs = (r.crs + dir * (outer and 10 or 1)) % 360
 	end
 end
 
--- XFER
 local function xfer()
 	local r = R[sel]
 	if r.kind == "com" then
-		if r.stby_ch and not r.presets[r.stby_ch] then return end    -- no frequency: inhibited
+		if r.stby_ch and not r.presets[r.stby_ch] then return end
 		local sf = r.stby_ch and r.presets[r.stby_ch] or r.stby
 		r.stby, r.act = r.act, sf
 		r.stby_ch, r.act_ch = r.act_ch, r.stby_ch
@@ -207,7 +201,6 @@ local function xfer()
 	end
 end
 
--- Mode Select Keys
 local L = {MODE = 1, ECCM = 2, E833 = 3, SQL = 4, GRD = 5, DF = 6, MUTE = 7, SQL_LO = 8,
            SQL_MED = 9, SQL_HI = 10, VL = 11, MLS = 12, REC = 13, TR = 14, AREC = 15,
            ATR = 16, ADF = 17, ANT = 18, SN = 19, M3A = 20, M1 = 21, EMR = 22}
@@ -224,7 +217,7 @@ local function msk_layout()
 			k[2] = {L.DF, r.df}; k[4] = {L.SQL, r.sql}
 		elseif sel == "VHF" then
 			k[4] = {L.SQL, r.sql}
-		else                                                  -- HF
+		else
 			k[2] = {L.MUTE, r.mute}
 			local lv = r.sql_level
 			k[4] = {lv == 0 and L.SQL or ({L.SQL_LO, L.SQL_MED, L.SQL_HI})[lv], lv > 0}
@@ -249,12 +242,12 @@ local function msk(n)
 	local lay = msk_layout()
 	if not lay[n] then return end
 	local lbl = lay[n][1]
-	if lbl == L.MODE then                                  -- manual <-> channel tuning
+	if lbl == L.MODE then
 		if r.stby_ch then
 			r.stby_ch = nil
 		else
 			r.stby_ch = preset_of(r, r.stby) or (n_presets(r) > 0 and 1 or 0)
-			if r.stby_ch == 0 then r.stby_ch = 1 end       -- CH-- (no presets): XFER inhibited
+			if r.stby_ch == 0 then r.stby_ch = 1 end
 		end
 	elseif lbl == L.E833 then r.e833 = not r.e833
 	elseif lbl == L.SQL or lbl == L.SQL_LO or lbl == L.SQL_MED or lbl == L.SQL_HI then
@@ -271,7 +264,7 @@ local function msk(n)
 	elseif lbl >= L.REC and lbl <= L.ATR then r.mode = lbl - L.REC + 1; r.off = false
 	elseif lbl == L.ADF  then r.ant = false; r.off = false
 	elseif lbl == L.ANT  then r.ant = true; r.off = false
-	elseif lbl == L.SN   then                              -- STB <-> NML (or EMR)
+	elseif lbl == L.SN   then
 		r.standby = not r.standby
 	elseif lbl == L.M3A  then r.view = "M3A"
 	elseif lbl == L.M1   then r.view = "M1"
@@ -279,7 +272,6 @@ local function msk(n)
 	end
 end
 
--- display
 local function freq_fmt(khz)
 	if khz % 100 == 0 then return 1 elseif khz % 10 == 0 then return 2 else return 3 end
 end
@@ -287,7 +279,7 @@ local function line(slot, v, fmt)
 	out(PFX .. slot, v or 0)
 	out(PFX .. slot .. "_FMT", fmt or 0)
 end
-local function com_side(r, side)                        -- side "STBY" / "ACT"
+local function com_side(r, side)
 	local f  = (side == "STBY") and r.stby or r.act
 	local ch = (side == "STBY") and r.stby_ch or r.act_ch
 	if ch then
@@ -331,7 +323,7 @@ local function refresh_display()
 	elseif r.kind == "tac" then
 		line("STBY_LO", r.stby, r.y and 7 or 6); line("ACT_LO", r.act, r.act_y and 7 or 6)
 		line("STBY_UP", 0, 0); line("ACT_UP", 0, 0)
-		stat = 6 + r.mode                                    -- 7 REC .. 10 AT/R
+		stat = 6 + r.mode
 		crs_show = r.mode <= 2
 	elseif r.kind == "adf" then
 		line("STBY_LO", r.stby, 4); line("ACT_LO", r.act, 4)
@@ -358,7 +350,6 @@ local function refresh_display()
 		out(PFX .. "MSK_BOX_" .. i, (lay[i] and lay[i][2]) and 1 or 0)
 	end
 
-	-- special annunciation area (any system shown)
 	local I = R.IFF
 	out(PFX .. "ANN_IDENT", ident_time > 0 and 1 or 0)
 	out(PFX .. "ANN_CODE",  I.emerg and 7700 or I.act)
@@ -392,7 +383,6 @@ local function refresh()
 		if r2.grd then f = r2.guard or ((f >= 108000 and f < 156000) and 121500 or 243000) end
 		return f / 1000
 	end
-	-- the MCD radio pages
 	for i, key in ipairs(RADIO_ORDER) do
 		local r2, p = R[key], "CNC_R" .. i .. "_"
 		local function side_f(f, ch) return ((ch and r2.presets[ch]) or f or 0) / 1000 end
@@ -430,7 +420,6 @@ local function refresh()
 	out("CNC_IFF_CODE", I.emerg and 7700 or I.act)
 end
 
--- data transfer cartridge
 local dtc_ok, DTC = pcall(dofile, LockOn_Options.script_path .. "Systems/dtc_loader.lua")
 if not dtc_ok or type(DTC) ~= "table" then
 	DTC = {load = function() return {} end, log = print, publish_route = function() end,
@@ -488,7 +477,6 @@ local function apply_cartridge(cart)
 	out("DTC_LOADED", 1)
 end
 
--- commands
 local LSK = {[41] = "COM", [42] = "UHF", [43] = "VHF", [44] = "HF",
              [46] = "NAV", [47] = "TAC", [48] = "ADF", [49] = "IFF"}
 local PAIR = {COM = {"COM1", "COM2"}, HF = {"HF1", "HF2"}, NAV = {"NAV1", "NAV2"}}
@@ -497,21 +485,20 @@ local function lsk(n)
 	local g = LSK[n]
 	if not g then return end
 	local pair = PAIR[g]
-	if pair then                                     -- same LSK again toggles No. 1 <-> No. 2
+	if pair then
 		if sel == pair[1] then sel = pair[2] else sel = pair[1] end
 	else
 		sel = g
-		if g == "IFF" then R.IFF.view = "M3A" end    -- Mode 3A is the default IFF page
+		if g == "IFF" then R.IFF.view = "M3A" end
 	end
 end
 
--- the MCD radio pages (Systems/mcd_comm.lua)
 local edit_ch = {}
 local function mcd_radio(n, value)
 	local key = RADIO_ORDER[math.floor((n - 100) / 10) + 1]
 	local r, f = R[key], n % 10
 	if not r then return end
-	local function tune(side)                        -- value > 0 kHz, < 0 preset channel
+	local function tune(side)
 		local v = math.floor(value + 0.5)
 		if v < 0 then
 			local ch = -v
@@ -541,7 +528,6 @@ local function mcd_radio(n, value)
 end
 
 local function panel_command(pan, n, value)
-	-- power / brightness rocker works whenever there is bus power
 	if n == 71 then
 		if value > 0 and not pan.switched_on then pan.switched_on = true end
 		pan.up_held = value > 0
@@ -552,7 +538,7 @@ local function panel_command(pan, n, value)
 	end
 	if not (pan.powered and pan.boot_state == 0) then return end
 
-	if n == 61 then                                  -- DTC LOAD
+	if n == 61 then
 		if value > 0 then
 			local ok, err = pcall(function()
 				local cart
@@ -572,9 +558,9 @@ local function panel_command(pan, n, value)
 		if LSK[n] then lsk(n)
 		elseif n == 51 then xfer()
 		elseif n == 52 then
-			if not R.IFF.standby or R.IFF.emerg then ident_time = 20 end   -- IFF must be operating
+			if not R.IFF.standby or R.IFF.emerg then ident_time = 20 end
 		elseif n >= 55 and n <= 60 then msk(n - 54)
-		elseif n >= 64 and n <= 70 then              -- SKE flight command keys -> the SKE
+		elseif n >= 64 and n <= 70 then
 			local ske = GetDevice and devices and devices.SKE and GetDevice(devices.SKE)
 			if ske then pcall(function() ske:SetCommand(device_commands["Button_" .. (n - 63)], 1) end) end
 		end
@@ -605,7 +591,7 @@ function SetCommand(command, value)
 	local c = CMD[command]
 	if not c then return end
 	local pan = PANELS[c[2]]
-	sel = pan.sel                                    -- work on this panel's selection
+	sel = pan.sel
 	panel_command(pan, c[1], value)
 	pan.sel = sel
 	refresh()
@@ -660,7 +646,6 @@ local function check_mission_dtc()
 	if ok and v and DTC.insert_slot then pcall(DTC.insert_slot, v, "DCS in-mission DTC data") end
 end
 
--- one panel's rocker, power-up sequence and lamp test
 local function update_panel(pan)
 	local P_ = pan.pfx
 	if pan.up_held then pan.brt = math.min(1, pan.brt + 0.5 * DT) end
@@ -679,7 +664,7 @@ local function update_panel(pan)
 	local on = pan.bus() and pan.switched_on
 	out(P_ .. "POWER", on and 1 or 0)
 	if pan.powered == nil then
-		pan.powered = on; set_boot(pan, 0)            -- hot start: come up running
+		pan.powered = on; set_boot(pan, 0)
 	elseif on and not pan.powered then
 		pan.powered, pan.boot_time = true, 0; set_boot(pan, 1)
 	elseif not on and pan.powered then
@@ -740,7 +725,6 @@ function update()
 	local bsig = 0
 	for i, key in ipairs(RADIO_ORDER) do if radio_bus(key) then bsig = bsig + 2 ^ i end end
 	if bsig ~= radio_bus_sig then radio_bus_sig = bsig; refresh() end
-	-- the MCD's emitter control changing the TACAN / IFF
 	if (emcon("EMCON_TAC") and 1 or 0) + (emcon("EMCON_IFF") and 2 or 0) ~= emc_sig then refresh() end
 
 	if ident_time > 0 then

@@ -3,7 +3,7 @@ MFD_PREFIX  = "mfd_testfmt"
 MFD_PAGE_ID = 9
 dofile(LockOn_Options.script_path .. "MFD/indicator/mfd_common.lua")
 
-local IN = 1.72 / 5.8                       -- units per inch
+local IN = 1.72 / 5.8
 local SQ = 0.5 * IN
 local XM, YM = 1.0, 0.86
 local LW = 0.005

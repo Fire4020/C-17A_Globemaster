@@ -1,4 +1,3 @@
--- C-17A: troops as a warehouse item
 declare_loadout({
 	category     = CAT_PODS,
 	CLSID        = "{C17_TROOPS}",

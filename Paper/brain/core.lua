@@ -1,15 +1,11 @@
--- The engine Paperweight's jobs are written in
-
 local Brain = {rules = {}, tasks = {}, hands = nil, time = 0}
 _G.Brain = Brain
 require("wheel_lib")
 
--- settings
-Brain.GAP    = {1.5, 3.0}   -- pause after a switch (s)
-Brain.REACH  = {0.3, 0.7}   -- from taking the hands to the click
+Brain.GAP    = {1.5, 3.0}
+Brain.REACH  = {0.3, 0.7}
 Brain.VERIFY = 2.0
 
--- the cockpit
 function get(item) return pw.get(item) end
 function on(item) return (pw.get(item) or 0) > 0.5 end
 function on_ground() return on("WOW") end
@@ -29,8 +25,7 @@ end
 
 local function rnd(a, b) if not b then return a end return a + (b - a) * pw.random() end
 
--- tasks
-local current                                  -- the task running right now (in a resume)
+local current
 
 function wait(a, b)
 	local untl = Brain.time + rnd(a, b)
@@ -68,7 +63,7 @@ end
 function set(sw, value, item)
 	item = item or sw
 	local v = get(item)
-	if v and math.abs(v - value) < 0.25 then return true end          -- already there
+	if v and math.abs(v - value) < 0.25 then return true end
 	take_hands()
 	wait(Brain.REACH[1], Brain.REACH[2])
 	local seq = pw.click(sw, value)
@@ -116,7 +111,6 @@ function say(name)
 	Brain.last_said = id
 end
 
--- named tasks
 TASKS = {}
 function task(name, fn)
 	assert(type(name) == "string" and type(fn) == "function", "task(name, function)")
@@ -150,7 +144,6 @@ local function start(rule)
 	return t
 end
 
--- rules
 function rule(r)
 	assert(r.name and r.when and r.run, "rule needs name, when, run (a function or a task's name)")
 	r.armed = true
@@ -158,7 +151,6 @@ function rule(r)
 	return r
 end
 
--- the wheel
 Brain.slots, Brain.show_t = {}, 0
 Brain.SHOW_DT = 0.2
 if not pw.slot then
@@ -196,7 +188,7 @@ local function show_update()
 	end
 end
 
-local function item_by_act(act)                -- -> the item, its page
+local function item_by_act(act)
 	for _p, pg in ipairs(PAPER_MENU) do
 		for _s, slot in ipairs(pg.items) do
 			for _k, it in ipairs(slot_items(slot)) do if it.act == act then return it, pg end end
@@ -235,7 +227,7 @@ function brain_wheel(act)
 		return PHRASES.script_error or PHRASES.not_trained
 	end
 	if coroutine.status(t.co) ~= "dead" then
-		Brain.tasks[#Brain.tasks + 1] = t              -- carries on (waits, switches)
+		Brain.tasks[#Brain.tasks + 1] = t
 		log("start: " .. t.name)
 		r = nil
 	end
@@ -245,7 +237,6 @@ function brain_wheel(act)
 	return id or PHRASES.not_trained
 end
 
--- the tick (Paper.dll)
 local sig_checked = false
 local function sig_check()
 	sig_checked = true

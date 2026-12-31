@@ -1,12 +1,11 @@
--- Multifunction Control (MFC) panels (TO 1C-17A-1 Fig 1-182): what that side's MFD's show on
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "Systems/mcd_charset.lua")
 
 local dev = GetSelf()
 local DT  = 0.1
-local SIDE = MFCP_N or 1                      -- 1 pilot, 2 copilot
+local SIDE = MFCP_N or 1
 local PFX  = "MFCP_" .. SIDE .. "_"
-local SFX  = (SIDE == 1) and "" or "R"         -- MAP / MAPR, PPI / PPIR, SKP / SKPR
+local SFX  = (SIDE == 1) and "" or "R"
 make_default_activity(DT)
 
 local CMD = {}
@@ -52,23 +51,23 @@ end
 function SetCommand(command, value)
 	local n = CMD[command]
 	if not n then return end
-	if n == 13 then S.TEST = (value > 0) and 1 or 0; publish(); return end   -- held
+	if n == 13 then S.TEST = (value > 0) and 1 or 0; publish(); return end
 	if n == 27 then S.MAPRNG = knob_pick(MAP_RNGS, value); publish(); return end
 	if n == 28 then S.INTVL = knob_pick(RING_INTVLS, value); publish(); return end
-	if n == 29 then                                                          -- HDG REF SEL: a click a step
-		if value > 0 then S.HDGREF = math.min(2, S.HDGREF + 1) end   -- right click: next, stops at G
+	if n == 29 then
+		if value > 0 then S.HDGREF = math.min(2, S.HDGREF + 1) end
 		publish(); return
 	end
-	if n == 30 then                                                          -- left click: back, stops at M
+	if n == 30 then
 		if value > 0 then S.HDGREF = math.max(0, S.HDGREF - 1) end
 		publish(); return
 	end
-	if value <= 0 then return end                                            -- act on the press
+	if value <= 0 then return end
 	if TOGGLE[n] then
 		local k = TOGGLE[n]; S[k] = 1 - S[k]
 	elseif CYCLE[n] then
 		local k, m = CYCLE[n][1], CYCLE[n][2]; S[k] = (S[k] + 1) % m
-	elseif n == 9 then                                                       -- DCLT
+	elseif n == 9 then
 		S.DATA, S.NVAD, S.ARPT, S.GRP, S.TAZ, S.SEC, S.BCN = 0, 0, 0, 0, 0, 0, 0
 	elseif n == 19 or n == 20 then S.NDREF  = math.max(0, math.min(2, S.NDREF  + ((n == 19) and 1 or -1)))
 	elseif n == 21 or n == 22 then S.SKEREF = math.max(0, math.min(2, S.SKEREF + ((n == 21) and 1 or -1)))
@@ -82,7 +81,6 @@ function SetCommand(command, value)
 	publish()
 end
 
--- flight plan on the formats
 local NM = 1852
 local A_MFD = 0.86
 local ND_REF, ND_K = 0.44, 1.16
@@ -235,7 +233,7 @@ local function nav_block(x, z, c, s, k, ry, extra)
 	local want = NAV_SHOW[S.NVAD] or {}
 	if S.ARPT == 1 then want.A = true end
 	local out_t, n = {}, 0
-	for _i, it in ipairs(extra or {}) do n = n + 1; out_t[n] = it end      -- ND CHART grid labels first
+	for _i, it in ipairs(extra or {}) do n = n + 1; out_t[n] = it end
 	for _i, it in ipairs(nav_list) do
 		if want[it.k] and n < 40 then
 			local dn, de = (it.x - x) / NM, (it.z - z) / NM
@@ -301,12 +299,12 @@ local function map_extras(pts, x, z, hdg, k, ry, pri)
 		local crs, turn = pnum("FPL_HOLD_CRS"), (pnum("FPL_HOLD_TURN") < 0) and -1 or 1
 		local R, L = pnum("FPL_HOLD_R") * k, pnum("FPL_HOLD_L") * k
 		if S.MAPRNG > 80 then R, L = 0.035, 0.14 end
-		local ux, uy = dirv(crs)                     -- inbound course
+		local ux, uy = dirv(crs)
 		local vx, vy = dirv(crs + 90 * turn)
-		local ex, ey = fx - L * ux, fy - L * uy      -- start of the inbound leg
+		local ex, ey = fx - L * ux, fy - L * uy
 		seg(ex, ey, fx, fy, 1)
 		seg(fx + 2 * R * vx, fy + 2 * R * vy, ex + 2 * R * vx, ey + 2 * R * vy, 1)
-		local function half(ox, oy, sg)              -- a half circle round (ox, oy), 4 pieces
+		local function half(ox, oy, sg)
 			local px, py
 			for i = 0, 4 do
 				local t = math.pi * i / 4
@@ -333,7 +331,7 @@ local function map_extras(pts, x, z, hdg, k, ry, pri)
 		local px, py = along(d)
 		if px and glass(px, py) then
 			for _i, q in ipairs({{0.007, 0}, {0, 0.007}, {-0.007, 0}, {0, -0.007}, {0.007, 0}}) do
-				seg(px, py, px + q[1], py + q[2], 1)          -- a small filled dot
+				seg(px, py, px + q[1], py + q[2], 1)
 			end
 			labels[#labels + 1] = string.format("G %.4f %.4f %s", px - 0.020 - 0.029 * #name, py + 0.005, name)
 		end
@@ -409,7 +407,6 @@ local function side_shows(pg)
 	return false
 end
 
--- ND CHART (page 13)
 local function geo_of(x, z)
 	if not lo_to_geo_coords then return nil end
 	local ok, g = pcall(lo_to_geo_coords, x, z)
@@ -434,8 +431,8 @@ local function xz_of(lat, lon, x, z)
 	end
 	return x, z
 end
-local GRID_TOP = 0.76                                -- top of the gridded area (units)
-local GRID_STEPS = {1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 300, 600}   -- minutes of arc
+local GRID_TOP = 0.76
+local GRID_STEPS = {1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 300, 600}
 local function grid_step(m)
 	for _i, v in ipairs(GRID_STEPS) do if v >= m then return v end end
 	return 600
@@ -451,10 +448,10 @@ local function chart_grid(cx, cz, k)
 	if grid_cache.key == key then return grid_cache.lines, grid_cache.labels end
 	local la0, lo0 = geo_of(cx, cz)
 	if not la0 then return " L 0", {} end
-	local hx, hy = 1.0 / k, 0.94 / k                       -- NM to the glass edges
+	local hx, hy = 1.0 / k, 0.94 / k
 	local cl = math.max(0.15, math.cos(math.rad(la0)))
-	local dlat, dlon = grid_step(hy * 2 / 5), grid_step(hx * 2 / 5 / cl)   -- about five lines each way
-	local function P(lat, lon)                                -- -> units east / north of the centre
+	local dlat, dlon = grid_step(hy * 2 / 5), grid_step(hx * 2 / 5 / cl)
+	local function P(lat, lon)
 		local gx = cx + (lat - la0) * 60 * NM
 		local gz = cz + (lon - lo0) * 60 * NM * cl
 		local x, z = xz_of(lat, lon, gx, gz)
@@ -475,9 +472,9 @@ local function chart_grid(cx, cz, k)
 			end
 		end
 	end
-	local ext_lat, ext_lon = hy * 1.4 / 60, hx * 1.4 / 60 / cl   -- degrees beyond the edges
+	local ext_lat, ext_lon = hy * 1.4 / 60, hx * 1.4 / 60 / cl
 	local m0, m1 = math.floor((la0 - ext_lat) * 60 / dlat) * dlat, math.ceil((la0 + ext_lat) * 60 / dlat) * dlat
-	for m = m0, m1, dlat do                                    -- parallels: 6 pieces (curved on a chart)
+	for m = m0, m1, dlat do
 		if math.abs(m) < 90 * 60 then
 			local pts = {}
 			for i = 0, 6 do
@@ -492,7 +489,7 @@ local function chart_grid(cx, cz, k)
 		end
 	end
 	local n0, n1 = math.floor((lo0 - ext_lon) * 60 / dlon) * dlon, math.ceil((lo0 + ext_lon) * 60 / dlon) * dlon
-	for m = n0, n1, dlon do                                    -- meridians: 2 pieces
+	for m = n0, n1, dlon do
 		local lon = ((m / 60 + 540) % 360) - 180
 		local pts = {}
 		for i = 0, 2 do
@@ -524,7 +521,7 @@ local function route_pts(pfx, x, z, c, s)
 	if act > 1 then pts.w[2] = at(act - 1) end
 	for i = 3, 10 do if act + i - 2 <= count then pts.w[i] = at(act + i - 2) end end
 	local from = {f = 0, r = 0, n = 0}
-	if pnum(pfx .. "FROM_ON") > 0.5 then                             -- DIRECT TO / hold: from there
+	if pnum(pfx .. "FROM_ON") > 0.5 then
 		local dn, de = (pnum(pfx .. "FROM_X") - x) / NM, (pnum(pfx .. "FROM_Z") - z) / NM
 		from = {f = dn * c + de * s, r = -dn * s + de * c, n = 0}
 	elseif pts.w[2] then from = pts.w[2] end
@@ -543,7 +540,7 @@ local function route_pts(pfx, x, z, c, s)
 		pts.pi = {f = dn * c + de * s, r = -dn * s + de * c, uf = un * c + ue * s, ur = -un * s + ue * c,
 		          run = pnum("AD_RUN")}
 	end
-	pts.l[1] = {from, pts.w[1]}                                       -- the active leg
+	pts.l[1] = {from, pts.w[1]}
 	local prev = pts.w[1]
 	for j = 2, 9 do
 		local w = pts.w[j + 1]
@@ -565,7 +562,6 @@ local function route()
 		if pnum("FPL_MOD") > 0.5 then mod = route_pts("FPL_MOD_", x, z, c, s) end
 	end
 	if act then
-		-- active waypoint readout
 		local w = pts.w[1]
 		local name = get_param_handle("FPL_WPT_" .. act .. "_NAME"):get()
 		if type(name) ~= "string" or name == "" then name = "WPT" .. act end
@@ -593,12 +589,12 @@ local function route()
 		local step = ({[5] = 1, [10] = 2, [20] = 5, [40] = 10, [80] = 20, [160] = 40, [320] = 80})[S.MAPRNG] or S.MAPRNG / 4
 		for k = 1, 5 do out("PPI" .. SFX .. "_RL" .. k, k * step) end
 	end
-	project("SKP" .. SFX, pts, 0.17 / (S.INTVL / 6076.12), S.SKEREF - 1, S.PPIPLN == 1)   -- PPI SKE rings
+	project("SKP" .. SFX, pts, 0.17 / (S.INTVL / 6076.12), S.SKEREF - 1, S.PPIPLN == 1)
 	do
 		local q = (MFCP_N == 2) and "SKER_CARP_" or "SKE_CARP_"
 		local on = x and hdg and pnum("AD_ON") > 0.5
 		if on then
-			local k = 0.17 / S.INTVL * 3.28084           -- units per metre
+			local k = 0.17 / S.INTVL * 3.28084
 			local dn, de = pnum("AD_CARP_X") - x, pnum("AD_CARP_Z") - z
 			local c, s = math.cos(hdg), math.sin(hdg)
 			local px, py = (-dn * s + de * c) * k, (dn * c + de * s) * k
@@ -618,7 +614,7 @@ local function route()
 	local chart = (not map_on) and side_shows(13) and x ~= nil and hdg ~= nil
 	local nd_blk, nd_names, navs, grid = nil, nil, " # 0", ""
 	local drops = ""
-	local ex_labels, ex_segs                        -- map_extras(): the ND MAP only
+	local ex_labels, ex_segs
 	if chart then
 		local snap = S.MAPRNG * 0.25 * NM
 		local cx, cz = math.floor(x / snap + 0.5) * snap, math.floor(z / snap + 0.5) * snap
@@ -660,10 +656,10 @@ local function route()
 		local gs = math.sqrt(vn * vn + ve * ve)
 		if gs > 15 then
 			local roll = sensor("getRoll") or 0
-			local w = 9.81 * math.tan(math.max(-1.2, math.min(1.2, roll))) / gs   -- rad/s, + right
-			local ang = atan2(ve, vn) - hdg                                      -- track off the heading
+			local w = 9.81 * math.tan(math.max(-1.2, math.min(1.2, roll))) / gs
+			local ang = atan2(ve, vn) - hdg
 			local px, py, P = 0, 0, {}
-			for _t = 1, 12 do                                                    -- 12 x 5 s
+			for _t = 1, 12 do
 				px, py = px + gs * 5 * math.sin(ang), py + gs * 5 * math.cos(ang)
 				ang = ang + w * 5
 				P[#P + 1] = string.format("%.4f %.4f", px / NM * map_k, py / NM * map_k)
@@ -706,7 +702,7 @@ local function route()
 			local vs = (sensor("getVerticalVelocity") or 0) * 196.85
 			local dalt = pnum("ALT_SEL") - (sensor("getBarometricAltitude") or 0) * 3.28084
 			if gs > 60 and math.abs(vs) > 200 and dalt * vs > 0 and math.abs(dalt) > 200 then
-				local R = dalt / vs * gs / 60                                        -- NM
+				local R = dalt / vs * gs / 60
 				local trk = atan2(ve, vn) - hdg
 				if R * map_k < 1.8 then
 					local pf, pr

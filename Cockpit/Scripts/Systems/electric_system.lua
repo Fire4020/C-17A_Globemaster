@@ -1,4 +1,3 @@
--- Battery / APU switches
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "Systems/param_registry.lua")
 
@@ -7,14 +6,12 @@ local dev = GetSelf()
 local update_time_step = 0.05
 make_default_activity(update_time_step)
 
--- switches (written here, read by the DLL)
 local sw_battery    = get_param_handle("SW_BATTERY")
 local sw_apu_master = get_param_handle("SW_APU_MASTER")
 local sw_apu_start  = get_param_handle("SW_APU_START")
 local sw_apu_reset  = get_param_handle("SW_APU_RESET")
 local sw_apu_gen    = get_param_handle("SW_APU_GEN")
 local p_ac_power    = get_param_handle("AC_POWER")
--- outputs (written by the DLL, or by the fallback below)
 local efm_active  = get_param_handle("EFM_ACTIVE")
 local p_apu_rpm   = get_param_handle("APU_RPM")
 local p_apu_light = get_param_handle("APU_RUN_LIGHT")
@@ -22,15 +19,15 @@ local p_battery   = get_param_handle("BATTERY_ON")
 local p_apu_avail  = get_param_handle("APU_AVAIL_LT")
 local apu_avail_t  = 0
 local p_apu_in_use = get_param_handle("APU_IN_USE")
-local p_emer_inuse = get_param_handle("EMER_PWR_IN_USE")   -- EMER PWR IN USE light (arg 920)
+local p_emer_inuse = get_param_handle("EMER_PWR_IN_USE")
 local p_xfer_pwr   = get_param_handle("XFER_BUS_POWER")
 local p_sw_xfer    = get_param_handle("SW_XFER_BUSES")
-local p_xfer_off   = get_param_handle("DC_XFER_BUS_OFF")   -- DC XFER BUS OFF light (arg 921)
-local p_batt_off   = get_param_handle("BATT_BUS_OFF")      -- BATT BUS OFF light (arg 922)
+local p_xfer_off   = get_param_handle("DC_XFER_BUS_OFF")
+local p_batt_off   = get_param_handle("BATT_BUS_OFF")
 local p_start_pos  = get_param_handle("APU_START_CTRL_POS")
 local p_pwr_pos    = get_param_handle("APU_PWR_SW_POS")
 
-local bus_tie_in = {true, true, true, true}     -- IN (normal) on every start
+local bus_tie_in = {true, true, true, true}
 local p_tie_pos, p_tie_flow, p_tie_dis = {}, {}, {}
 for n = 1, 4 do
 	p_tie_pos[n]  = get_param_handle("BUS_TIE_" .. n .. "_POS")
@@ -50,7 +47,7 @@ local p_gen_bus  = {get_param_handle("GEN_BUS_1_PWR"),   get_param_handle("GEN_B
 local p_left_ac  = get_param_handle("LEFT_AC_BUS")
 
 local gen_sw   = {false, false, false, false}
-local dc_tie_in = {true, true}                 -- L, R
+local dc_tie_in = {true, true}
 local p_sw_gen = {}
 for n = 1, 4 do p_sw_gen[n] = get_param_handle("SW_GEN_" .. n) end
 local p_gen_online = {}
@@ -60,25 +57,25 @@ local p_gen_active  = get_param_handle("ELEC_GEN_ACTIVE")
 local p_right_ac    = get_param_handle("RIGHT_AC_BUS")
 local p_left_dc     = get_param_handle("LEFT_DC_BUS")
 local p_right_dc    = get_param_handle("RIGHT_DC_BUS")
-local p_ac_xtie     = get_param_handle("AC_XTIE_TIED")      -- arg 962
-local p_dc_xtie     = get_param_handle("DC_XTIE_TIED")      -- arg 963
+local p_ac_xtie     = get_param_handle("AC_XTIE_TIED")
+local p_dc_xtie     = get_param_handle("DC_XTIE_TIED")
 local p_dc_tie_pos  = {get_param_handle("DC_TIE_L_POS"), get_param_handle("DC_TIE_R_POS")}
-local p_dc_tie_flow = {get_param_handle("DC_TIE_L_FLOW"), get_param_handle("DC_TIE_R_FLOW")}   -- args 951 / 960
+local p_dc_tie_flow = {get_param_handle("DC_TIE_L_FLOW"), get_param_handle("DC_TIE_R_FLOW")}
 local p_gen_flow, p_gen_off = {}, {}
 for n = 1, 4 do p_gen_flow[n] = get_param_handle("GEN_FLOW_" .. n); p_gen_off[n] = get_param_handle("GEN_OFF_" .. n) end
-local CMD_GEN = {}                                         -- Button_14..17 -> generator 1-4
+local CMD_GEN = {}
 for n = 1, 4 do CMD_GEN[device_commands["Button_" .. (13 + n)]] = n end
 local CMD_DC_TIE = {[device_commands.Button_18] = 1, [device_commands.Button_19] = 2}
 local xfer_norm = false
 local emerg_mode     = 0
 local dc_xtie_mode   = 0
-local emer_latched   = false      -- emergency relay closed by AUTO
+local emer_latched   = false
 local emer_energized = false
 local EMERG_SWITCH_IN_COCKPIT = false
 
 local battery_on, apu_master = false, false
 local start_ctrl = -1
-local pwr_reset  = false                        -- APU power switch held in RESET
+local pwr_reset  = false
 local sync_switches = false
 
 local RUN_DELAY  = 2.0
@@ -86,14 +83,14 @@ local START_HOLD = 3.0
 local clock      = 0
 local run_since  = 0
 local start_ok   = false
-local start_at   = 0          -- when START was pressed
+local start_at   = 0
 
 local p_dc_power    = get_param_handle("DC_POWER")
 local p_ro_power    = get_param_handle("APU_READOUT_POWER")
 local p_ro_rpm      = get_param_handle("APU_RPM_READOUT")
 local p_ro_egt      = get_param_handle("APU_EGT_READOUT")
 local AMBIENT_C     = 15
-local EGT_RUN       = 470       -- EGT at 100 % with no load
+local EGT_RUN       = 470
 local EGT_START_PK  = 280
 local egt, last_rpm = AMBIENT_C, 0
 
@@ -122,7 +119,7 @@ local p_fuel_alive = get_param_handle("FUEL_SYS_ALIVE")
 local function update_pumps()
 	local lamp = p_battery:get() > 0.5 or p_dc_power:get() > 0.5
 	for t = 1, 4 do
-		local empty = p_fuel_alive:get() > 0.5 and p_pump_tank[t]:get() < 5      -- nothing to pump
+		local empty = p_fuel_alive:get() > 0.5 and p_pump_tank[t]:get() < 5
 		for s = 1, 2 do
 			local powered = p_pump_bus[PUMP_BUS[t][s]]:get() > 0.5
 			local run = pump[t][s] and powered and not empty
@@ -174,11 +171,11 @@ local function update_apu_readout(dt)
 	local target = AMBIENT_C
 	if rpm > 3 then
 		target = AMBIENT_C + EGT_RUN * rpm / 100
-		if not running and rpm > last_rpm then          -- starting: hot light-off hump
+		if not running and rpm > last_rpm then
 			target = target + EGT_START_PK * math.sin(math.pi * math.min(rpm, 95) / 95)
 		end
 	end
-	local tau = (target > egt) and 2.5 or 20            -- heats fast, cools slowly
+	local tau = (target > egt) and 2.5 or 20
 	egt = egt + (target - egt) * math.min(1, dt / tau)
 	last_rpm = rpm
 	local powered = p_battery:get() > 0.5 or p_dc_power:get() > 0.5
@@ -186,7 +183,6 @@ local function update_apu_readout(dt)
 	p_ro_rpm:set(math.floor(rpm + 0.5))
 	p_ro_egt:set(math.floor(egt + 0.5))
 end
--- fallback state
 local apu_rpm, apu_starting = 0.0, false
 
 dev:listen_command(device_commands.Button_1)
@@ -195,16 +191,16 @@ dev:listen_command(device_commands.Button_3)
 dev:listen_command(device_commands.Button_4)
 dev:listen_command(device_commands.Button_5)
 dev:listen_command(device_commands.Button_6)
-dev:listen_command(device_commands.Button_11)   -- XFER BUSES switch
-dev:listen_command(device_commands.Button_28)   -- EMERG PWR switch (OFF / AUTO / ON)
-dev:listen_command(device_commands.Button_29)   -- DC X TIE switch (OFF / AUTO / TIE)
-dev:listen_command(device_commands.Button_12)   -- BUS TIE 1 (push on / push off)
-dev:listen_command(device_commands.Button_13)   -- BUS TIE 2
+dev:listen_command(device_commands.Button_11)
+dev:listen_command(device_commands.Button_28)
+dev:listen_command(device_commands.Button_29)
+dev:listen_command(device_commands.Button_12)
+dev:listen_command(device_commands.Button_13)
 dev:listen_command(device_commands.Button_30)
 dev:listen_command(device_commands.Button_31)
-dev:listen_command(device_commands.Button_32)   -- BUS TIE 4
-for i = 20, 27 do dev:listen_command(device_commands["Button_" .. i]) end   -- tank boost pumps
-for i = 14, 19 do dev:listen_command(device_commands["Button_" .. i]) end   -- GEN 1-4, DC TIE L / R
+dev:listen_command(device_commands.Button_32)
+for i = 20, 27 do dev:listen_command(device_commands["Button_" .. i]) end
+for i = 14, 19 do dev:listen_command(device_commands["Button_" .. i]) end
 
 local DEBUG = false
 local function note(s) if DEBUG then pcall(print_message_to_user, s) end end
@@ -235,21 +231,21 @@ function post_initialize()
 	apu_master = hot
 	start_ctrl = hot and 0 or -1
 	xfer_norm  = hot
-	emerg_mode, dc_xtie_mode = 0, 0            -- EMERG PWR AUTO, DC X TIE AUTO
+	emerg_mode, dc_xtie_mode = 0, 0
 	emer_latched   = false
 	emer_energized = hot
 	for t = 1, 4 do pump[t] = {hot, hot} end
-	gen_sw    = {hot, hot, hot, hot}           -- generators: OFF (out) cold, ON (in) hot
-	dc_tie_in = {true, true}                   -- DC TIE L / R: IN (normal)
-	bus_tie_in = {true, true, true, true}      -- BUS TIE 1 - 4: IN (normal)
-	ext_sw = false                             -- EXT PWR: OFF
+	gen_sw    = {hot, hot, hot, hot}
+	dc_tie_in = {true, true}
+	bus_tie_in = {true, true, true, true}
+	ext_sw = false
 	pwr_reset = false
 	sync_switches = true
 	push_switches()
 end
 
 function SetCommand(command, value)
-	if command == device_commands.Button_1 then        -- battery switch
+	if command == device_commands.Button_1 then
 		battery_on = value > 0.5
 	elseif command == device_commands.Button_2 then
 		apu_master = value > 0.5
@@ -259,10 +255,10 @@ function SetCommand(command, value)
 			apu_master = false
 			pwr_reset = true
 		else
-			pwr_reset = false                          -- springs back to OFF
+			pwr_reset = false
 		end
 	elseif command == device_commands.Button_12 or command == device_commands.Button_13 then
-		if value > 0.5 then                            -- each press toggles IN / OUT
+		if value > 0.5 then
 			local n = (command == device_commands.Button_12) and 1 or 2
 			bus_tie_in[n] = not bus_tie_in[n]
 		end
@@ -284,29 +280,29 @@ function SetCommand(command, value)
 	elseif command == device_commands.Button_28 then
 		emerg_mode = (value < -0.5) and -1 or ((value > 0.5) and 1 or 0)
 		if emerg_mode < 0 then emer_latched = false end
-	elseif command == device_commands.Button_29 then   -- DC X TIE switch: -1 OFF, 0 AUTO, 1 TIE
+	elseif command == device_commands.Button_29 then
 		dc_xtie_mode = (value < -0.5) and -1 or ((value > 0.5) and 1 or 0)
-	elseif command == device_commands.Button_3 then    -- APU start button (press)
+	elseif command == device_commands.Button_3 then
 		if value > 0.5 then
-			sw_apu_start:set(1)                        -- DLL clears it when taken
+			sw_apu_start:set(1)
 			if battery_on and apu_enabled() then apu_starting = true end
 		end
 	elseif command == device_commands.Button_6 then
 		local was = start_ctrl
 		start_ctrl = (value < -0.5) and -1 or 0
-		if was < 0 and start_ctrl == 0 then run_since = clock end   -- OFF -> RUN: start the RUN timer
+		if was < 0 and start_ctrl == 0 then run_since = clock end
 	elseif command == device_commands.Button_5 then
-		if value > 0.5 then                            -- START pressed
+		if value > 0.5 then
 			start_ok = (start_ctrl == 0) and (clock - run_since >= RUN_DELAY)
 			start_at = clock
 			start_ctrl = 1
 		else
 			if start_ctrl > 0 and start_ok and (clock - start_at >= START_HOLD) then
 				start_ctrl = 0
-				push_switches()                        -- master must be 1 before the start pulse
-				sw_apu_start:set(1)                    -- DLL clears it when taken
+				push_switches()
+				sw_apu_start:set(1)
 				if battery_on then apu_starting = true end
-				flash_t = 0                            -- HIGH / HOT lamps: start self-test flash
+				flash_t = 0
 			end
 			start_ctrl = 0
 			start_ok = false
@@ -317,9 +313,8 @@ function SetCommand(command, value)
 		pwr_reset and "RESET" or (apu_master and "ON" or "OFF")))
 end
 
--- bus model
 local p_batt_charge  = get_param_handle("BATTERY_CHARGE")
-local BUS = {}                    -- BUS_* cockpit params, written below
+local BUS = {}
 local function bus_param(name) BUS[name] = BUS[name] or get_param_handle(name); return BUS[name] end
 local p_emerg_mode   = get_param_handle("EMERG_PWR_MODE")
 local p_dcx_mode     = get_param_handle("DC_XTIE_MODE")
@@ -327,7 +322,7 @@ local p_dcx_mode     = get_param_handle("DC_XTIE_MODE")
 local function compute_buses()
 	local efm = efm_active:get() > 0.5
 	local batt_ok = (not efm) or p_batt_charge:get() > 0.001
-	local batt_sw = battery_on and batt_ok                 -- battery switch ON, battery not flat
+	local batt_sw = battery_on and batt_ok
 	local g, n_eng, only = {}, 0, 0
 	for n = 1, 4 do
 		g[n] = efm and p_gen_online[n]:get() > 0.5
@@ -337,14 +332,13 @@ local function compute_buses()
 	local ext = ext_sw and ext_available()
 	local bt = {bus_tie_in[1], bus_tie_in[2], bus_tie_in[3], bus_tie_in[4]}
 
-	-- AC generator buses
 	local left_src  = apu_gen or (g[1] and bt[1]) or (g[2] and bt[2])
 	local right_src = ext or (g[3] and bt[3]) or (g[4] and bt[4])
 	local ac_tied   = (left_src or right_src) and (left_src ~= right_src)
 	local tie = {left_src or (ac_tied and right_src), right_src or (ac_tied and left_src)}
 	local gb = {}
 	for n = 1, 4 do gb[n] = g[n] or (bt[n] and tie[n <= 2 and 1 or 2]) end
-	if n_eng == 1 and not apu_gen and not ext then         -- Fig 1-67, first preference
+	if n_eng == 1 and not apu_gen and not ext then
 		local pref = ({{1, 2}, {2, 3}, {2, 3}, {2, 4}})[only]
 		gb = {false, false, false, false}
 		for _, b in ipairs(pref) do gb[b] = true end
@@ -369,7 +363,6 @@ local function compute_buses()
 	local av_dc = {false, dc[2], dc[3], false}
 	local batt_bus = any_dc or batt_sw
 
-	-- emergency buses and the emergency relay
 	local dc_emer_norm = dc[1] or dc[2] or dc[3] or dc[4]
 	local ac_emer_norm = gb[2] or gb[3]
 	if emerg_mode < 0 then emer_latched = false
@@ -377,7 +370,7 @@ local function compute_buses()
 		emer_latched = true
 	end
 	local relay = batt_sw and (emerg_mode == 1 or (emerg_mode == 0 and emer_latched))
-	if not EMERG_SWITCH_IN_COCKPIT and emerg_mode == 0 then        -- see EMERG_SWITCH_IN_COCKPIT
+	if not EMERG_SWITCH_IN_COCKPIT and emerg_mode == 0 then
 		relay = batt_sw and not (dc_emer_norm and ac_emer_norm)
 	end
 	local dc_emer = relay or (not relay and dc_emer_norm)
@@ -415,7 +408,7 @@ local function update_apu_lights()
 	p_xfer_off:set((lamp and not B.dc_xfer) and 1 or 0)
 	for n = 1, 4 do
 		p_gen_flow[n]:set((lamp and gen_sw[n]) and 1 or 0)
-		p_gen_off[n]:set((lamp and gen_sw[n] and not B.g[n]) and 1 or 0)   -- ON but not on line
+		p_gen_off[n]:set((lamp and gen_sw[n] and not B.g[n]) and 1 or 0)
 	end
 	for n = 1, 4 do
 		local closed = bus_tie_in[n]
@@ -428,7 +421,6 @@ local function update_apu_lights()
 	end
 	p_ext_avail:set(ext_available() and 1 or 0)
 	p_ext_in_use:set(B.ext and 1 or 0)
-	-- side summaries other scripts use
 	p_left_ac:set((B.gb[1] or B.gb[2]) and 1 or 0)
 	p_right_ac:set((B.gb[3] or B.gb[4]) and 1 or 0)
 	p_left_dc:set((B.dc[1] or B.dc[2]) and 1 or 0)
@@ -468,13 +460,12 @@ function update()
 		ext_snap = false
 		dev:performClickableAction(CMD_EXT, ext_sw and 1 or 0, false)
 	end
-	if efm_active:get() > 0.5 then                     -- the DLL does the systems work
+	if efm_active:get() > 0.5 then
 		update_apu_lights()
 		return
 	end
 
-	-- fallback (stock flight model): simple battery + APU
-	sw_apu_start:set(0)                                -- start pulse already taken above
+	sw_apu_start:set(0)
 	if not apu_enabled() then apu_starting = false end
 	if apu_starting and apu_enabled() and battery_on then
 		apu_rpm = math.min(100.0, apu_rpm + 4.0 * update_time_step * 10)

@@ -1,4 +1,3 @@
--- Engine start switches + APU bleed air (device ENGINE_CONTROLS)
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
@@ -7,12 +6,12 @@ local DT  = 0.1
 make_default_activity(DT)
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
-local VALVE_TIME = 1.5     -- s for the bleed valve to travel
+local VALVE_TIME = 1.5
 
 local P = get_param_handle
 local CMD_START = {}
 for n = 1, 4 do
-	CMD_START[device_commands["Button_" .. (33 + n)]] = n          -- Button_34..37
+	CMD_START[device_commands["Button_" .. (33 + n)]] = n
 	dev:listen_command(device_commands["Button_" .. (33 + n)])
 end
 local CMD_BLEED = device_commands.Button_38
@@ -39,7 +38,6 @@ local p_active = P("ENGINE_CONTROLS_ACTIVE")
 local p_batt, p_dc, p_apu_rpm = P("BATTERY_ON"), P("DC_POWER"), P("APU_RPM")
 local function solenoid_power() return p_batt:get() > 0.5 or p_dc:get() > 0.5 end
 
--- engine oil + fuel used
 local KG_TO_LB = 2.204623
 local OIL_AMBIENT_C = 15
 local OIL_QTY_FULL  = 20
@@ -84,7 +82,7 @@ end
 local RATING = {1.62, 1.55, 1.47, 1.35, 1.47}
 local CMD_EPR_KNOB = device_commands.Button_121
 dev:listen_command(CMD_EPR_KNOB)
-local MAN_MIN, MAN_MAX, MAN_STEP = 0.90, 1.80, 0.01   -- EPR tape range 0.9-1.8
+local MAN_MIN, MAN_MAX, MAN_STEP = 0.90, 1.80, 0.01
 local p_rtg_show = P("EPR_RTG_LINE_SHOW")
 local p_rev_state = {P("REV_STATE_1"), P("REV_STATE_2"), P("REV_STATE_3"), P("REV_STATE_4")}
 local p_rev_dis = {P("REV_DISAG_1"), P("REV_DISAG_2"), P("REV_DISAG_3"), P("REV_DISAG_4")}
@@ -94,7 +92,7 @@ local p_rating_frac = P("ENG_RATING_FRAC")
 local function frac_of_epr(epr) return math.min(1, math.max(0, (epr - 1.02) / 0.60)) ^ (1 / 1.4) end
 local MAX_ENV_FT, MAX_ENV_MACH = 17000, 0.45
 local LIMIT_PER_MACH, LIMIT_PER_DEGC = 0.08, 0.004
-local p_oat, p_oat_man = P("TOLD_OAT"), P("TOLD_IN_OAT_MAN")       -- the EFM's outside air temperature (degC)
+local p_oat, p_oat_man = P("TOLD_OAT"), P("TOLD_IN_OAT_MAN")
 local function air()
 	local mach, alt_ft = 0, 0
 	pcall(function()
@@ -116,7 +114,7 @@ local function limit_of(mode)
 	return math.max(1.10, lim), mode
 end
 local MAX_TIME_S = 300
-local MAX_OVER_S = 900      -- then counts up (OVER) to 15 minutes
+local MAX_OVER_S = 900
 local max_left = MAX_TIME_S
 local p_max_act, p_max_out, p_max_min, p_max_sec = P("MAX_TIME_ACT"), P("MAX_TIME_OUT"), P("MAX_TIME_MIN"), P("MAX_TIME_SEC")
 local p_max_show = P("MAX_TIME_SHOW")
@@ -178,7 +176,6 @@ local function update_oil()
 		p_oil_abn[n]:set((qty < 4 or oil_t[n] > 177) and 1 or 0)
 		p_rpm_abn[n]:set((dmg >= 0.2 and n2 > 50) and 1 or 0)
 		p_stab[n]:set((dmg >= 0.4 and n2 > 50) and 1 or 0)
-		-- engine page
 		local n1 = math.max(0, p_n1[n]:get())
 		local running = n2 > 50
 		local starting = n2 > 1 and not running
@@ -204,12 +201,12 @@ local function update_oil()
 		end
 		local pph = math.floor(math.max(0, p_ff[n]:get()) * KG_TO_LB / 10 + 0.5) * 10
 		p_ffpph[n]:set(pph)
-		p_ffk[n]:set(math.floor(pph / 1000))      -- MFD: thousands (big digits)
-		p_ffr[n]:set(pph % 1000)                  --      last three digits (small)
-		fused[n] = fused[n] + math.max(0, p_ff[n]:get()) / 3600 * DT * KG_TO_LB   -- ENG_FF in kg/h
+		p_ffk[n]:set(math.floor(pph / 1000))
+		p_ffr[n]:set(pph % 1000)
+		fused[n] = fused[n] + math.max(0, p_ff[n]:get()) / 3600 * DT * KG_TO_LB
 		p_fused[n]:set(math.floor(fused[n] + 0.5))
 	end
-	do                                               -- the NORMAL format's MAX EGT and timer
+	do
 		EX.max:set(hot); EX.max_st:set(hot_st)
 		local st, m, sec = EX.timer(hot_t)
 		EX.t_st:set(st); EX.t_min:set(m); EX.t_sec:set(sec)
@@ -232,7 +229,6 @@ local function update_oil()
 		end
 		EX.n1_show:set(n1 and 1 or 0)
 	end
-	-- MAX thrust time
 	local above_int = false
 	local int_now = limit_of(2)
 	for k = 1, 4 do if p_epr_now[k]:get() > int_now + 0.005 then above_int = true end end
@@ -249,11 +245,9 @@ local function update_oil()
 end
 
 local bleed_on = false
-local valve_t  = 0         -- time left in valve travel
+local valve_t  = 0
 local valve_open = false
-                           -- position at the end of its travel (SW_APU_BLEED follows this)
 
--- ENGINE IGNITION selector (TO 1C-17A-1 para 1-115): A / OFF / B / A & B
 local IGN_ARG = {0, 0.35, 0.65, 1}
 local IGN_OFF = 2
 local ign     = IGN_OFF
@@ -275,19 +269,19 @@ function SetCommand(command, value)
 	end
 	local n = CMD_START[command]
 	if n then
-		if value > 0 then                                  -- press (release ignored)
+		if value > 0 then
 			if engaged[n] then
 				engaged[n] = false
 				p_start[n]:set(-1)
 			elseif solenoid_power() and ign ~= IGN_OFF and p_n2_start[n]:get() < POP_OUT_N2 then
-				engaged[n] = true                          -- push in: held by the solenoid
+				engaged[n] = true
 				p_start[n]:set(1)
 			end
 			p_sw_out[n]:set(engaged[n] and 1 or 0)
 		end
-	elseif command == CMD_ESD_KNOB then                  -- the click animates the arg; follow it
+	elseif command == CMD_ESD_KNOB then
 		esd_knob = math.max(-1, math.min(1, math.floor(value + 0.5)))
-	elseif command == CMD_EPR_KNOB then                  -- EPR RTG knob: only in MAN
+	elseif command == CMD_EPR_KNOB then
 		if esd_mode == 5 and value ~= 0 then
 			local v = RATING[5] + (value > 0 and MAN_STEP or -MAN_STEP)
 			RATING[5] = math.max(MAN_MIN, math.min(MAN_MAX, math.floor(v * 100 + 0.5) / 100))
@@ -359,14 +353,13 @@ function update()
 	local lamp = p_batt:get() > 0.5 or p_dc:get() > 0.5
 	if valve_t > 0 then
 		valve_t = math.max(0, valve_t - DT)
-		if valve_t == 0 then valve_open = bleed_on end   -- valve has arrived
+		if valve_t == 0 then valve_open = bleed_on end
 	end
-	p_bleed_sw:set(valve_open and 1 or 0)               -- the EFM gets air only once it's open
-	local flowing = bleed_on and valve_t == 0   -- valve open: follows the switch only
-	local disag   = valve_t > 0                 -- only while the valve is travelling
+	p_bleed_sw:set(valve_open and 1 or 0)
+	local flowing = bleed_on and valve_t == 0
+	local disag   = valve_t > 0
 	p_flow:set((lamp and flowing) and 1 or 0)
 	p_disag:set((lamp and disag) and 1 or 0)
-	-- THRST REV DISAG
 	for n = 1, 4 do
 		local st = p_rev_state[n]:get()
 		local off = (rev_cmd and st < 1.5) or ((not rev_cmd) and st > 0.5)
@@ -378,8 +371,8 @@ function update()
 		if engaged[n] and (p_n2_start[n]:get() >= POP_OUT_N2 or not solenoid_power()) then
 			engaged[n] = false
 			p_sw_out[n]:set(0)
-			if not solenoid_power() then p_start[n]:set(-1) end   -- start valve loses power too
-		elseif engaged[n] and ign == IGN_OFF then              -- ignition OFF: solenoids disarmed
+			if not solenoid_power() then p_start[n]:set(-1) end
+		elseif engaged[n] and ign == IGN_OFF then
 			engaged[n] = false
 			p_sw_out[n]:set(0)
 			p_start[n]:set(-1)

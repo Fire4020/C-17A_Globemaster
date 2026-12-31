@@ -1,4 +1,3 @@
--- MFD device (one per MFD): power knob + page selection from the bezel buttons, brightness
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
@@ -9,7 +8,6 @@ make_default_activity(DT)
 local P = get_param_handle
 local KG_TO_LB = 2.204623
 
--- page selection
 local N    = MFD_N or 1
 local BASE = 100 + 6 * (N - 1)
 local function btn(k) return device_commands["Button_" .. (BASE + k)] end
@@ -18,7 +16,7 @@ local DEFAULT_PAGE = ({[1] = 4, [2] = 2, [3] = 3, [4] = 8})[N] or 1
 local SIDE = (N <= 2) and 1 or 2
 for c in pairs(CMD) do dev:listen_command(c) end
 local page = 1
-local last_nd = 5                -- ND formats: 5 COMPASS, 6 MAP, 13 CHART
+local last_nd = 5
 local last_ppi = 7
 local p_page = P("MFD_" .. N .. "_PAGE")
 local p_tcas_ta = P("TCAS_TA")
@@ -26,7 +24,7 @@ local p_tcas_ta = P("TCAS_TA")
 MFD_TEST_ON_BATTERY = false
 local CMD_KNOB = btn(5)
 dev:listen_command(CMD_KNOB)
-local knob = -1                 -- -1 OFF, 0 NIGHT, 1 DAY
+local knob = -1
 local knob_synced = false
 local p_pwr, p_brt = P("MFD_" .. N .. "_POWER"), P("MFD_" .. N .. "_BRT")
 local p_knob = P("MFD_" .. N .. "_KNOB")
@@ -44,29 +42,29 @@ for k = 0, 3 do
 end
 local held = {[0] = false, false, false, false}
 local level = {[0] = 1.0, [1] = 1.0}
-local bkg = 1.0                         -- BKGND level 0..1
-local RATE = 0.5                        -- per second while a rocker is held
-local NIGHT_BASE = 0.35                 -- NIGHT range: at most 35 % of DAY
-local LN_DIM = math.log(1 - 21 / 255)       -- one dark layer (materials.lua mfd_dim)
-local function steps(b)                 -- brightness 0..1 -> dark layers 0..20
+local bkg = 1.0
+local RATE = 0.5
+local NIGHT_BASE = 0.35
+local LN_DIM = math.log(1 - 21 / 255)
+local function steps(b)
 	if b <= 0.0 then return 20 end
 	return math.max(0, math.min(20, math.floor(math.log(b) / LN_DIM + 0.5)))
 end
 
 function SetCommand(command, value)
 	if ROCK[command] then held[ROCK[command]] = value > 0; return end
-	if command == CMD_KNOB then                    -- the click animates the arg; follow it
+	if command == CMD_KNOB then
 		knob = math.max(-1, math.min(1, math.floor(value + 0.5)))
 		return
 	end
 	local b = CMD[command]
-	if not b or value <= 0 then return end          -- act on press only
+	if not b or value <= 0 then return end
 	if b == "ENG" then page = (page >= 1 and page <= 2) and page + 1 or 1
 	elseif b == "ND" then
 		if page == 5 then page = 6 elseif page == 6 then page = 13 elseif page == 13 then page = 5
 		else page = last_nd end
 		last_nd = page
-	elseif b == "PPI" then                          -- recalls the last PPI format, then cycles
+	elseif b == "PPI" then
 		if page == 11 then page = 7 elseif page == 7 then page = 10 elseif page == 10 then page = 11
 		elseif p_tcas_ta:get() > 0.5 then page = 11
 		else page = last_ppi end
@@ -76,10 +74,9 @@ function SetCommand(command, value)
 	p_page:set(page)
 end
 
--- data
 local EPR_LIMIT, EPR_RATING = 1.47, 1.47
 local function epr_of_n1(n1)
-	if n1 < 25 then return 1.0 + 0.02 * math.max(0, n1) / 25 end   -- 1.00 stopped, 1.02 at idle
+	if n1 < 25 then return 1.0 + 0.02 * math.max(0, n1) / 25 end
 	local f = math.max(0, math.min(1, (n1 - 25) / 75))
 	return 1.02 + 0.60 * f ^ 1.4
 end
@@ -132,7 +129,7 @@ local function update_pfd()
 	local a = math.floor(alt / 500)
 	p_alt_frac:set(alt / 500 - a)
 	for k = -4, 4 do p_alt_l[k]:set((a + k) * 500) end
-	local r = math.floor(alt / 20 + 0.5) * 20                    -- last two digits in 20 ft steps
+	local r = math.floor(alt / 20 + 0.5) * 20
 	p_alt_hund:set(math.floor(r / 100))
 	p_alt_tens:set(r % 100)
 end
@@ -150,10 +147,10 @@ function post_initialize()
 end
 
 function update()
-	do  -- trim scales (CFG page)
+	do
 		local function cl(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 		p_trims[1]:set(cl(p_trim_in[1]:get() * 2 / 1.29, -1, 1))
-		p_trims[2]:set(cl(p_trim_in[2]:get() * 15, -5, 15))              -- deg NU
+		p_trims[2]:set(cl(p_trim_in[2]:get() * 15, -5, 15))
 		p_trims[3]:set(cl(p_trim_in[3]:get() * 2, -1, 1))
 	end
 	if not knob_synced then
@@ -164,7 +161,6 @@ function update()
 	if MFD_TEST_ON_BATTERY then bus = bus or p_batt:get() > 0.5 or p_dc:get() > 0.5 end
 	p_pwr:set((bus and knob >= 0) and 1 or 0)
 	p_knob:set(knob)
-	-- brightness: the rockers move the level while held
 	local m = (knob >= 1) and 1 or 0
 	if held[0] then level[m] = math.min(1, level[m] + RATE * DT) end
 	if held[1] then level[m] = math.max(0.05, level[m] - RATE * DT) end
@@ -178,7 +174,6 @@ function update()
 
 	update_pfd()
 
-	-- EPR page
 	local ff_tot, any = 0, false
 	for n = 1, 4 do
 		local turning = p_n2[n]:get() > RPM_SHOWN
@@ -188,7 +183,7 @@ function update()
 		p_epr[n]:set(epr)
 		local lim = p_lim:get(); if lim < 0.5 then lim = EPR_LIMIT end
 		p_epr_st[n]:set(epr > lim and 1 or 0)
-		local rf = p_rfrac:get(); if rf <= 0.05 then rf = 1 end      -- thrust rating (ESD mode)
+		local rf = p_rfrac:get(); if rf <= 0.05 then rf = 1 end
 		p_epr_cmd[n]:set(epr_of_n1(25 + 75 * rf * math.max(0, math.min(1, p_thr[n]:get()))))
 		ff_tot = ff_tot + math.max(0, p_ff[n]:get()) * KG_TO_LB
 	end
@@ -196,10 +191,9 @@ function update()
 	ff_tot = math.floor(ff_tot / 10 + 0.5) * 10
 	p_ffk:set(math.floor(ff_tot / 1000)); p_ffr:set(ff_tot % 1000)
 
-	-- CFG page
 	local spl, flaps, wow = p_spl:get(), p_flaps:get(), p_wow:get() > 0.5
 	local mode = 0
-	local detent = math.floor(p_detent:get() + 0.5)      -- 0 UP, 1 0/EXT, 2 1/2, 3 3/4, 4 FULL
+	local detent = math.floor(p_detent:get() + 0.5)
 	if spl > 0.05 then mode = wow and 1 or (detent >= 3 and 3 or 2) end
 	p_spmode:set(mode)
 	p_ftext:set(detent >= 2 and detent - 1 or 0)
@@ -208,10 +202,10 @@ function update()
 	local g = p_gear:get()
 	p_gst:set(g > 0.99 and 2 or (g > 0.01 and 1 or 0))
 
-	local heat = wow and (p_brake:get() * math.max(0, p_ias:get()) * 0.15) or 0   -- degC/s
+	local heat = wow and (p_brake:get() * math.max(0, p_ias:get()) * 0.15) or 0
 	brake_t = brake_t + heat * DT - (brake_t - AMBIENT_C) * DT / 600
 	for i = 1, 12 do p_bt[i]:set(math.floor(brake_t + 0.5)) end
-	p_bt_max:set(math.floor(brake_t + 0.5))          -- the hottest brake (ENG formats)
+	p_bt_max:set(math.floor(brake_t + 0.5))
 end
 
 need_to_be_closed = false

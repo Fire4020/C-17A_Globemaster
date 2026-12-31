@@ -1,4 +1,3 @@
--- MFD ENGINE OIL page (ENG page 3): PRESS PSI, TEMP degC, QTY QTS arc gauges per engine
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_oil"
 MFD_PAGE_ID = 3
@@ -37,5 +36,5 @@ mfd_text("FUEL", 0, FUEL_Y * A + LINE / 2, LBL, MFD_FONT.white)
 mfd_text("USED", 0, FUEL_Y * A - LINE / 2, LBL, MFD_FONT.white)
 for e = 1, 4 do
 	mfd_ptext("ENG_FUEL_USED_" .. e, "%04.0f", COL_X[e], FUEL_Y * A, mfd_textdef(0.046 * SIZE), MFD_FONT.cyan,
-	          "CenterCenter", {"ENG_RPM_" .. e, 0.5, 1.5})              -- blank with the engine stopped
+	          "CenterCenter", {"ENG_RPM_" .. e, 0.5, 1.5})
 end

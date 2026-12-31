@@ -1,5 +1,4 @@
--- Radar picture TEXTURE: one textured polygon over the glass showing
-RADAR_TEX_ENABLED = true             -- false: leave the texture out
+RADAR_TEX_ENABLED = true
 function mfd_radar_texture(clip, material)
 	if not RADAR_TEX_ENABLED then return end
 	local e = CreateElement "ceTexPoly"

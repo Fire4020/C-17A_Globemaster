@@ -131,7 +131,7 @@ local function watch_tick()
 	local E = rawget(_G, "Export")
 	if type(E) ~= "table" or type(E.LoGetWorldObjects) ~= "function" then watch_say("no Export.LoGetWorldObjects in this Lua state: other players' drops are not drawn"); return end
 	local now = os.clock()
-	if now - watch.t > 1 then                             -- which C-17s are about: once a second
+	if now - watch.t > 1 then
 		watch.t = now
 		local ids, own = {}, nil
 		pcall(function() own = E.LoGetPlayerPlaneId() end)

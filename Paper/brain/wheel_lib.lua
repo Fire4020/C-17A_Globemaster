@@ -47,7 +47,6 @@ function one_of(list)
 	first.alts = alts
 	return first
 end
--- the items a slot can show (one, or a one_of's)
 function slot_items(it) return it.alts or {it} end
 
 function phrase(id, name, text, speaker)

@@ -45,7 +45,6 @@ mfd_ptext("HUD_HDG", "%03.0f", 0, HB, mfd_textdef(0.055), MFD_FONT.green, "Cente
 mfd_text("HDG", 0, HB, mfd_textdef(0.055), MFD_FONT.amber, "CenterCenter",
          {element_params = {"HUD_HDG_OK"}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}})
 
--- selected range (TO item 3), cyan, top line
 mfd_ptext(MFCP_P .. "MAPRNG", "%.0f NM", 0.97, 0.86, mfd_textdef(0.040), MFD_FONT.cyan, "RightCenter")
 mfd_ptext("MAP" .. SIDE_SFX .. "_ACT_DIST", "%.1f NM", -0.95, 0.57, mfd_textdef(0.040), MFD_FONT.white,
           "LeftCenter", {"MAP" .. SIDE_SFX .. "_ACT_ON", 0.5, 1.5})

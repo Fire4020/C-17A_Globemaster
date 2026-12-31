@@ -1,4 +1,3 @@
--- MFD PPI TCAS format (page 11), TO 1C-17A-1 Fig 1-224, from Systems/tcas.lua
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_tcas"
 MFD_PAGE_ID = 11
@@ -7,11 +6,10 @@ local A, SC = MFD_A, MFD_SC
 local LW = 0.008
 local W, Y, R, G = MFD_MAT.white, MFD_MAT.amber, MFD_MAT.red, MFD_MAT.green
 local SM, MD = mfd_textdef(0.036), mfd_textdef(0.044)
-local RING_U = 0.17                       -- units per ring (Systems/tcas.lua RING_U)
+local RING_U = 0.17
 local LEVEL = 6
-local S = (MFD_SIDE == 1) and "" or "R"   -- this side's ring interval / positions
+local S = (MFD_SIDE == 1) and "" or "R"
 
--- clip everything below to the visible glass
 mfd_mesh({{-1.0, -0.94}, {-1.0, 0.94}, {1.0, 0.94}, {1.0, -0.94}}, {0, 1, 2, 0, 2, 3}, W, 0, 0,
          {isvisible = false, isdraw = true, h_clip_relation = h_clip_relations.REWRITE_LEVEL, level = LEVEL})
 local function clip(parent, extra)
@@ -25,7 +23,6 @@ end
 
 local ref = mfd_group(0, 0, {element_params = {"TCAS" .. S .. "_REF"},
                              controllers = {{"move_up_down_using_parameter", 0, 0.45 * A * SC}}}).name
--- range rings + labels along the lower-left diagonal
 for k = 1, 4 do
 	mfd_dashed_arc(0, 0, k * RING_U, LW * 0.8, 360, 360, 5, 5, W, clip(ref))
 	local a = math.rad(225)
@@ -66,7 +63,6 @@ do
 	mfd_lines({{0, 0.07, 0, RR - d}, {0, RR - d, d * 0.8, RR}, {d * 0.8, RR, 0, RR + d}, {0, RR + d, -d * 0.8, RR},
 	           {-d * 0.8, RR, 0, RR - d}}, LW, MFD_MAT.green, clip(trk))
 end
--- aircraft reference symbol
 do
 	local e = clip(ref)
 	mfd_line(0, 0.05, 0, -0.05, 0.010, W, e)
@@ -74,7 +70,6 @@ do
 	mfd_line(-0.018, -0.04, 0.018, -0.04, 0.008, W, e)
 end
 
--- traffic
 local function diamond_pts(s) return {{0, s}, {-s, 0}, {0, -s}, {s, 0}} end
 local function circle_mesh(r, n)
 	local v, idx = {{0, 0}}, {}
@@ -96,7 +91,7 @@ for i = 1, 8 do
 	local t = mfd_group(0, 0, clip(ref, {element_params = {PS .. "X", PS .. "Y", p .. "CLS", PS .. "ON"},
 		controllers = {{"move_left_right_using_parameter", 0, SC}, {"move_up_down_using_parameter", 1, SC},
 		               {"parameter_in_range", 2, 0.5, 4.5}, {"parameter_in_range", 3, 0.5, 1.5}}})).name
-	local function sym(lo, hi, out_lo, out_hi)        -- gated by class and by out-of-range
+	local function sym(lo, hi, out_lo, out_hi)
 		return clip(t, {element_params = {p .. "CLS", PS .. "OUT"},
 			controllers = {{"parameter_in_range", 0, lo, hi}, {"parameter_in_range", 1, out_lo, out_hi}}})
 	end
@@ -119,7 +114,6 @@ for i = 1, 8 do
 		mfd_mesh(v, idx, Y, 0, 0, cond(p .. "CLS", 2.5, 3.5, hb))
 		mfd_mesh({{-q, -q}, {-q, 0}, {q, 0}, {q, -q}}, {0, 1, 2, 0, 2, 3}, R, 0, 0, cond(p .. "CLS", 3.5, 4.5, hb))
 	end
-	-- altitude / flight level and trend arrow, in the symbol's colour
 	for _k, c in ipairs({{0.5, 2.5, W, MFD_FONT.white}, {2.5, 3.5, Y, MFD_FONT.amber}, {3.5, 4.5, R, MFD_FONT.red}}) do
 		mfd_text(nil, 0, 0, SM, c[4], "CenterCenter", clip(t, {element_params = {p .. "ALT", p .. "AY", p .. "CLS", "TCAS_ALT_ACT"},
 			controllers = {{"text_using_parameter", 0, 0}, {"move_up_down_using_parameter", 1, SC},
@@ -135,7 +129,6 @@ for i = 1, 8 do
 	end
 end
 
--- heading box
 local HB = 0.70 * A
 mfd_rect(-0.10, HB - 0.045, 0.10, HB + 0.045, "mfd_black", {additive_alpha = false})
 mfd_frame(-0.09, HB - 0.045, 0.09, HB + 0.045, LW, W)
@@ -145,7 +138,6 @@ for i, t in ipairs({"M", "T", "G"}) do
 	         controllers = {{"parameter_in_range", 0, i - 1.5, i - 0.5}}})
 end
 
--- mode (top left), altitude zone, special annunciation
 do
 	local X, Y0 = -0.95, HB + 0.02
 	local on = mfd_group(0, 0, {element_params = {"TCAS_MODE"}, controllers = {{"parameter_in_range", 0, 0.5, 4.5}}}).name
@@ -205,7 +197,6 @@ do
 	mfd_mesh({{0, 0}, {-0.03, 0.015}, {-0.03, -0.015}}, {0, 1, 2}, W, 0, 0, {parent_element = ptr})
 end
 
--- TO Fig 1-224: the rest
 do
 	local REFP = "TCAS" .. S .. "_REF"
 	local function show(p, lo, hi, more)
@@ -213,7 +204,7 @@ do
 		if more then for k, v in pairs(more) do x[k] = v end end
 		return x
 	end
-	local function flag_box(x1, y1, x2, y2, mat, extra)     -- a slashed box (fault flag): one element
+	local function flag_box(x1, y1, x2, y2, mat, extra)
 		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
 		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)
 		for i = 0, n - 1 do s[#s + 1] = {x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2} end
@@ -227,10 +218,8 @@ do
 		mfd_lines({{0, 0.07, 0, y - d}, {0, y + d, -d, y}, {-d, y, 0, y - d}, {0, y - d, d, y}, {d, y, 0, y + d}},
 		          LW, MFD_MAT.green, clip(g))
 	end
-	-- TEST
 	mfd_text("TCAS", -0.95, HB + 0.02, SM, MFD_FONT.cyan, "LeftCenter", show("TCAS_MODE", 4.5, 5.5))
 	mfd_text("TEST", -0.95, HB - 0.04, SM, MFD_FONT.cyan, "LeftCenter", show("TCAS_MODE", 4.5, 5.5))
-	-- RA special annunciations
 	for i, t in ipairs({"MONITOR", "MAINTAIN", "ADJUST"}) do
 		mfd_text(t, 0, -0.45 * A, MD, MFD_FONT.white, "CenterCenter", show("TCAS_RA_TXT", i - 0.5, i + 0.5))
 	end

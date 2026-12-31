@@ -14,11 +14,11 @@ local PROGRAMS = {
 	[3] = {salvos = 4, interval = 0.3},
 	[4] = {salvos = 6, interval = 0.25},
 }
-local AUTO_PROGRAM   = {salvos = 6, interval = 0.5}   -- automatic: flares only
-local BYPASS_PROGRAM = {salvos = 6, interval = 0.5}   -- BYP: flares, whatever the switches
-local JETT_PER_TICK  = DISPENSERS                     -- jettison: every dispenser each tick
-local BIT_S          = 6.0                            -- BIT (lamp test, then GO)
-local LO_FRACTION    = 0.2                            -- Lo at or below this share of the load
+local AUTO_PROGRAM   = {salvos = 6, interval = 0.5}
+local BYPASS_PROGRAM = {salvos = 6, interval = 0.5}
+local JETT_PER_TICK  = DISPENSERS
+local BIT_S          = 6.0
+local LO_FRACTION    = 0.2
 
 local OFF, STBY, MAN, SEMI, AUTO, BYP = 0, 1, 2, 3, 4, 5
 local O1, O2, CH, FL = 1, 2, 3, 4
@@ -42,14 +42,14 @@ local sw = {mode = OFF, prgm = 1, [O1] = false, [O2] = false, [CH] = false, [FL]
             mws = false, jett = false}
 local lo_zero = {false, false, false, false}
 local load = {0, 0, 0, 0}
-local bit_t = 0                                -- BIT time left
-local was_on = false                           -- programmer powered last tick
+local bit_t = 0
+local was_on = false
 local next_disp = {flare = 0, chaff = 0}
-local launches = nil                           -- MWS_LAUNCH last seen
+local launches = nil
 local run = nil
 
 local function dc() return p_bus:get() > 0.5 end
-local function on() return dc() and sw.mode ~= OFF end            -- programmer / CDU powered
+local function on() return dc() and sw.mode ~= OFF end
 local function airborne() return p_wow:get() < 0.5 end
 
 local function count(kind)
@@ -79,21 +79,20 @@ local function start(prog, flares, chaff)
 	run = {left = prog.salvos, due = 0, interval = prog.interval, flares = flares, chaff = chaff}
 end
 
--- the manual dispense button / flare key
 local function manual_dispense()
 	if not dc() then return end
 	if sw.mode == BYP then start(BYPASS_PROGRAM, true, false); return end
 	if sw.mode < MAN or bit_t > 0 then return end
 	local n = sw.prgm
-	if n < 1 then return end                                 -- PRGM at BIT
-	if n >= 2 and not airborne() then return end             -- MDF inhibit
+	if n < 1 then return end
+	if n >= 2 and not airborne() then return end
 	start(PROGRAMS[n], sw[FL], sw[CH])
 end
 
 local function set_switch(i, v)
 	local now = v > 0.5
 	if now and not sw[i] and load[i] > 0 and low(i, (i == FL) and count("flare") or ((i == CH) and count("chaff") or -1)) then
-		lo_zero[i] = true                                    -- cycled while Lo: threshold to 0
+		lo_zero[i] = true
 	end
 	sw[i] = now
 end
@@ -116,7 +115,7 @@ function SetCommand(command, value)
 	elseif command == CMD.FL then set_switch(FL, value)
 	elseif command == CMD.MWS then sw.mws = value > 0.5
 	elseif command == CMD.JETT then sw.jett = value > 0.5
-	end                                                      -- RWR / JMR: non-functional
+	end
 end
 
 function post_initialize()
@@ -132,24 +131,22 @@ function post_initialize()
 	dev:performClickableAction(CMD.RWR, 0, false)
 	dev:performClickableAction(CMD.JMR, 0, false)
 	dev:performClickableAction(CMD.JETT, 0, false)
-	was_on = hot and dc()                                    -- hot start: no power-on BIT
+	was_on = hot and dc()
 	launches = nil
 end
 
 function update()
 	local flares, chaff = count("flare"), count("chaff")
 	load[FL] = math.max(load[FL], flares); load[CH] = math.max(load[CH], chaff)
-	if flares > (p_flares:get() or 0) + 0.5 then lo_zero[FL] = false end   -- rearmed: Lo again
+	if flares > (p_flares:get() or 0) + 0.5 then lo_zero[FL] = false end
 	if chaff > (p_chaff:get() or 0) + 0.5 then lo_zero[CH] = false end
 
-	-- power-on BIT
 	local powered = on()
 	if powered and not was_on and sw.mode ~= BYP then bit_t = BIT_S end
 	if not powered or sw.mode == BYP then bit_t = 0 end
 	was_on = powered
 	if bit_t > 0 then bit_t = bit_t - DT end
 
-	-- jettison: every flare, any mode, DC 2
 	if sw.jett and dc() and flares > 0 then
 		for _ = 1, math.min(JETT_PER_TICK, flares) do drop("flare") end
 	end
@@ -160,7 +157,6 @@ function update()
 	if launches ~= nil and n ~= launches and auto_ok and airborne() then start(AUTO_PROGRAM, true, false) end
 	launches = n
 
-	-- the running program
 	if run then
 		if not dc() then run = nil
 		else
@@ -174,11 +170,10 @@ function update()
 		end
 	end
 
-	-- display
 	local test = powered and bit_t > 0
 	local show = powered and sw.mode ~= BYP
 	p_disp:set(show and (test and 2 or 1) or 0)
-	p_go:set(show and 1 or 0)                          -- operational (lit in the BIT too)
+	p_go:set(show and 1 or 0)
 	p_nogo:set(test and 1 or 0)
 	p_rdy:set(test and 1 or 0)
 	local q = {[O1] = 0, [O2] = 0, [CH] = chaff, [FL] = flares}

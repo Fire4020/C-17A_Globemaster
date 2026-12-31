@@ -1,4 +1,3 @@
--- Hydraulic systems 1-4 and the Hydraulic System Panel (device HYD_SYSTEM)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -6,14 +5,14 @@ local DT = 0.1
 make_default_activity(DT)
 
 local P = get_param_handle
-local PRESS_PUMP   = 4000   -- engine driven pump at idle and above
-local PRESS_N2     = 45   -- % N2 for full engine pump pressure
+local PRESS_PUMP   = 4000
+local PRESS_N2     = 45
 local PRESS_AUX    = 3850
 local PRESS_RAT    = 3700
 local LOW_ENG      = 3400
-local SEC_OFF      = 3850   -- the HSC turns SEC off again above this
+local SEC_OFF      = 3850
 local LOW_AUX      = 2200
-local MIN_ON_S     = 20   -- a pump the HSC turned on runs at least this long
+local MIN_ON_S     = 20
 local RAT_SPOOL_S  = 5
 local RAT_FULL_KT, RAT_STALL_KT = 130, 100
 local PREFLT_S     = 30
@@ -22,11 +21,10 @@ local TEMP_RUN_C   = 45
 local QTY_FULL     = 9.0
 local QTY_PRESS    = 0.6
 local AUX_MIN_QTY  = 0.4
-local AUX_BUS      = {2, 1, 4, 3}   -- AUX pump n: AC generator bus (Fig 1-144)
-local QTY_LOW_WARM = {3.3, 6.4, 3.9, 3.3}   -- HYD QTY X LOW, reservoir >= 27 degC (Fig 1-145)
-local QTY_LOW_COLD = {1.2, 3.1, 1.2, 1.2}   -- < 27 degC
+local AUX_BUS      = {2, 1, 4, 3}
+local QTY_LOW_WARM = {3.3, 6.4, 3.9, 3.3}
+local QTY_LOW_COLD = {1.2, 3.1, 1.2, 1.2}
 
--- commands
 local C = device_commands
 local CMD_PRI, CMD_SEC, CMD_AUX = {}, {}, {}
 for n = 1, 4 do
@@ -37,18 +35,16 @@ end
 local CMD_XFER, CMD_PREFLT, CMD_RAT, CMD_RAT_GUARD = C.Button_13, C.Button_14, C.Button_15, C.Button_16
 for i = 1, 16 do dev:listen_command(C["Button_" .. i]) end
 
--- state
 local h = {
 	pri = {false, false, false, false}, sec = {false, false, false, false}, aux = {false, false, false, false},
 	xfer = false, rat_guard = false, rat_sw = false, rat_out = false, rat_t = 0,
 	sec_on = {false, false, false, false}, sec_t = {0, 0, 0, 0},
 	aux_on = {false, false, false, false}, aux_t = {0, 0, 0, 0}, aux_low_t = {0, 0, 0, 0},
 	xfer_on = false, xfer_t = 0, xfer_need_t = 0,
-	test = 0, test_t = 0,   -- PREFLT: 0 idle, 1 running, 2 done (pass)
+	test = 0, test_t = 0,
 }
 local press, temp, qty = {0, 0, 0, 0}, {15, 15, 15, 15}, {QTY_FULL, QTY_FULL, QTY_FULL, QTY_FULL}
 
--- parameters
 local p_n2, p_press, p_temp, p_qty, p_qlow = {}, {}, {}, {}, {}
 local d_press, d_temp, d_qty = {}, {}, {}
 local l_pri_flow, l_pri_low, l_sec_auto, l_sec_low, l_aux_auto, l_aux_low = {}, {}, {}, {}, {}, {}
@@ -78,7 +74,6 @@ local function oat_c()
 end
 local function lag(x, target, tau) return x + (target - x) * math.min(1, DT / tau) end
 
--- the clickables this script moves itself
 local snapping = false
 local function snap(cmd, v) snapping = true; dev:performClickableAction(cmd, v, false); snapping = false end
 local function sync_switches()
@@ -105,18 +100,18 @@ function SetCommand(command, value)
 	if n then h.sec[n] = value > 0.5; return end
 	n = CMD_AUX[command]
 	if n then
-		if n == 1 or n == 4 then h.aux[n] = value > 0.5   -- alternate action
-		elseif value > 0.5 then h.aux[n] = not h.aux[n] end   -- 2 / 3 momentary: each press toggles
+		if n == 1 or n == 4 then h.aux[n] = value > 0.5
+		elseif value > 0.5 then h.aux[n] = not h.aux[n] end
 		return
 	end
 	if command == CMD_XFER then h.xfer = value > 0.5
 	elseif command == CMD_RAT_GUARD then h.rat_guard = value > 0.5
 	elseif command == CMD_RAT then
-		if not h.rat_guard then snap(CMD_RAT, h.rat_sw and 1 or 0); return end   -- guard closed
+		if not h.rat_guard then snap(CMD_RAT, h.rat_sw and 1 or 0); return end
 		h.rat_sw = value > 0.5
 		if h.rat_sw and (p_bus_batt:get() > 0.5) and not h.rat_out then h.rat_out = true; h.rat_t = 0 end
 	elseif command == CMD_PREFLT and value > 0.5 then
-		if h.test ~= 0 then h.test = 0   -- press again: lights out
+		if h.test ~= 0 then h.test = 0
 		elseif p_wow:get() > 0.5 and all_pumps_off() then h.test = 1; h.test_t = 0 end
 	end
 end
@@ -144,7 +139,6 @@ local function pumps()
 		local n2 = math.max(0, p_n2[n]:get())
 		eng[n] = (n2 > 5) and PRESS_PUMP * math.min(1, n2 / PRESS_N2) or 0
 		pri[n] = h.pri[n] and eng[n] or 0
-		-- SEC: on when PRI is low, off when PRI is back up
 		if not h.sec[n] then h.sec_on[n] = false
 		elseif not h.sec_on[n] and pri[n] < LOW_ENG then h.sec_on[n] = true; h.sec_t[n] = 0
 		elseif h.sec_on[n] and h.sec_t[n] >= MIN_ON_S and pri[n] > SEC_OFF then h.sec_on[n] = false end
@@ -160,12 +154,12 @@ local function pumps()
 	elseif h.xfer_on and h.xfer_t >= MIN_ON_S and not need then h.xfer_on = false end
 	if h.xfer_on then
 		h.xfer_t = h.xfer_t + DT
-		if e3 >= LOW_ENG then xfer[2] = math.min(e3, 3600) end   -- driven by the other system
+		if e3 >= LOW_ENG then xfer[2] = math.min(e3, 3600) end
 		if e2 >= LOW_ENG then xfer[3] = math.min(e2, 3600) end
 	end
 	for n = 1, 4 do
 		local before = math.max(pri[n], sec[n], xfer[n])
-		local lm = p_lm_aux[n] and p_lm_aux[n]:get() > 0.5   -- the loadmaster's 2 / 3 AUX PUMP button
+		local lm = p_lm_aux[n] and p_lm_aux[n]:get() > 0.5
 		if qty[n] < AUX_MIN_QTY then h.aux_on[n] = false
 		elseif lm then h.aux_on[n] = true; h.aux_t[n] = 0
 		elseif not h.aux[n] then h.aux_on[n] = false
@@ -174,7 +168,6 @@ local function pumps()
 		if h.aux_on[n] then h.aux_t[n] = h.aux_t[n] + DT end
 		aux[n] = (h.aux_on[n] and p_gbus[AUX_BUS[n]]:get() > 0.5) and PRESS_AUX or 0
 	end
-	-- RAT
 	if h.rat_out then
 		h.rat_t = h.rat_t + DT
 		local ias = p_ias:get()
@@ -211,7 +204,6 @@ function update()
 		d_press[n]:set(data and shown or INVALID)
 		d_temp[n]:set(data and math.floor(temp[n] + 0.5) or INVALID)
 		d_qty[n]:set(data and math.floor(qty[n] * 10 + 0.5) or INVALID)
-		-- switchlights
 		l_pri_flow[n]:set((lamp and h.pri[n]) and 1 or 0)
 		l_pri_low[n]:set((lamp and h.pri[n] and eng[n] < LOW_ENG) and 1 or 0)
 		l_sec_auto[n]:set((lamp and h.sec[n]) and 1 or 0)
@@ -229,7 +221,6 @@ function update()
 	p_rat_door:set(h.rat_out and 1 or 0)
 	p_rat_only:set((rat > 0 and working == 1 and press[4] >= WORK_PSI) and 1 or 0)
 	p_valid:set(1)
-	-- PREFLT test
 	if h.test == 1 then
 		h.test_t = h.test_t + DT
 		if not ground or not all_pumps_off() or not lamp then h.test = 0

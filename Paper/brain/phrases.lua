@@ -1,4 +1,3 @@
--- What Paperweight (and the system) can say: the reply bar's lines, later his voice too
 phrase(1,  "not_trained",       "COPY - NOT TRAINED ON THAT YET")
 phrase(2,  "online",            "ONLINE, RIGHT SEAT")
 phrase(10, "no_reply",          "PAPERWEIGHT NOT RESPONDING (Paper.dll)", "SYSTEM")
@@ -7,7 +6,6 @@ phrase(26, "already_on_it",     "ALREADY ON IT")
 phrase(27, "wheel_changed",     "WHEEL CHANGED - RESTART THE MISSION TO SEE IT", "SYSTEM")
 phrase(28, "script_error",      "PAPERWEIGHT SCRIPT ERROR - SEE PAPER.LOG", "SYSTEM")
 
--- STATUS , by phase
 phrase(3,  "status_dark",       "COCKPIT'S DARK - BATTERY IS OFF")
 phrase(4,  "status_no_apu",     "BATTERY ON, APU NOT RUNNING")
 phrase(5,  "status_apu_up",     "APU'S UP - READY FOR ENGINE START")
@@ -22,12 +20,10 @@ phrase(15, "status_approach",   "ON APPROACH - GEAR IS DOWN")
 phrase(16, "status_no_gear",    "ON APPROACH - CHECK GEAR, IT'S NOT DOWN")
 phrase(17, "status_rollout",    "ROLLOUT - NICE ONE")
 
--- jobs
 phrase(20, "power_up_start",    "POWER'S UP - SETTING UP MY SIDE")
 phrase(21, "power_up_done",     "RIGHT SIDE SET - MFDS ON, IRUS 3 AND 4 ALIGNING, NAV LIGHTS ON")
 phrase(22, "switch_failed",     "SWITCH DIDN'T TAKE - CHECK MY SIDE")
 
--- loadmaster: cargo ramp
 phrase(30, "ramp_coming_down",  "RAMP COMING DOWN",        "LOADMASTER")
 phrase(31, "ramp_down",         "RAMP'S DOWN",             "LOADMASTER")
 phrase(32, "ramp_coming_up",    "RAMP COMING UP",          "LOADMASTER")
@@ -36,7 +32,6 @@ phrase(34, "ramp_stuck",        "RAMP'S NOT MOVING - CHECK IT", "LOADMASTER")
 phrase(45, "ramp_pressurized",  "NEGATIVE - CABIN'S PRESSURIZED, DEPRESSURIZE FIRST", "LOADMASTER")
 phrase(46, "ramp_too_fast",     "NEGATIVE - TOO FAST FOR THE DOOR, 250 KNOTS MAX", "LOADMASTER")
 phrase(49, "ramp_rolling",      "NEGATIVE - NOT WHILE WE'RE ROLLING", "LOADMASTER")
--- loadmaster: rigging the drop
 phrase(110, "rig_start_cds",    "RIGGING FOR CDS",                          "LOADMASTER")
 phrase(111, "rig_start_he",     "RIGGING FOR HEAVY EQUIPMENT",              "LOADMASTER")
 phrase(112, "rig_start_pers",   "SETTING UP FOR JUMPERS",                   "LOADMASTER")
@@ -98,7 +93,6 @@ phrase(74, "descent_done",        "DESCENT CHECKLIST COMPLETE")
 phrase(75, "before_landing_done", "BEFORE LANDING CHECKLIST COMPLETE")
 phrase(76, "after_landing_done",  "AFTER LANDING CHECKLIST COMPLETE")
 
--- lights
 phrase(80, "landing_on",  "LANDING LIGHTS ON")
 phrase(81, "landing_off", "LANDING LIGHTS OFF")
 phrase(82, "taxi_on",     "TAXI LIGHTS ON")
@@ -108,7 +102,6 @@ phrase(85, "acol_off",    "ANTI-COLLISION LIGHTS OFF")
 phrase(86, "nav_on",      "NAV LIGHTS ON")
 phrase(87, "nav_off",     "NAV LIGHTS OFF")
 
--- ENGINES and the NAV page
 phrase(90, "engines_0", "NO ENGINES RUNNING")
 phrase(91, "engines_1", "ONE ENGINE RUNNING")
 phrase(92, "engines_2", "TWO ENGINES RUNNING")
@@ -118,6 +111,5 @@ phrase(95, "nav_msn",   "MY NAV SELECT'S ON THE MISSION COMPUTER")
 phrase(96, "nav_vor",   "MY NAV SELECT'S ON VOR/ILS 1")
 phrase(97, "nav_tac",   "MY NAV SELECT'S ON TACAN")
 
--- Paper.dll
 phrase(23, "brain_reloaded",    "PAPERWEIGHT BRAIN RELOADED", "SYSTEM")
 phrase(24, "brain_failed",      "PAPERWEIGHT BRAIN FAILED TO LOAD - SEE PAPER.LOG", "SYSTEM")

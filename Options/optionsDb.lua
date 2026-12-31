@@ -1,4 +1,3 @@
--- C-17A special options (Options > Special > C-17A)
 local DbOption = require('Options.DbOption')
 local i18n     = require('i18n')
 local _        = i18n.ptranslate

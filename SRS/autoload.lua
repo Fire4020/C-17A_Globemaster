@@ -1,5 +1,3 @@
--- C-17A Globemaster III: SimpleRadio Standalone (SRS) plugin
-
 local COMM_RADIO_ID = 15
 local DEFS = {
 	{name = "COM 1", i = 1, min = 30,  max = 399.975},
@@ -34,7 +32,7 @@ local function exportRadioC17(_data, SR)
 		local on = stb < 0.5
 		_data.iff = {status = on and (((ident or 0) > 0.5) and 2 or 1) or 0, mode1 = -1, mode2 = -1,
 		             mode3 = on and math.floor(code or 0) or -1, mode4 = false, control = 0, expansion = false, mic = -1}
-	else                                                       -- not readable: set it in the SRS overlay
+	else
 		_data.iff = {status = 0, mode1 = 0, mode2 = -1, mode3 = 0, mode4 = false, control = 1, expansion = false, mic = -1}
 	end
 
@@ -51,7 +49,7 @@ local function exportRadioC17(_data, SR)
 		local r = _data.radios[n]
 		local mhz = pnum(s, "CNC_R" .. d.i .. "_ON")
 		if mhz then found = true end
-		if not mhz and d.i == 1 then                          -- COM 1 from DCS's own radio
+		if not mhz and d.i == 1 then
 			local dev = GetDevice and GetDevice(COMM_RADIO_ID)
 			if dev then pcall(function() mhz = dev:get_frequency() / 1e6 end) end
 		end
@@ -64,9 +62,9 @@ local function exportRadioC17(_data, SR)
 		r.freqMin = d.min * 1e6
 		r.freqMax = d.max * 1e6
 		r.encKey, r.enc, r.encMode = 0, false, 0
-		r.freqMode = 0                                       -- the cockpit sets the frequency
+		r.freqMode = 0
 		r.guardFreqMode = 0
-		r.volMode = 1                                        -- volume from the SRS overlay
+		r.volMode = 1
 		r.expansion = false
 		r.rtMode = r.rtMode or 2
 	end

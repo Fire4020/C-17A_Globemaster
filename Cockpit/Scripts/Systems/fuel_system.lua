@@ -1,4 +1,3 @@
--- C-17A fuel system (simulated, cockpit side)
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
@@ -14,11 +13,10 @@ local LOW_FUEL_LB      = 16000
 local ER_XFER_BELOW  = 0.95
 local ER_XFER_RATE   = 1.5
 
--- E/R transfer (TO 1C-17A-1 paras 1-208 .. 1-214, Fig 1-53 item 19)
 local ER_AUTO_MIN_LB  = 13000
 local ER_PUMP_DRY_LB  = 5000
 local ER_TRAPPED_LB   = 2000
-local ER_GRAVITY_RATE = 0.4       -- kg/s per side (estimate)
+local ER_GRAVITY_RATE = 0.4
 local ER_PUMPS = {
 	{2, 1, "2_FWD"}, {3, 1, "3_FWD"}, {2, 2, "2_AFT"}, {3, 2, "3_AFT"},
 }
@@ -26,21 +24,21 @@ local ER_PUMPS = {
 local XFER_BUS      = {3, 4, 1, 2}
 local ER_BUS        = {[2] = {1, 2}, [3] = {3, 4}}
 local XFER_RATE     = 8.0
-local XFER_MIN_LB   = {12000, 28000, 28000, 12000}   -- transfer pump uncovered below this
+local XFER_MIN_LB   = {12000, 28000, 28000, 12000}
 local AUTO_MIN_LB   = 38000
 local AUTO_RATE     = 3.0
 local VALVE_S       = 1.0
 local DRAIN_OPEN_LB = 4000
-local DRAIN_RATE    = 1.0         -- kg/s into the tank
-local WING          = {1, 1, 2, 2}                   -- tank -> wing (1 left, 2 right)
-local INBOARD, OUTBOARD = {2, 3}, {1, 4}             -- per wing
+local DRAIN_RATE    = 1.0
+local WING          = {1, 1, 2, 2}
+local INBOARD, OUTBOARD = {2, 3}, {1, 4}
 
 local cap_main, cap_er = {}, {}
 for n = 1, 4 do cap_main[n] = CAPACITY_MAIN_KG[n] end
 for n, c in pairs(CAPACITY_ER_KG) do cap_er[n] = c end
 
-local main = {0, 0, 0, 0}         -- kg
-local er   = {[2] = 0, [3] = 0}   -- kg
+local main = {0, 0, 0, 0}
+local er   = {[2] = 0, [3] = 0}
 
 local P = get_param_handle
 local p_efm, p_fuel_kg, p_batt, p_dc = P("EFM_ACTIVE"), P("FUEL_KG"), P("BATTERY_ON"), P("DC_POWER")
@@ -75,7 +73,6 @@ for i, e in ipairs(ER_PUMPS) do
 	p_er_run[i] = P("ER_PUMP_" .. e[3] .. "_RUN")
 end
 local p_left_ac, p_right_ac, p_ac_any = P("LEFT_AC_BUS"), P("RIGHT_AC_BUS"), P("AC_POWER")
--- buses (Systems/electric_system.lua)
 local p_gbus = {P("BUS_GEN_1"), P("BUS_GEN_2"), P("BUS_GEN_3"), P("BUS_GEN_4")}
 local p_dcbus = {P("BUS_DC_1"), P("BUS_DC_2"), P("BUS_DC_3"), P("BUS_DC_4")}
 local p_ac4, p_batt_bus = P("BUS_AC_4"), P("BUS_BATT")
@@ -97,14 +94,12 @@ local function quantity_outputs()
 	for n = 1, 4 do p_ro_tank[n]:set(valid and p_tank_lb[n]:get() or INVALID) end
 	p_ro_valid:set(valid and 1 or 0)
 end
--- L / R FUEL HEAVY (WAP, para 1-206): 8,000 lb between the wings
 local p_heavy = {P("FUEL_HEAVY_L"), P("FUEL_HEAVY_R")}
 local HEAVY_LB = 8000
--- fuel manifold switchlights and lights
 local xfeed, fill, xfer_sw = {false, false, false, false}, {false, false, false, false}, {false, false, false, false}
 local sep = false
-local xfeed_pos, sep_pos = {0, 0, 0, 0}, 0           -- valve positions 0 closed .. 1 open
-local CMD_MAN = {}                                    -- command -> {kind, tank}
+local xfeed_pos, sep_pos = {0, 0, 0, 0}, 0
+local CMD_MAN = {}
 local p_xfeed_flow, p_xfeed_disag, p_fill_flow, p_fill_open, p_xfer_flow, p_xfer_low = {}, {}, {}, {}, {}, {}
 local p_boost = {}
 for n = 1, 4 do
@@ -154,7 +149,7 @@ local function burn_from(n, kg)
 		main[t] = main[t] - take
 		kg = kg - take
 	end
-	for _, t in ipairs({2, 3}) do                 -- last: straight from the ER tanks
+	for _, t in ipairs({2, 3}) do
 		local take = math.min(kg, er[t])
 		er[t] = er[t] - take
 		kg = kg - take
@@ -162,14 +157,12 @@ local function burn_from(n, kg)
 	return kg
 end
 
--- do tanks a and b share a joined part of the manifold?
 local function joined(a, b)
 	return WING[a] == WING[b] or sep_pos > 0.99
 end
 local function boost_on(n)
 	return p_boost[n][1]:get() > 0.5 or p_boost[n][2]:get() > 0.5
 end
--- Engine feed
 local man_pumping = {false, false, false, false}
 local p_feed = {P("ENG_FEED_1"), P("ENG_FEED_2"), P("ENG_FEED_3"), P("ENG_FEED_4")}
 local p_feed_active = P("ENG_FEED_ACTIVE")
@@ -205,7 +198,7 @@ end
 
 local CMD_SHUTOFF = {}
 for n = 1, 4 do
-	CMD_SHUTOFF[device_commands["Button_" .. (29 + n)]] = n   -- Button_30..33
+	CMD_SHUTOFF[device_commands["Button_" .. (29 + n)]] = n
 	dev:listen_command(device_commands["Button_" .. (29 + n)])
 end
 local shutoff = {false, false, false, false}
@@ -245,7 +238,7 @@ local ar = {
 	latched = false, disc = false, rise_t = 100, break_t = 0, residual = false,
 	scav = false, scav_t = 0,
 	cover = false, dump = false, dumped = 0, pending = {0, 0, 0, 0},
-	man = false,                                 -- FUEL MGT switchlight pressed: manual
+	man = false,
 }
 local auto_off = false
 local dump_cut_tank, dump_cut_wing = {false, false, false, false}, {false, false}
@@ -272,8 +265,8 @@ ar_command = function(what, value)
 	elseif what == "master_r" then ar.master[2] = on
 	elseif what == "ready" then
 		if on then
-			if ar.latched then ar.disc = true; ar.break_t = 3      -- disconnect
-			else ar.disc = false end                               -- reset
+			if ar.latched then ar.disc = true; ar.break_t = 3
+			else ar.disc = false end
 		end
 	elseif what == "scav" then
 		ar.scav = on
@@ -281,7 +274,7 @@ ar_command = function(what, value)
 	elseif what == "mgt" then ar.man = on
 	elseif what == "cover" then ar.cover = on
 	elseif what == "dump" then
-		if on and not ar.cover then                -- guarded: put the button back out
+		if on and not ar.cover then
 			dev:performClickableAction(device_commands.Button_62, 0, false)
 		else
 			ar.dump = on
@@ -358,7 +351,7 @@ local function ar_step(powered)
 	local step = DT / VALVE_S
 	local any = false
 	for s = 1, 2 do
-		if dcbus(s == 1 and 1 or 4) then                    -- isolation valves: L DC bus 1, R DC bus 4
+		if dcbus(s == 1 and 1 or 4) then
 			ar.pos[s] = math.max(0, math.min(1, ar.pos[s] + (ar.master[s] and step or -step)))
 		end
 		any = any or ar.master[s]
@@ -384,7 +377,6 @@ local function ar_step(powered)
 	pa.ann_latched:set((powered and any and latched) and 1 or 0)
 	pa.ann_disc:set((powered and any and ar.disc and not latched) and 1 or 0)
 	pa.unlocked:set((powered and door > 0.02) and 1 or 0)
-	-- scavenge pump
 	if ar.scav then
 		local runs = not any and p_ac4:get() > 0.5 and dcbus(4)
 		if runs then ar.scav_t = ar.scav_t - DT end
@@ -392,12 +384,11 @@ local function ar_step(powered)
 			ar.scav = false; ar.residual = false
 			dev:performClickableAction(device_commands.Button_60, 0, false)
 		end
-		pa.scav_flow:set(powered and 1 or 0)                           -- flow line: switch position
-		pa.scav_open:set((powered and runs and ar.scav_t <= SCAV_S) and 1 or 0)   -- LOW: manifold purged
+		pa.scav_flow:set(powered and 1 or 0)
+		pa.scav_open:set((powered and runs and ar.scav_t <= SCAV_S) and 1 or 0)
 	else
 		pa.scav_flow:set(0); pa.scav_open:set(0)
 	end
-	-- schedule lights
 	local mgt = false
 	for w = 1, 2 do
 		local inb, outb = main[INBOARD[w]] * KG_TO_LB, main[OUTBOARD[w]] * KG_TO_LB
@@ -413,7 +404,7 @@ local function ar_step(powered)
 end
 
 local function manifold_step()
-	local step = (p_batt_bus:get() > 0.5) and DT / VALVE_S or 0     -- valves: battery bus
+	local step = (p_batt_bus:get() > 0.5) and DT / VALVE_S or 0
 	for n = 1, 4 do
 		local open = xfeed[n] and not dump_cut_wing[WING[n]]
 		xfeed_pos[n] = math.max(0, math.min(1, xfeed_pos[n] + (open and step or -step)))
@@ -426,7 +417,7 @@ local function manifold_step()
 		pumping[n] = xfer_sw[n] and tank_ac[n] and main[n] * KG_TO_LB > XFER_MIN_LB[n] and not dump_cut_tank[n]
 		man_pumping[n] = pumping[n]
 	end
-	for n = 1, 4 do                               -- is the manifold at tank n pressurized?
+	for n = 1, 4 do
 		pressure[n] = false
 		for t = 1, 4 do
 			if joined(n, t) and (pumping[t] or (xfeed_pos[t] > 0.99 and boost_on(t))) then pressure[n] = true end
@@ -476,7 +467,7 @@ local function manifold_step()
 end
 
 local function manifold_lamps(powered, pumping, fill_open)
-	for n = 1, 4 do                                -- manifold switchlight lamps (need DC)
+	for n = 1, 4 do
 		local moving = (xfeed[n] and xfeed_pos[n] < 0.99) or (not xfeed[n] and xfeed_pos[n] > 0.01)
 		p_xfeed_flow[n]:set((powered and xfeed[n]) and 1 or 0)
 		p_xfeed_disag[n]:set((powered and moving) and 1 or 0)
@@ -512,7 +503,7 @@ local function er_step()
 			elseif main[n] < cap_main[n] * ER_XFER_BELOW then
 				if auto then
 					x = ER_XFER_RATE * (running / 2) * DT
-				else                                   -- gravity, down to the trapped fuel
+				else
 					x = math.min(ER_GRAVITY_RATE * DT, math.max(0, er[n] - ER_TRAPPED_LB * LB))
 				end
 			end
@@ -526,7 +517,6 @@ local function er_step()
 	return xfer, er_pwr, er_dry
 end
 
--- lamps of the E/R switchlights, the wing imbalance flags
 local function er_outputs(powered, xfer, er_pwr, er_dry)
 	er_outputs(powered, xfer, er_pwr, er_dry)
 	local wing_l, wing_r = (main[1] + main[2] + er[2]) * KG_TO_LB, (main[3] + main[4] + er[3]) * KG_TO_LB
@@ -608,7 +598,6 @@ function update()
 	end
 	prev_main = {main[1], main[2], main[3], main[4]}
 
-	-- outputs
 	local powered = dc
 	p_ro_pwr:set(powered and 1 or 0)
 	for n = 1, 4 do
@@ -628,7 +617,7 @@ function update()
 		p_er_cap[n]:set(cap_er[n])
 		p_er_xfer[n]:set(xfer[n] and 1 or 0)
 	end
-	for i, e in ipairs(ER_PUMPS) do                -- switchlight lamps (need DC)
+	for i, e in ipairs(ER_PUMPS) do
 		local sel = er_pump[e[1]][e[2]]
 		local run = sel and er_pwr[e[1]][e[2]] and not er_dry[e[1]]
 		p_er_on[i]:set((powered and sel) and 1 or 0)

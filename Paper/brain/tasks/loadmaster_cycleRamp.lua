@@ -1,4 +1,3 @@
--- LOADMASTER: cargo ramp and door, from the wheel's CARGO page (wheel.lua)
 local MOVE_TIME = 45
 local MAX_DP_PSI, MAX_OPEN_KT = 0.3, 250
 local MAX_ROLL_KT = 5
@@ -10,7 +9,7 @@ local function settle() wait_until(function() return not moving() end, MOVE_TIME
 
 task("loadmaster_ramp_down", function()
 	settle()
-	if ramp() > 0.6 then say("ramp_down"); return end      -- open already
+	if ramp() > 0.6 then say("ramp_down"); return end
 	if on_ground() then
 		if (get("GS") or 0) > MAX_ROLL_KT then say("ramp_rolling"); return end
 	else
@@ -26,7 +25,7 @@ end)
 
 task("loadmaster_ramp_up", function()
 	settle()
-	if ramp() < 0.01 then say("ramp_up"); return end       -- closed already
+	if ramp() < 0.01 then say("ramp_up"); return end
 	wait(1.5, 2.5)
 	say("ramp_coming_up")
 	if not press("RAMP_TOGGLE") then say("switch_failed"); return end

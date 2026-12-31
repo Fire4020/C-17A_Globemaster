@@ -1,4 +1,3 @@
--- MFD 4 (copilot outboard)
 dofile(LockOn_Options.common_script_path .. "devices_defs.lua")
 
 indicator_type = indicator_types.COMMON
@@ -16,9 +15,9 @@ page_subsets = {
 	[8] = path .. "mfd_pfd_page.lua",
 	[9] = path .. "mfd_testfmt_page.lua",
 	[10] = path .. "mfd_ppiske_page.lua",
-	[11] = path .. "mfd_tcas_page.lua",          -- PPI TCAS (page 11, Systems/tcas.lua)
-	[13] = path .. "mfd_chart_page.lua",         -- ND CHART (page 13, Systems/mfcp.lua)
-	[12] = path .. "mfd_dim_page.lua",           -- brightness: drawn last, over every page
+	[11] = path .. "mfd_tcas_page.lua",
+	[13] = path .. "mfd_chart_page.lua",
+	[12] = path .. "mfd_dim_page.lua",
 }
 pages       = { {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 12} }
 init_pageID = 1

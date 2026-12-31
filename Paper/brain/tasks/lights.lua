@@ -3,7 +3,7 @@ local function at(sw, v) return math.abs((get(sw) or -9) - v) < 0.25 end
 
 function lights_landing_on()  return at("LDG_WING_L", 1) and at("LDG_WING_R", 1) and at(NOSE[1], 1) and at(NOSE[2], 1) end
 function lights_landing_off() return at("LDG_WING_L", 0) and at("LDG_WING_R", 0) and not at(NOSE[1], 1) and not at(NOSE[2], 1) end
-function lights_taxi_on()     return (get(NOSE[1]) or -1) > -0.5 and (get(NOSE[2]) or -1) > -0.5 end   -- TAXI or LAND
+function lights_taxi_on()     return (get(NOSE[1]) or -1) > -0.5 and (get(NOSE[2]) or -1) > -0.5 end
 function lights_acol_on()     return (get("ACOL") or 0) > 0.5 end
 function lights_nav_on()      return (get("NAV_LT") or 0) > 0.05 end
 
@@ -20,7 +20,7 @@ end
 function lights_taxi(want)
 	local ok = true
 	for _i, sw in ipairs(NOSE) do
-		if want and at(sw, -1) then ok = set(sw, 0) and ok        -- OFF -> TAXI (LAND is left alone)
+		if want and at(sw, -1) then ok = set(sw, 0) and ok
 		elseif not want and at(sw, 0) then ok = set(sw, -1) and ok end
 	end
 	return ok

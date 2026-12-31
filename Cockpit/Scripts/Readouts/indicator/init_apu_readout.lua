@@ -1,4 +1,3 @@
--- APU readout (RPM over EGT), placed by READOUT_APU_CENTER / _BOTTOM / _RIGHT
 dofile(LockOn_Options.common_script_path .. "devices_defs.lua")
 
 indicator_type = indicator_types.COMMON

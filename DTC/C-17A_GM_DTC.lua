@@ -1,5 +1,3 @@
--- C-17A_GM page for ED's DTC manager (mission editor > EDIT > DTC, and in-game DTC)
-
 local TYPE = "C-17A_GM"
 
 local SAVER, SAVER_ERR = nil, nil
@@ -20,7 +18,6 @@ do
 	end
 end
 
--- pages
 local RADIOS = {
 	COM1 = {lo = 30.0,  hi = 399.975, n = 20, act = 118.25, stby = 126.4,
 	        presets = {251.0, 264.0, 265.0, 256.0, 254.0, 250.0, 270.0, 257.0, 255.0, 262.0,
@@ -40,7 +37,7 @@ local FPLN_PLANS = 7
 local TACT_PLAN = 7
 local WPN_PLAN = 8
 local WPN_MAX = 9
-local function is_pts(p) return p == TACT_PLAN or p == WPN_PLAN end       -- a list of points, not a route
+local function is_pts(p) return p == TACT_PLAN or p == WPN_PLAN end
 local TACT_TYPES = {
 	{id = "TAZ",   text = "TAZ - threat / avoidance zone"},
 	{id = "GRP",   text = "GRP - ground reference point"},
@@ -64,7 +61,6 @@ local fp_route_plan = 2
 local fp_new_kind = 1
 local FPLN_MAX_WPTS = 50
 
--- partition drop-down: id, panel, its tabs (page names), text
 local PARTITIONS = {
 	{id = 1, panel = "pCOMM",  pages = {"COM1", "COM2", "UHF", "VHF", "HF"}, text = "Communications (COMM)"},
 	{id = 2, panel = "pNAV",   pages = {"VORILS", "TACAN", "ADF"},           text = "Navigation (NAV)"},
@@ -75,7 +71,6 @@ local PARTITIONS = {
 data = {}
 sections = {"Radio", "NAV"}
 
--- defaults
 local function default_data()
 	local d = {COMM = {}, type = TYPE, name = "", terrain = ""}
 	for _, r in ipairs(RADIO_ORDER) do
@@ -95,7 +90,6 @@ local function default_data()
 	return d
 end
 
--- validation
 local function freq_in(lo, hi)
 	return function(t)
 		local v = tonumber(t)
@@ -134,7 +128,6 @@ local function valid_name(t)
 	return s
 end
 
--- widgets <-> data
 local function set_text(name, v) onAction(name, "setText", v == nil and "" or tostring(v)) end
 local function f3(v) return v and string.format("%.3f", v) or "" end
 
@@ -165,7 +158,6 @@ field("ebADF_stby",    function() return data.ADF.stby end, function(v) data.ADF
 field("ebIFF_m3a",     function() return data.IFF.mode3a end, function(v) data.IFF.mode3a = v end, valid_iff)
 field("ebIFF_stby",    function() return data.IFF.stby end,   function(v) data.IFF.stby = v end,   valid_iff)
 
--- check boxes: widget, getter, setter
 local CHECKS = {}
 local function checkbox(widget, get, set) CHECKS[#CHECKS + 1] = {w = widget, get = get, set = set} end
 for _, r in ipairs(RADIO_ORDER) do
@@ -186,18 +178,16 @@ local function fill()
 	for _, c in ipairs(CHECKS) do onAction(c.w, "setState", c.get() and true or false) end
 end
 
--- flight plans (F-14B(U) style)
-
 local MAP_WPT_ICON  = {classKey = 'P0091000041'}
-local MAP_TAZ_ICON  = {classKey = 'P0091000043'}     -- tactical tab: zones
-local MAP_GRP_ICON  = {classKey = 'P0091001207'}     --               reference points / obstructions
+local MAP_TAZ_ICON  = {classKey = 'P0091000043'}
+local MAP_GRP_ICON  = {classKey = 'P0091001207'}
 local MAP_ROUTE_RGB = {255 / 255, 255 / 255, 255 / 255}
 local NAME_MAX, PLAN_NAME_MAX = 8, 16
 
-local fp_plan     = 2       -- plan shown in the editor
-local fp_selected = nil     -- selected waypoint index
-local fp_mode     = "edit"  -- "edit", "add", "pan"
-local fp_drawn    = {}      -- map ids currently drawn
+local fp_plan     = 2
+local fp_selected = nil
+local fp_mode     = "edit"
+local fp_drawn    = {}
 local fp_active   = false
 
 local API = {
@@ -268,13 +258,12 @@ local function from_latlon(wp)
 	if x then wp.x, wp.y = x, y end
 end
 
--- airdrop at a waypoint
 local AD_MODES = {"OFF", "CARP - computed release point", "HARP - high altitude release"}
 local AD_LOADS = {{text = "PER - personnel", spd = 130}, {text = "HE - heavy equipment", spd = 150},
                   {text = "CDS - container delivery", spd = 145}}
-local AD_ESC   = {"OFF", "STRAIGHT AHEAD", "LEFT", "RIGHT"}        -- esc 0, 1, 2, 3
-local AD_RT    = {"OFF", "LEFT", "RIGHT"}                          -- rt 0, 2, 3
-local AD_DEF   = {ipd = 6, run = 2, esc = 0, escd = 4, rt = 0, pass = 2, rtw = 2}   -- mcd_airdrop.lua A.ROUTE_DEF
+local AD_ESC   = {"OFF", "STRAIGHT AHEAD", "LEFT", "RIGHT"}
+local AD_RT    = {"OFF", "LEFT", "RIGHT"}
+local AD_DEF   = {ipd = 6, run = 2, esc = 0, escd = 4, rt = 0, pass = 2, rtw = 2}
 local MAP_DROP_RGB = {255 / 255, 0 / 255, 255 / 255}
 local AD_WIDGETS = {"sFPLN_ad", "sFPLN_adMode", "coLFPLN_adMode", "sFPLN_adLoad", "coLFPLN_adLoad",
                     "sFPLN_adAlt", "sbFPLN_adAlt", "sFPLN_adSpd", "sbFPLN_adSpd", "sFPLN_adCrs", "sbFPLN_adCrs",
@@ -353,7 +342,6 @@ local function leg_ends(wps, i)
 	return ax, ay, bx, by
 end
 
--- map drawing
 local function clear_map()
 	for id in pairs(fp_drawn) do call("removeWaypoint", id) end
 	fp_drawn = {}
@@ -446,7 +434,6 @@ local function draw_lines()
 	draw_ad()
 end
 
--- list / detail widgets
 local function plan_label(i)
 	local p = data.FPLN.plans[i]
 	if i == 1 then return "1: " .. ((p.name ~= "" and p.name) or "ME ROUTE") end
@@ -468,7 +455,7 @@ local function total_nm(wps)
 	return t
 end
 
-local clear_armed = false   -- "Clear Plan" wants a second click
+local clear_armed = false
 
 local function refresh_grid()
 	onAction("gFPLN_wpts", "removeAllRows")
@@ -499,7 +486,6 @@ local function refresh_detail()
 		onAction(w, "setEnabled", on)
 	end
 	local gtxt, ltxt = "", ""
-	-- TACTICAL tab: the point's type, and what its two numbers are
 	if fp_plan == TACT_PLAN then
 		local kd = wp and tact_kind(wp) or TACT_TYPES[fp_new_kind].id
 		onAction("coLFPLN_type", "setEnabled", on)
@@ -567,7 +553,6 @@ function refresh_ad()
 	onAction("sbFPLN_adEscd", "setEnabled", on and esc > 0); onAction("sbFPLN_adEscd", "setValue", ad_get(wp, "escd"))
 	onAction("sbFPLN_adPass", "setEnabled", on and rt > 0);  onAction("sbFPLN_adPass", "setValue", ad_get(wp, "pass"))
 	onAction("sbFPLN_adRtw", "setEnabled", on and rt > 0);   onAction("sbFPLN_adRtw", "setValue", ad_get(wp, "rtw"))
-	-- what the drop comes to, in words
 	local note = ""
 	if wp and mode > 0 then
 		local r = ad_route(plan().waypoints, fp_selected)
@@ -619,7 +604,6 @@ local function refresh_plan_controls()
 	                    "btnFPLN_Rev", "btnFPLN_Clear"}) do
 		onAction(w, "setEnabled", can)
 	end
-	-- ROUTE tab / TACTICAL tab: the same page, different controls
 	local tact = fp_tact
 	for _, w in ipairs({"sFPLN_plan", "coLFPLN_plan", "sFPLN_planName", "ebFPLN_planName", "sFPLN_load", "coLFPLN_load",
 	                    "btnFPLN_Rev", "sFPLN_leg"}) do
@@ -691,7 +675,6 @@ local function fpln_refresh()
 	draw_map()
 end
 
--- map callbacks (global: the
 function onFPLNMapAdd(x, y)
 	if fp_mode ~= "add" or not editable() then return end
 	local wps = plan().waypoints
@@ -706,7 +689,7 @@ function onFPLNMapAdd(x, y)
 		refresh_grid(); refresh_detail(); draw_map()
 		return
 	end
-	if fp_plan == TACT_PLAN then                             -- a new tactical point: the type picked
+	if fp_plan == TACT_PLAN then
 		local kd = TACT_TYPES[fp_new_kind or 1].id
 		wp.kind = kd
 		wp.spd = (kd == "TAZ") and 5 or 0
@@ -747,7 +730,6 @@ function onFPLNMapSelect(id)
 	refresh_detail()
 end
 
--- widget callbacks
 local function on_plan_select(self)
 	local item = self:getSelectedItem()
 	if not item then return end
@@ -921,7 +903,6 @@ local function on_ad_combo(key, values)
 		ad_changed()
 	end
 end
--- a number: none (nil) at or below 'none', else lo .. hi
 local function on_ad_spin(key, lo, hi, none)
 	return function(self)
 		local wp = ad_wp()
@@ -941,7 +922,7 @@ end
 local function on_send()
 	local msg
 	if SAVER then
-		msg = SAVER.send(returnData(), TYPE)   -- never throws; returns a status line
+		msg = SAVER.send(returnData(), TYPE)
 	else
 		msg = "Send unavailable (" .. (SAVER_ERR or "?") .. ") - use Export"
 	end
@@ -999,7 +980,6 @@ local function fpln_bind()
 	onAction("sbFPLN_elev", "add_callback", {"onChange", on_spin("elev", -1500, 60000)})
 	onAction("sbFPLN_spd", "setRange", {0, 600}); onAction("sbFPLN_spd", "setStep", 10)
 	onAction("sbFPLN_spd", "add_callback", {"onChange", on_spin("spd", 0, 600)})
-	-- the AIRDROP block
 	local function items(list) local t = {}; for i, v in ipairs(list) do t[i] = {text = (type(v) == "table") and v.text or v, id = i} end; return t end
 	onAction("coLFPLN_adMode", "clear"); onAction("coLFPLN_adMode", "add", items(AD_MODES))
 	onAction("coLFPLN_adLoad", "clear"); onAction("coLFPLN_adLoad", "add", items(AD_LOADS))
@@ -1070,7 +1050,7 @@ function fpln_set_data(src)
 	local lp = tonumber(src.load_plan)
 	if lp and lp >= 1 and lp < TACT_PLAN then data.FPLN.load_plan = math.floor(lp) end
 	local plans = src.plans
-	if type(plans) ~= "table" and type(src.waypoints) == "table" then     -- old format
+	if type(plans) ~= "table" and type(src.waypoints) == "table" then
 		plans = {[2] = {name = "", waypoints = src.waypoints}}
 		if src.use_route == false then data.FPLN.load_plan = 2 end
 	end
@@ -1096,7 +1076,7 @@ function fpln_set_data(src)
 						            spd = math.floor(tonumber(w.spd) or 0)}
 						if not (wp.x and wp.y) then from_latlon(wp) end
 						if i ~= TACT_PLAN and type(w.ad) == "table" then wp.ad = ad_clean(w.ad) end
-						if i == TACT_PLAN and (w.kind == "TGT" or wp.name == "TGT") then      -- a Rapid Dragon target: to its own list
+						if i == TACT_PLAN and (w.kind == "TGT" or wp.name == "TGT") then
 							local tg = data.FPLN.plans[WPN_PLAN].waypoints
 							if #tg < WPN_MAX then wp.kind = nil; wp.name = "TGT"; wp.spd = 0; tg[#tg + 1] = wp end
 						else
@@ -1109,7 +1089,6 @@ function fpln_set_data(src)
 	end
 end
 
--- tabs / partitions
 local function set_tact_tab(which)
 	if which == (fp_tact and fp_plan or nil) then return end
 	if which then
@@ -1160,17 +1139,14 @@ local function on_partition(self)
 end
 
 local function bind_all()
-	-- partition drop-down
 	onAction("coL_UpperMenu", "clear")
 	local items = {}
 	for _, part in ipairs(PARTITIONS) do items[#items + 1] = {text = part.text, id = part.id} end
 	onAction("coL_UpperMenu", "add", items)
 	onAction("coL_UpperMenu", "selectItem", 1)
 	onAction("coL_UpperMenu", "add_callback", {"onChange", on_partition})
-	-- send button
 	onAction("btnSendC17", "add_callback", {"onChange", on_send})
 	onAction("sSendC17", "setText", SAVER and "" or ("Send unavailable (" .. (SAVER_ERR or "?") .. ")"))
-	-- tabs
 	for _, part in ipairs(PARTITIONS) do
 		for _, page in ipairs(part.pages) do
 			onAction("TGI_" .. page, "setWData", {partition = part.panel, page = page})
@@ -1189,7 +1165,6 @@ local function bind_all()
 		end})
 	end
 	fpln_bind()
-	-- check boxes
 	for _, c in ipairs(CHECKS) do
 		onAction(c.w, "add_callback", {"onChange", function(self)
 			c.set(self:getState() and true or false)
@@ -1198,7 +1173,6 @@ local function bind_all()
 	end
 end
 
--- DTC manager interface
 function init(isLoadDefaults)
 	clear_map()
 	data = default_data()
@@ -1281,7 +1255,7 @@ function setData(tbl)
 		take(tbl.IFF, "mode3a", valid_iff, data.IFF); take(tbl.IFF, "stby", valid_iff, data.IFF)
 		take(tbl.IFF, "standby", bool, data.IFF); take(tbl.IFF, "skip", bool, data.IFF)
 		if type(tbl.FPLN) == "table" then fpln_set_data(tbl.FPLN) end
-		if data.FPLN.load_plan >= 2 then fp_plan = data.FPLN.load_plan end   -- open the plan that loads
+		if data.FPLN.load_plan >= 2 then fp_plan = data.FPLN.load_plan end
 		data.name = tbl.name or ""
 	end
 	fill()

@@ -4,18 +4,17 @@ SetScale(FOV)
 local A  = GetAspect()
 local sc = GetScale()
 
--- layout (nudge to fit)
 local DIGITS   = 6
-local DIGIT_H  = 0.29             -- lit digit height (FOV units)
-local PITCH    = 0.28             -- digit to digit
-local RIGHT_X  = 0.86             -- right edge of the last digit
+local DIGIT_H  = 0.29
+local PITCH    = 0.28
+local RIGHT_X  = 0.86
 local ROW_Y    = 0.055
 local LOW_X, LOW_Y = 1.55, 0.0
 local CELL_H   = DIGIT_H / 0.78
 local CELL_W   = DIGIT_H * 0.65 / 0.8125
 local GAP      = PITCH - CELL_W
 local SEG      = {CELL_H * sc, CELL_W * sc, GAP * sc, 0}
-local GHOST    = true             -- dim unlit "888888" behind the digits
+local GHOST    = true
 
 local root = CreateElement "ceSimple"
 root.name           = "tfi_root"
@@ -43,9 +42,8 @@ local function digits(name, font, value, param)
 	Add(t)
 end
 if GHOST then digits("tfi_ghost", "seg_ghost", string.rep("8", DIGITS)) end
-digits("tfi_val", "seg_grey", nil, "FUEL_TOTAL_LB")     -- light grey, as the AFCS windows
+digits("tfi_val", "seg_grey", nil, "FUEL_TOTAL_LB")
 
--- LOW light (amber)
 local h = DIGIT_H * 0.8
 local low = CreateElement "ceStringPoly"
 low.name           = "tfi_low"

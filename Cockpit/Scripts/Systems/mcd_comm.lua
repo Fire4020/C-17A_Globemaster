@@ -1,4 +1,3 @@
--- MCD radio pages (loaded by Systems/mcd_device.lua)
 local M = {}
 
 M.radio, M.pre_pg = 1, 1
@@ -28,21 +27,19 @@ function M.any_on()
 	for i = 1, 6 do if pnum("CNC_R" .. i .. "_PWR") > 0.5 then return true end end
 	return false
 end
-function M.quick()                                   -- COMM INDEX *QUICK ON / OFF: all radios
+function M.quick()
 	local v = M.any_on() and 3 or 2
 	for i = 1, 6 do cmd(i, 4, v) end
 end
 
--- UP / DOWN
 function M.step(page, dir)
 	if page == 90 then
-		M.radio = (M.radio % 2 == 1) and M.radio + 1 or M.radio - 1      -- the other of the pair
+		M.radio = (M.radio % 2 == 1) and M.radio + 1 or M.radio - 1
 	elseif page == 91 then
 		M.pre_pg = (M.pre_pg - 1 + dir) % 4 + 1
 	end
 end
 
--- LSK k (1-6 left, 7-12 right) on page with scratchpad s.
 function M.lsk(page, k, s)
 	local i = M.radio
 	if page == 90 then
@@ -94,7 +91,7 @@ function M.publish(out)
 		out("MCD_PRE_" .. slot .. "_F", f)
 		out("MCD_PRE_" .. slot .. "_SET", f > 0 and 1 or 0)
 	end
-	for h = 1, 4 do out("MCD_" .. h .. "_QUICK", M.any_on() and 1 or 0) end   -- every MCD head
+	for h = 1, 4 do out("MCD_" .. h .. "_QUICK", M.any_on() and 1 or 0) end
 end
 
 return M

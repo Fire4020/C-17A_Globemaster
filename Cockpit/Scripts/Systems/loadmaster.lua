@@ -1,4 +1,3 @@
--- Forward loadmaster station (device LOADMASTER)
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
@@ -29,7 +28,6 @@ local function bay_light(arg, v)
 	end
 end
 
--- controls
 local A = {
 	STAIR = 600, BIT_ON = 601, BIT_FWD = 602, BIT_BACK = 603, BIT_VRFY = 604,
 	OBIGG_APU = 605, OBIGG_XFEED = 606, OBIGG_FANS = 607, OBIGG_GND = 609,
@@ -52,44 +50,43 @@ local A = {
 	ARM_CDS = 681, SIDEWALL = 682, DROP_GP = 683, L_LOCK_SEL = 684, R_LOCK_SEL = 685, CDS_SEL = 686,
 }
 local GUARDED = {
-	[613] = {guard = 612, hold = true},  [615] = {guard = 614},   -- RAMP BLOWDN ARM / RAMP
-	[624] = {guard = 623},   -- COMP LIGHTS EMERG (ON / NORM)
-	[633] = {guard = 632, hold = true},  [635] = {guard = 634, hold = true},   -- GANG LOCK BACKUP ADS LOCK / REL
-	[637] = {guard = 636, hold = true},  [639] = {guard = 638, hold = true},   -- L RAILS LOCK / REL
-	[641] = {guard = 640, hold = true},  [643] = {guard = 642, hold = true},   -- R RAILS LOCK / REL
-	[645] = {guard = 644},               [647] = {guard = 646},   -- DROGUE CHUTE LEFT / RIGHT DEPLOY
-	[649] = {guard = 648},               [651] = {guard = 650, hold = true},   -- TOW PLATE REL / CDS REL
-	[653] = {guard = 652},               [655] = {guard = 654, hold = true},   -- DROGUE JETTISON / EMERG DROGUE
+	[613] = {guard = 612, hold = true},  [615] = {guard = 614},
+	[624] = {guard = 623},
+	[633] = {guard = 632, hold = true},  [635] = {guard = 634, hold = true},
+	[637] = {guard = 636, hold = true},  [639] = {guard = 638, hold = true},
+	[641] = {guard = 640, hold = true},  [643] = {guard = 642, hold = true},
+	[645] = {guard = 644},               [647] = {guard = 646},
+	[649] = {guard = 648},               [651] = {guard = 650, hold = true},
+	[653] = {guard = 652},               [655] = {guard = 654, hold = true},
 }
 local GUARD_OF = {}
 for a, g in pairs(GUARDED) do GUARD_OF[g.guard] = a end
 local CMD_ARG = {}
 for a = FIRST_ARG, LAST_ARG do CMD_ARG[device_commands["Button_" .. (a - 599)]] = a end
 
--- the state
 local S = {
-	sw = {},   -- [arg] = position
+	sw = {},
 	lfcp = false, aux2 = false, aux3 = false, xfer = false,
 	arm = {L = false, TOW = false, R = false, CDS = false},
 	adsL = {}, adsR = {}, logL = {}, logR = {},
 	mv = {},
-	mvhold = {},   -- [key] = arg that must stay held for them to move
-	drogue = false,   -- a drogue chute deployed and towed
-	bkrel_n = 0,   -- backup releases (LM_BACKUP_REL_N)
-	ads_seq = 0,   -- the pilots' ADS sequence last seen
-	gates = {true, true, true, true, true},   -- CDS release gates 1 (forward) .. 5 (aft): whole
+	mvhold = {},
+	drogue = false,
+	bkrel_n = 0,
+	ads_seq = 0,
+	gates = {true, true, true, true, true},
 	sidewall = false, obigg = {false, false, false, false},
 	bit_on = false, bit_page = 1, bit_t = 0, bit_vrfy = false,
 	dim = false, test = false,
-	rigged = false,   -- set up for the drop from the wheel (RIG)
-	rig_type = 0,   -- ... for this drop type (1 / 2 / 3)
+	rigged = false,
+	rig_type = 0,
 	spent = {L = false, R = false},
 	rig_n = 0, rig_err = 0,
 }
 for a = FIRST_ARG, LAST_ARG do S.sw[a] = 0 end
 for i = 1, 12 do S.adsL[i], S.adsR[i] = true, true end
 for i = 1, 9 do S.logL[i], S.logR[i] = true, true end
-local held = {}   -- buttons held now (this PC's mouse)
+local held = {}
 
 local SHARE = {"sw", "lfcp", "aux2", "aux3", "xfer", "arm", "adsL", "adsR", "logL", "logR", "mv", "mvhold", "drogue", "bkrel_n", "ads_seq", "gates", "sidewall",
                "obigg", "bit_on", "bit_page", "bit_t", "bit_vrfy", "dim", "rigged", "rig_type", "spent", "rig_n", "rig_err"}
@@ -97,14 +94,12 @@ crew.channel(10,
 	function() return crew.pick(S, SHARE) end,
 	function(t) crew.take(S, t, SHARE) end)
 
--- power
-local function dc() return on("BUS_DC_1") end   -- forward loadmaster DC bus 1
+local function dc() return on("BUS_DC_1") end
 local function lights_ac() return on("BUS_AC_1") or on("BUS_AC_4") end
 local function lamp() return on("BUS_BATT") or on("BUS_DC_1") or on("BUS_DC_4") end
 local function panel_on() return S.lfcp and dc() end
 local function ground() return on("WOW") end
 
--- the ramp
 local CMD_CANOPY = 71
 local req_n = 0
 local function ramp_req(r)
@@ -117,7 +112,6 @@ local function ramp_press(open, kind)
 	elseif kind == "DOOR" then ramp_req(open and 5 or 6)
 	else ramp_req(open and 7 or 8) end
 end
--- button released
 local function ramp_release(kind)
 	local upper, lower, st = get("RAMP_UPPER"), get("RAMP_LOWER"), get("RAMP_STATE")
 	if kind == "RAMP" then ramp_req(1)
@@ -127,7 +121,6 @@ local function ramp_release(kind)
 		ramp_req(10)
 	end
 end
--- the blowdown: the ramp opens, not held
 local function ramp_to(open) ramp_req(open and 3 or 4) end
 local sync_t, sync_wait = 0, 0
 local function ramp_sync()
@@ -138,15 +131,13 @@ local function ramp_sync()
 		sync_t, sync_wait = 0, 1.5
 	end
 end
-local RAMP_BTN = {}   -- [arg] = {open, kind}
+local RAMP_BTN = {}
 RAMP_BTN[A.DR_OPEN], RAMP_BTN[A.DR_CLOSE] = {true, "DOOR_RAMP"}, {false, "DOOR_RAMP"}
 RAMP_BTN[A.DOOR_OPEN], RAMP_BTN[A.DOOR_CLOSE] = {true, "DOOR"}, {false, "DOOR"}
 RAMP_BTN[A.RAMP_OPEN], RAMP_BTN[A.RAMP_CLOSE] = {true, "RAMP"}, {false, "RAMP"}
 
--- locks
-local MOVE_S = 2.5   -- gang actuator run time (Fig 1-303)
+local MOVE_S = 2.5
 local BACKUP_S = 3.0
--- left locks forward LM AC bus 1, right AC bus 4
 local function lock_power(name) return on(name:sub(-1) == "L" and "BUS_AC_1" or "BUS_AC_4") end
 local function set_locks(name, from, to, locked, hold_arg)
 	if not lock_power(name) then return end
@@ -187,8 +178,7 @@ local function armed(i)
 	return S.sidewall and on("BUS_DC_4") and k >= 1 and i >= k and i <= 10 and S.adsR[i] and S.mv["adsR" .. i] == nil
 end
 
--- airdrop mechanisms
-local function backup_release()   -- ads_panel.lua: the load goes (LM_BACKUP_REL_N)
+local function backup_release()
 	S.bkrel_n = S.bkrel_n + 1
 	S.rigged = false
 end
@@ -232,7 +222,7 @@ local function inferred_type()
 	if rails == 2 then return 2 elseif rails == 1 then return 3 end
 	return 1
 end
-local function mc_type()   -- the flight plan's drop, or nil
+local function mc_type()
 	if get("AD_HAS_DROP") < 0.5 then return nil end
 	local t = math.floor(get("AD_TYPE") + 0.5)
 	return (t >= 1 and t <= 3) and t or nil
@@ -267,12 +257,12 @@ local function rig(secure)
 		knob_to(A.DROP_GP, 0); knob_to(A.CDS_SEL, 0)
 		for _, name in ipairs({"adsL", "adsR"}) do set_locks(name, 1, 12, true) end
 		for _, name in ipairs({"logL", "logR"}) do set_locks(name, 1, 9, true) end
-	elseif t == 2 then   -- heavy equipment: this CARP group's pairs and aft
+	elseif t == 2 then
 		local k = math.max(1, math.min(10, math.floor(get("AD_CARGO_PAIR") + 0.5)))
 		knob_to(A.CDS_SEL, 0)
 		knob_to(A.DROP_GP, (11 - k) / 10)
 		knob_to(A.L_LOCK_SEL, (13 - k) / 12)
-		knob_to(A.R_LOCK_SEL, 2 / 12)   -- 22-21: the ramp's pairs, which can't be armed
+		knob_to(A.R_LOCK_SEL, 2 / 12)
 		S.sidewall = on("BUS_DC_4")
 		set_locks("adsL", 1, k - 1, true); set_locks("adsL", k, 12, false)
 		set_locks("adsR", 1, 10, true); set_locks("adsR", 11, 12, false)
@@ -292,7 +282,6 @@ local function rig(secure)
 	S.rig_err = 0
 end
 
--- commands
 local BIT_PAGES = 2
 local BIT_OFF_S = 180
 
@@ -320,7 +309,7 @@ function SetCommand(command, value)
 		elseif value < -0.5 then new = 0 end
 		if new == cur then return end
 		value = new
-	elseif GUARD_OF[a] and value < 0.5 then   -- a guard closed: its switch back to OFF
+	elseif GUARD_OF[a] and value < 0.5 then
 		local sa = GUARD_OF[a]
 		S.sw[sa] = 0; held[sa] = nil
 	end
@@ -382,12 +371,10 @@ function SetCommand(command, value)
 	elseif a == A.EDRG and S.sw[A.EDRG_GUARD] > 0.5 and lamp() then S.drogue = false
 	elseif a == A.BLOW_RAMP and S.sw[A.BLOW_RAMP_GUARD] > 0.5 and S.sw[A.BLOW_ARM_GUARD] > 0.5
 	       and S.sw[A.BLOW_ARM] > 0.5 and lamp() then ramp_to(true)
-	-- maintenance monitor
 	elseif a == A.BIT_ON and dc() then S.bit_on, S.bit_page, S.bit_t, S.bit_vrfy = not S.bit_on, 1, 0, false
 	elseif a == A.BIT_FWD and S.bit_on then S.bit_page, S.bit_t, S.bit_vrfy = S.bit_page % BIT_PAGES + 1, 0, false
 	elseif a == A.BIT_BACK and S.bit_on then S.bit_page, S.bit_t, S.bit_vrfy = (S.bit_page - 2) % BIT_PAGES + 1, 0, false
 	elseif a == A.BIT_VRFY and S.bit_on then S.bit_t, S.bit_vrfy = 0, true
-	-- OBIGG SYSTEM switchlights: ground only
 	elseif a == A.OBIGG_APU and ground() and dc() then S.obigg[1] = not S.obigg[1]
 	elseif a == A.OBIGG_XFEED and ground() and dc() then S.obigg[2] = not S.obigg[2]
 	elseif a == A.OBIGG_FANS and ground() and dc() then S.obigg[3] = not S.obigg[3]
@@ -395,9 +382,8 @@ function SetCommand(command, value)
 	end
 end
 
--- lights
 local DIM = 0.3
-local LIGHTS = {}   -- [arg] = value before test / dim
+local LIGHTS = {}
 local function L(arg, v) LIGHTS[arg] = v and 1 or 0 end
 
 local press_avail = {false, false, false, false}
@@ -423,14 +409,13 @@ function update()
 			if t <= 0 then S.mv[k], S.mvhold[k] = nil, nil else S.mv[k] = t end
 		end
 	end
-	-- the pilots' ADS sequence
 	local seq, ad_type = math.floor(get("ADS_SEQ") + 0.5), drop_type()
 	if seq ~= S.ads_seq and not crew.follow() then
-		if seq == 2 and S.ads_seq == 1 and ad_type == 2 then   -- READY/DROGUE: the armed PDM(s) fire
+		if seq == 2 and S.ads_seq == 1 and ad_type == 2 then
 			if S.arm.L then fire_pdm("L") end
 			if S.arm.R then fire_pdm("R") end
-		elseif seq == 3 and ad_type == 2 then fire_trm(); S.rigged = false   -- JUMP/RELEASE: the TRM (this pass spent)
-		elseif seq == 3 and ad_type ~= 1 and ad_type ~= 2 then   -- CDS: the selected gates release
+		elseif seq == 3 and ad_type == 2 then fire_trm(); S.rigged = false
+		elseif seq == 3 and ad_type ~= 1 and ad_type ~= 2 then
 			if S.arm.CDS then cut_gates() end
 			S.arm.CDS = false
 			S.rigged = false
@@ -465,14 +450,13 @@ function update()
 		out("LM_HOLD_VALID", 1)
 	end
 
-	-- this panel's part of the airdrop logic
 	do
 		local door_up = get("RAMP_UPPER") >= 0.99
 		local pdm = S.arm.L or S.arm.R
 		local cds_armed = S.arm.CDS and cds_gate() >= 1
 		local k = drop_gp()
 		local locks_free = k >= 1
-		for i = k, 12 do   -- left released; right armed or released (item 9)
+		for i = k, 12 do
 			if k >= 1 and (S.adsL[i] or S.mv["adsL" .. i] or S.mv["adsR" .. i] or (S.adsR[i] and not armed(i))) then locks_free = false end
 		end
 		out("LM_ADS_LOGIC_1", b(not pdm and not S.arm.TOW and cds_gate() == 0 and not S.arm.CDS))
@@ -490,13 +474,11 @@ function update()
 		if S.bit_t >= BIT_OFF_S then S.bit_on = false end
 	end
 
-	-- requests to the other systems
 	out("LM_AUX_2_ON", b(S.aux2))
 	out("LM_AUX_3_ON", b(S.aux3))
 	out("LM_XFER_ON", b(S.xfer))
 	out("LM_LFCP_ON", b(pnl))
 
-	-- lighting
 	local ac = lights_ac()
 	out("LM_L_1300", ac and S.sw[A.PANEL] or 0)
 	out("LM_L_1301", (ac and pnl) and S.sw[A.LCD] or 0)
@@ -511,7 +493,6 @@ function update()
 		bay_light(1221, (not white) and step(S.sw[A.INCAND]) or 0)
 	end
 
-	-- LM FWD CONTR buttons
 	L(1310, pnl and S.aux2); L(1311, pnl and S.xfer); L(1312, pnl and S.aux3); L(1313, pnl)
 	L(1341, pnl and held[A.DR_OPEN]); L(1342, pnl and held[A.DR_CLOSE])
 	L(1343, pnl and held[A.DOOR_OPEN]); L(1344, pnl and held[A.DOOR_CLOSE])
@@ -526,34 +507,28 @@ function update()
 	lr(1351, S.adsL, kl, 12); lr(1353, S.adsR, kr, 12)
 	lr(1355, S.logL, 8, 9); lr(1357, S.logL, 1, 7); lr(1359, S.logR, 8, 9); lr(1361, S.logR, 1, 7)
 	L(1363, on("BUS_DC_4") and S.sidewall)
-	-- jump lights
 	L(1364, on("ADS_BAY_RED")); L(1365, on("ADS_ARM_LT")); L(1366, on("ADS_BAY_AMBER")); L(1367, on("ADS_BAY_GREEN"))
 	L(1400, lmp and not on("BUS_AC_1")); L(1401, lmp and not on("BUS_AC_4"))
 	L(1402, lmp and not on("BUS_DC_1")); L(1403, lmp and not on("BUS_DC_4"))
 	for arg = 1412, 1429 do L(arg, false) end
-	L(1412, lmp and get("RAMP_UPPER") > 0.01)   -- CARGO
-	L(1415, lmp and get("RAMP_LOWER") > 0.01)   -- RAMP
+	L(1412, lmp and get("RAMP_UPPER") > 0.01)
+	L(1415, lmp and get("RAMP_LOWER") > 0.01)
 	local smoke_test = (S.sw[A.SMOKE] > 0.5 and lmp) or on("SMOKE_DET_TEST_LIGHT")
 	for n = 1, 14 do L(1429 + n, smoke_test) end
-	-- aeromedical 60 Hz FAIL / RESET: no failures
 	L(1450, false); L(1451, false)
-	-- OBIGG SYSTEM: SEL white, OPEN / ON green
 	for i = 1, 4 do
 		L(1450 + 2 * i, dcp and S.obigg[i])
 		L(1451 + 2 * i, dcp and S.obigg[i] and ground())
 	end
 
-	-- ANN/DIGIT TEST: every light; ANN BRT/DIM
 	local test = S.test and lmp
 	local k = S.dim and DIM or 1
 	for arg, v in pairs(LIGHTS) do out("LM_L_" .. arg, (test and 1 or v) * k) end
 
-	-- the windows
 	out("LM_W_POWER", b(pnl or test))
-	out("LM_W_DIM_STEP", (S.dim and not test) and 1 or 0)   -- ANN BRT / DIM (one 40 % layer)
-	local lcd = S.sw[A.LCD]   -- LCD knob: 0 off .. 4 dimmest .. 0 full
+	out("LM_W_DIM_STEP", (S.dim and not test) and 1 or 0)
+	local lcd = S.sw[A.LCD]
 	out("LM_BIT_DIM_STEP", test and 0 or ((lcd < 0.02 or not ac) and 5 or math.floor((1 - lcd) * 4 + 0.5)))
-	-- LM FWD CONTR annunciators
 	local function W(name, v) out("LM_W_" .. name, b(test or (pnl and v))) end
 	for _, n in ipairs({2, 3}) do
 		W("HYD_AUX_" .. n, on("HYD_AUX_ON_" .. n))
@@ -562,7 +537,7 @@ function update()
 		W("HYD_QTY_LOW_" .. n, on("HYD_QTY_LOW_" .. n))
 	end
 	W("HYD_XFER", on("HYD_XFER_ON"))
-	W("DOOR_SYS_ARMED", true)   -- armed with power (para 1-1651)
+	W("DOOR_SYS_ARMED", true)
 	local up, lo, st = get("RAMP_UPPER"), get("RAMP_LOWER"), get("RAMP_STATE")
 	W("DOOR_NOT_LKD", up > 0.01 and up < 0.99)
 	W("DOOR_UP_LKD", up >= 0.99)
@@ -576,7 +551,7 @@ function update()
 	W("ARM_L_CHUTE", S.arm.L); W("ARM_R_CHUTE", S.arm.R); W("ARM_TOW_REL", S.arm.TOW)
 	W("ARM_CDS", S.arm.CDS and cds_gate() >= 1)
 	BLINK_T = (BLINK_T + DT) % 0.25
-	local blink_on = BLINK_T < 0.125   -- 4 / s
+	local blink_on = BLINK_T < 0.125
 	local function shown(name, i) return S[name][i] and (S.mv[name .. i] == nil or blink_on) or
 	                                     (not S[name][i] and S.mv[name .. i] ~= nil and blink_on) end
 	for i = 1, 12 do
@@ -598,12 +573,10 @@ function update()
 			out("LM_W_LIP_" .. side .. "_" .. i, v)
 		end
 	end
-	-- maintenance monitor
 	local bit = (S.bit_on and dcp) or test
 	out("LM_BIT_POWER", b(bit))
-	out("LM_BIT_PAGE", test and 0 or S.bit_page)   -- 0 = all segments (test)
+	out("LM_BIT_PAGE", test and 0 or S.bit_page)
 	out("LM_BIT_VRFY", b(S.bit_vrfy))
-	-- OBIGGS pressures, a digit a cell
 	for _, side in ipairs({"L", "R"}) do
 		local v = math.max(0, math.min(9999, math.floor(get("OBIGGS_" .. side .. "_PSI") / 10 + 0.5) * 10))
 		out("LM_BIT_OBIGGS_" .. side, v)
@@ -613,7 +586,6 @@ function update()
 		end
 	end
 
-	-- control positions
 	for a = FIRST_ARG, LAST_ARG do out("LM_SW_" .. a, S.sw[a]) end
 	for a in pairs(GUARDED) do out("LM_GSW_" .. a, 1 - S.sw[a]) end
 end
@@ -622,7 +594,6 @@ function post_initialize()
 	local birth = LockOn_Options.init_conditions and LockOn_Options.init_conditions.birth_place
 	if birth == "GROUND_HOT" or birth == "AIR_HOT" then
 		S.lfcp = true
-		-- the light knobs part way up
 		for a, v in pairs({[A.PANEL] = 0.6, [A.DIGIT] = 0.8, [A.LCD] = 0.8}) do
 			pcall(function() dev:performClickableAction(device_commands["Button_" .. (a - 599)], v, false) end)
 			S.sw[a] = v

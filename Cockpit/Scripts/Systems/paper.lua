@@ -13,7 +13,7 @@ local CMD = {TOGGLE = global_commands.PAPER_TOGGLE, NEXT = global_commands.PAPER
              BACK = global_commands.PAPER_BACK, HEAD = global_commands.PAPER_HEAD,
              RELEASE = global_commands.PAPER_RELEASE, RELOAD = global_commands.PAPER_RELOAD}
 for _k, c in pairs(CMD) do dev:listen_command(c) end
-local ITEM_CMD = {}                                   -- number keys: PRESS 1-8 on the wheel
+local ITEM_CMD = {}
 for i = 1, 8 do ITEM_CMD[global_commands["PAPER_ITEM_" .. i]] = i; dev:listen_command(global_commands["PAPER_ITEM_" .. i]) end
 
 local P = {}
@@ -21,19 +21,18 @@ local opened_now = false
 local function out(name, v) P[name] = P[name] or get_param_handle(name); P[name]:set(v) end
 local function pnum(name) P[name] = P[name] or get_param_handle(name); return tonumber(P[name]:get()) or 0 end
 
-local open, page, sel, stack = false, 1, 0, {}   -- sel 0: nothing (the hub)
+local open, page, sel, stack = false, 1, 0, {}
 local seq, waiting, wait_t = 0, false, 0
 local msg, msg_t = 0, 0
 local MSG_TIME, ACK_TIMEOUT = 4, 1.5
 
 local function show(id) msg, msg_t = id, MSG_TIME end
 local NOTES = false
-local function note(msg)                   -- dcs.log ("PAPER ...")
+local function note(msg)
 	if not NOTES then return end
 	if log and log.write and log.INFO then pcall(log.write, "PAPER", log.INFO, msg) else print("PAPER " .. msg) end
 end
 
--- head selection
 local HEAD_DEAD  = 6
 local DWELL      = 0.8
 local HEAD_STALE = 0.5
@@ -65,9 +64,9 @@ local function head_from_efm()
 	local function g(f) local ok, v = pcall(function() return B[f](B) end); return (ok and tonumber(v)) or 0 end
 	local h, p, b = 2 * math.pi - g("getHeading"), g("getPitch"), BANK_SIGN * g("getRoll")
 	local ch, sh, cp, sp, cb, sb = math.cos(h), math.sin(h), math.cos(p), math.sin(p), math.cos(b), math.sin(b)
-	local f  = {cp * ch, sp, cp * sh}                -- forward (x north, y up, z east)
-	local r0 = {-sh, 0, ch}                          -- right, wings level
-	local u0 = {-sp * ch, cp, -sp * sh}              -- up, wings level
+	local f  = {cp * ch, sp, cp * sh}
+	local r0 = {-sh, 0, ch}
+	local u0 = {-sp * ch, cp, -sp * sh}
 	local r = {r0[1] * cb - u0[1] * sb, r0[2] * cb - u0[2] * sb, r0[3] * cb - u0[3] * sb}
 	local u = {u0[1] * cb + r0[1] * sb, u0[2] * cb + r0[2] * sb, u0[3] * cb + r0[3] * sb}
 	local vx, vy, vz = pnum("C17_CAM_X"), pnum("C17_CAM_Y"), pnum("C17_CAM_Z")
@@ -81,7 +80,6 @@ local function head_from_efm()
 end
 local function items() return PAPER_MENU[page].items end
 
--- what each slot shows
 local function active(p, s)
 	local pg = PAPER_MENU[p]
 	local slot = pg and pg.items[s]
@@ -93,9 +91,8 @@ local function active(p, s)
 end
 local function shown(p, s) return active(p, s) ~= nil end
 local function show_check()
-	if sel > 0 and not shown(page, sel) then sel = 0 end          -- what you had selected went away
+	if sel > 0 and not shown(page, sel) then sel = 0 end
 end
--- the next shown slot from sel, going dir (+1 / -1); 0 if none
 local function step(dir)
 	local n = #items()
 	local s = sel
@@ -111,8 +108,8 @@ local function publish()
 	out("PAPER_SEL", sel - 1)
 	local m = PAPER_SUBTITLES and msg or 0
 	out("PAPER_MSG", m)
-	out("PAPER_MSG_BOX", (m > 0 and PAPER_BAR_BOX) and (PAPER_BAR_BOX(m)) or 0)   -- the bar's box for this line
-	out("PAPER_DEV", devices.PAPER)        -- this device's number
+	out("PAPER_MSG_BOX", (m > 0 and PAPER_BAR_BOX) and (PAPER_BAR_BOX(m)) or 0)
+	out("PAPER_DEV", devices.PAPER)
 	out("PAPER_SET_HOLD", hold_mode and 1 or 0)
 	out("PAPER_HEAD_WANT", (open and head_enabled) and 1 or 0)
 	out("PAPER_SET_HEAD", head_enabled and 1 or 0)
@@ -121,7 +118,6 @@ local function go_back()
 	if #stack > 0 then page = table.remove(stack); sel = 0 else open = false end
 end
 
--- what Paperweight sees
 local STATE_DT, state_t = 0.2, 0
 local R2D, M2FT, MS2KT = 180 / math.pi, 3.280840, 1.943844
 local S = get_base_data and get_base_data()
@@ -195,19 +191,19 @@ function SetCommand(command, value)
 		note("head selection " .. (head_enabled and "on" or "off"))
 		publish()
 		return
-	elseif command == CMD.RELOAD then                -- Paper.dll reloads the brain scripts
+	elseif command == CMD.RELOAD then
 		out("PAPER_RELOAD", pnum("PAPER_RELOAD") + 1)
 		note("reload brain")
 		return
-	elseif command == CMD.TOGGLE then                -- key down
+	elseif command == CMD.TOGGLE then
 		if not open then open, page, sel, stack = true, 1, 0, {}; opened_now = true
-		elseif not hold_mode then commit() end        -- tap: the second press chooses
-	elseif command == CMD.RELEASE then               -- key up
+		elseif not hold_mode then commit() end
+	elseif command == CMD.RELEASE then
 		if hold_mode and open then commit() end
 		opened_now = false
 	elseif not open then
 		return
-	elseif ITEM_CMD[command] then                    -- a number key: that slot, chosen
+	elseif ITEM_CMD[command] then
 		if shown(page, ITEM_CMD[command]) then sel = ITEM_CMD[command]; commit() end
 	elseif command == CMD.NEXT then
 		sel = step(1)
@@ -222,7 +218,6 @@ function SetCommand(command, value)
 	publish()
 end
 
--- Paperweight's hands
 local do_seq = 0
 local function hands()
 	local h = get_param_handle("PAPER_DO")
@@ -235,7 +230,7 @@ local function hands()
 	local sw = PAPER_SWITCHES[name]
 	local ok, how = false, "click"
 	if sw and v then
-		if sw.action and dispatch_action then             -- a DCS command, as a key press
+		if sw.action and dispatch_action then
 			how = "command " .. sw.action
 			ok = pcall(dispatch_action, nil, sw.action, v)
 		end
@@ -274,7 +269,7 @@ function update()
 		local y, p = head_read()
 		if y then
 			head.age = 0
-			if not head.yaw0 then head.yaw0, head.pitch0 = y, p     -- where you looked when it opened
+			if not head.yaw0 then head.yaw0, head.pitch0 = y, p
 			else
 				local dx = ((y - head.yaw0 + 180) % 360) - 180
 				local dy = p - head.pitch0
@@ -285,11 +280,11 @@ function update()
 				look_on = (r > PAPER_R_IN) and 2 or 1
 				if dx * dx + dy * dy > HEAD_DEAD * HEAD_DEAD then
 					local atan2 = math.atan2 or math.atan
-					local a = math.deg(atan2(dx, dy)) % 360      -- 0 up, clockwise (as the wheel)
+					local a = math.deg(atan2(dx, dy)) % 360
 					local slot = math.floor((a + 180 / PAPER_SLOTS) / (360 / PAPER_SLOTS)) % PAPER_SLOTS + 1
 					sel = shown(page, slot) and slot or 0
 				else
-					sel = 0                                  -- in the hub: nothing
+					sel = 0
 				end
 			end
 		elseif head.age > HEAD_STALE then

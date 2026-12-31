@@ -1,4 +1,3 @@
--- Navigation database for the mission computer (loaded by Systems/mcd_fpl.lua)
 local M = {}
 local DUMP = false
 local D2R = math.pi / 180
@@ -10,7 +9,7 @@ local function dist_nm(la1, lo1, la2, lo2)
 	return 2 * R_NM * math.asin(math.min(1, math.sqrt(a)))
 end
 local atan2 = math.atan2 or math.atan
-local function crs_deg(la1, lo1, la2, lo2)                 -- initial true course
+local function crs_deg(la1, lo1, la2, lo2)
 	local p1, p2, dl = la1 * D2R, la2 * D2R, (lo2 - lo1) * D2R
 	local y = math.sin(dl) * math.cos(p2)
 	local x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
@@ -66,7 +65,6 @@ local NAV_KIND = {[1] = "VOR", [2] = "DME", [3] = "VORDME", [4] = "TACAN", [5] =
 function M.load()
 	if M.loaded then return end
 	M.loaded = true
-	-- the airport list
 	local ok, list = pcall(dofile, LockOn_Options.script_path .. "Systems/airport_db.lua")
 	if ok and type(list) == "table" then
 		for _i, a in ipairs(list) do
@@ -78,7 +76,6 @@ function M.load()
 	end
 	local okT, T = pcall(require, "terrain")
 	if not okT or type(T) ~= "table" then L("terrain module not available"); return end
-	-- DCS airfields
 	local okA, ads = false, nil
 	if T.GetTerrainConfig then okA, ads = pcall(T.GetTerrainConfig, "Airdromes") end
 	if okA and type(ads) == "table" then
@@ -107,7 +104,6 @@ function M.load()
 						apt.dcs_name = nm
 						L(string.format("airdrome %s -> %s (%.1f NM)", nm, apt.icao, bd))
 					else
-						-- not in the list: from DCS
 						local code = type(ad.code) == "string" and ad.code ~= "" and ad.code:upper() or nm:upper():gsub("[^A-Z0-9]", ""):sub(1, 4)
 						apt = {icao = code, name = nm, lat = la, lon = lo, elev = 0, rwys = {}, dcs_only = true}
 						if ad.height then apt.elev = ad.height / 0.3048 end
@@ -115,7 +111,7 @@ function M.load()
 						M.by_icao[code] = M.by_icao[code] or apt
 						L(string.format("airdrome %s: not in the airport list, added as %s", nm, code))
 					end
-					if type(ad.code) == "string" and ad.code ~= "" then        -- DCS's own ICAO too
+					if type(ad.code) == "string" and ad.code ~= "" then
 						M.by_icao[ad.code:upper()] = M.by_icao[ad.code:upper()] or apt
 					end
 					for _k, rw in pairs(rl or {}) do
@@ -166,7 +162,6 @@ function M.load()
 	else
 		L("no Airdromes from the terrain module")
 	end
-	-- DCS beacons
 	local okB, bs = false, nil
 	if T.getBeacons then okB, bs = pcall(T.getBeacons) end
 	M.ils = {}
@@ -279,7 +274,6 @@ function M.runway(apt, id)
 	end
 	return nil
 end
--- every runway end of apt
 function M.runway_ends(apt)
 	local t = {}
 	for _i, r in ipairs(apt and apt.rwys or {}) do t[#t + 1] = end_of(r, 1); t[#t + 1] = end_of(r, 2) end

@@ -1,4 +1,3 @@
--- Maintenance monitor (BUILT IN TEST PANEL, TO 1C-17A-1 Figs 1-65 / 1-360)
 local PREFIX, ROOT, DARK = "lm_bit", "lm_bit_root", "lm_bit_dark"
 local POWER_PARAM, DIM_PARAM = "LM_BIT_POWER", "LM_BIT_DIM_STEP"
 local FIG_CX, FIG_CY, FIG_HALF = 0, 0, 1
@@ -24,7 +23,7 @@ local n_el = 0
 local function uname(s) n_el = n_el + 1; return PREFIX .. "_" .. s .. "_" .. n_el end
 local function size(cap_px, pitch_px)
 	local h, p = S(cap_px) / 0.70, S(pitch_px)
-	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}   -- {cell h, cell w, gap, line gap}
+	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}
 end
 
 local function text(str, px, py, sz, font, gate, align, parent)
@@ -61,7 +60,6 @@ local function number(param, fmt, px, py, sz, font, align, parent)
 	Add(t)
 end
 
--- a polygon , filled
 local function poly(pts, mat, gate, parent, additive)
 	local b = CreateElement "ceMeshPoly"
 	b.name           = uname("p")
@@ -81,7 +79,6 @@ local function poly(pts, mat, gate, parent, additive)
 	Add(b)
 end
 local function rect(x1, y1, x2, y2, mat, gate, parent) poly({{x1, y1}, {x1, y2}, {x2, y2}, {x2, y1}}, mat, gate, parent) end
--- a line , LINE_PX wide, horizontal or vertical
 local function line(x1, y1, x2, y2, mat, parent)
 	local w = LINE_PX / 2
 	if y1 == y2 then rect(x1 - w, y1 - w, x2 + w, y1 + w, mat, nil, parent)
@@ -123,7 +120,6 @@ local Y1, Y2 = A * 0.47, -A * 0.47
 local CELL_H = A * 0.78
 local F = {CELL_H * 0.85 * sc, PITCH * 0.74 * sc, PITCH * 0.26 * sc, 0}
 local X0 = -1 + PITCH * 0.13
--- the cells : dark grey, always
 for row = 0, 1 do
 	local y = row == 0 and Y1 or Y2
 	for i = 0, 15 do
@@ -145,7 +141,6 @@ local function page(name, n)
 	p.element_params = {"LM_BIT_PAGE"}; p.controllers = {{"parameter_in_range", 0, n - 0.5, n + 0.5}}
 	Add(p)
 end
--- test: every cell
 page("lm_bit_p0", 0)
 for _, y in ipairs({Y1, Y2}) do
 	for i = 0, 15 do
@@ -153,12 +148,10 @@ for _, y in ipairs({Y1, Y2}) do
 		rect(x + PITCH * 0.08, y - CELL_H / 2, x + PITCH * 0.92, y + CELL_H / 2, "lm_mat_white", nil, "lm_bit_p0")
 	end
 end
--- 1: LFCP BIT
 page("lm_bit_p1", 1)
 row_text("LFCP BIT     1/2", Y1, nil, "lm_bit_p1")
 row_text("NO FAULTS", Y2, {"LM_BIT_VRFY", -0.5, 0.5}, "lm_bit_p1")
 row_text("VERIFY PASS", Y2, {"LM_BIT_VRFY", 0.5, 1.5}, "lm_bit_p1")
--- 2: OBIGGS pressures
 page("lm_bit_p2", 2)
 row_text("OBIGGS PSI   2/2", Y1, nil, "lm_bit_p2")
 row_text("L", Y2, nil, "lm_bit_p2")

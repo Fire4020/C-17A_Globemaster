@@ -1,4 +1,3 @@
--- C-17A Globemaster III: cargo hook (GameGUI hook)
 if package.loaded["C17A_cargo_hook"] then return end
 local SHARED = {callbacks = nil, frame_t = -100, driven = false}
 package.loaded["C17A_cargo_hook"] = SHARED
@@ -17,7 +16,6 @@ local function warn(msg)
 	pcall(function() log.write("C17", log.WARNING, "C-17A cargo hook: " .. tostring(msg)) end)
 end
 
--- the rearm window's cargo functions, in whichever Lua state has them
 local STATES = {"gui", "config", "mission", "export", "server", "scripting"}
 local REMOTE_FIND = [[
 	local M = (package and package.loaded and package.loaded["MissionResourcesDialog"]) or MissionResourcesDialog
@@ -126,7 +124,6 @@ local function find_state()
 	return nil
 end
 
--- a vehicle and its cargo twin
 local TWINS = {
 	["Hummer"]               = {"C17_Cargo_HMMWV", 2400},
 	["M1043 HMMWV Armament"] = {"C17_Cargo_HMMWV_M1043", 3000},
@@ -148,7 +145,7 @@ local VCARGO = [==[
 	local ok, err = pcall(function()
 		local u = Unit.getByName(NAME)
 		if not u or not u:isExist() then error("no unit of that name") end
-		if WHO then                                         -- asked for by a player on the server: only a vehicle at his aircraft
+		if WHO then
 			local a = Unit.getByName(WHO)
 			if not a or not a:isExist() then error("the aircraft that asked is not there") end
 			local p, q = u:getPoint(), a:getPoint()
@@ -158,8 +155,6 @@ local VCARGO = [==[
 		local c = TWINS[vtype]
 		if not c then error("a " .. tostring(vtype) .. " cannot be packed: it has no cargo model yet") end
 		local pos, ctry = u:getPosition(), u:getCountry()
-		-- its paint: what an earlier unpack gave it, else what the mission gave the unit of this name
-		-- its paint: what an earlier unpack gave it, else what the mission gave the unit of this name
 		local livery = C17A_LIVERY and C17A_LIVERY[NAME]
 		if not livery then
 			pcall(function()
@@ -173,7 +168,7 @@ local VCARGO = [==[
 			end)
 		end
 		u:destroy()
-		C17A_PACKED = C17A_PACKED or {}                     -- cargo name -> what it is (kept for unpacking)
+		C17A_PACKED = C17A_PACKED or {}
 		C17A_PACKED["[V] " .. NAME] = {vtype = vtype, ctype = c[1], ctry = ctry, livery = livery}
 		timer.scheduleFunction(function()
 			local ok2, err2 = pcall(function()
@@ -187,12 +182,10 @@ local VCARGO = [==[
 	if not ok then trigger.action.outText("C-17: " .. NAME .. ": " .. tostring(err), 10) end
 ]==]
 local TO_VEHICLE = [==[
-	-- the vehicle itself, a second from now (made in the same instant as what stood there is removed, DCS stacks them)
-	-- the vehicle itself, a second from now (made in the same instant as what stood there is removed, DCS stacks them)
 	local function make_vehicle(vtype, ctry, x, z, heading)
 		local uname = NAME:gsub("^%[V%] ", "")
-		local livery = C17A_PACKED and C17A_PACKED[NAME] and C17A_PACKED[NAME].livery      -- the paint it was packed in
-		C17A_LIVERY = C17A_LIVERY or {}; C17A_LIVERY[uname] = livery                          -- (kept: the mission does not know this new unit)
+		local livery = C17A_PACKED and C17A_PACKED[NAME] and C17A_PACKED[NAME].livery
+		C17A_LIVERY = C17A_LIVERY or {}; C17A_LIVERY[uname] = livery
 		if C17A_PACKED then C17A_PACKED[NAME] = nil end
 		timer.scheduleFunction(function()
 			local ok2, err2 = pcall(function()
@@ -207,7 +200,7 @@ local TO_VEHICLE = [==[
 		local ok, err = pcall(function()
 			local st = obj or StaticObject.getByName(NAME)
 			if not st or not st:isExist() then error("no cargo of that name") end
-			if WHO and not obj then                             -- (as for packing: only at the asking player's aircraft)
+			if WHO and not obj then
 				local a = Unit.getByName(WHO)
 				if not a or not a:isExist() then error("the aircraft that asked is not there") end
 				local p, q = st:getPoint(), a:getPoint()
@@ -271,7 +264,6 @@ local HALO = [==[
 					if not grp then error("the group is gone") end
 					local at = men[1]
 					pcall(function() local p = grp:getUnit(1):getPoint(); at = {x = p.x, z = p.z} end)
-					-- where the group is: its first man still there, and how far the others are from him
 					local function where()
 						local g2 = Group.getByName(gname)
 						local us = g2 and g2:isExist() and g2:getUnits() or {}
@@ -291,12 +283,6 @@ local HALO = [==[
 					end
 					send(grp, at)
 					env.info(string.format("C-17A HALO: %s sent on its way: %.0f m to go", gname, math.sqrt((mx - at.x) ^ 2 + (mz - at.z) ^ 2)))
-					-- ON ITS WAY IT IS WATCHED (2026-12-14, "at some point they just freeze and stop moving, or at least stop
-					-- moving fast"; nothing in dcs.log said why). Every 10 s: where its first man is. Short of the point and
-					-- not 3 m on in 30 s, it is sent again from where it stands (five times at most, then left alone); once
-					-- a minute, and whenever it is sent again, a line in dcs.log - how far to go, how fast it has been
-					-- going, how far apart its men are - so that a stop can be read there. Ends within 30 m of the
-					-- point, when the group is gone, or after two hours.
 					local t0, last, still, again, told = timer.getTime(), nil, 0, 0, 0
 					timer.scheduleFunction(function(_a, now)
 						local okw, nxt = pcall(function()
@@ -330,7 +316,7 @@ local HALO = [==[
 ]==]
 local VWATCH = TO_VEHICLE .. [==[
 	local info = C17A_PACKED and C17A_PACKED[NAME]
-	C17A_TAKEN = C17A_TAKEN or {}                       -- dropped objects a watch has taken as its own, by name
+	C17A_TAKEN = C17A_TAKEN or {}
 	local mine = nil
 	local centre = nil
 	pcall(function() centre = ((WHO and Unit.getByName(WHO)) or world.getPlayer()):getPoint() end)
@@ -342,8 +328,6 @@ local VWATCH = TO_VEHICLE .. [==[
 		pcall(function() local p = o:getPoint(); t[#t + 1] = string.format("at %.0f, %.0f, height %.0f, %.0f above the ground", p.x, p.z, p.y, p.y - land.getHeight({x = p.x, y = p.z})) end)
 		return table.concat(t, ", ")
 	end
-	-- the cargo: by its name, else the one object of its type that is not another packed vehicle
-	-- the cargo: by its name, else the one object of its type that is not another packed vehicle
 	local function find(report)
 		local st = StaticObject.getByName(NAME)
 		if st and st:isExist() then if report then env.info("C-17A cargo: " .. NAME .. " " .. report .. ": a static object of that name, " .. describe(st)) end; return st end
@@ -356,7 +340,7 @@ local VWATCH = TO_VEHICLE .. [==[
 					local ok, ty = pcall(function() return o:getTypeName() end)
 					if ok and ty == info.ctype then
 						local ok2, nm = pcall(function() return o:getName() end)
-						if not (ok2 and nm ~= NAME and C17A_PACKED[nm]) then found[#found + 1] = o end      -- (not another packed vehicle)
+						if not (ok2 and nm ~= NAME and C17A_PACKED[nm]) then found[#found + 1] = o end
 					end
 					return true
 				end)
@@ -365,10 +349,6 @@ local VWATCH = TO_VEHICLE .. [==[
 			env.info("C-17A cargo: " .. NAME .. " " .. report .. ": not a static object of that name; objects of type " .. info.ctype .. " found: " .. #found)
 			for i = 1, math.min(#found, 6) do env.info("C-17A cargo:    " .. describe(found[i])) end
 		end
-		-- the one this watch took before; else one of this name; else one no other watch has taken
-		-- (two dropped vehicles of one type cannot be told apart, and need not be)
-		-- the one this watch took before; else one of this name; else one no other watch has taken
-		-- (two dropped vehicles of one type cannot be told apart, and need not be)
 		local function key(o) local ok, nm = pcall(function() return o:getName() end); return ok and nm ~= nil and tostring(nm) or nil end
 		local pick = nil
 		for i = 1, #found do if mine and key(found[i]) == mine then pick = found[i] end end
@@ -381,7 +361,7 @@ local VWATCH = TO_VEHICLE .. [==[
 		return pick
 	end
 	local t0, last, last_t, still_for = timer.getTime(), nil, nil, 0
-	local seen, gone_since = nil, nil                   -- what was last known of it; since when it has not been found
+	local seen, gone_since = nil, nil
 	local told5, told30, next_note = false, false, 2
 	timer.scheduleFunction(function(_arg, time)
 		local ok, again = pcall(function()
@@ -396,13 +376,11 @@ local VWATCH = TO_VEHICLE .. [==[
 				last, last_t, still_for = nil, nil, 0
 				gone_since = gone_since or now
 				if seen and now - gone_since >= 0.3 and seen.agl < 60 then
-					-- (the fallback: it should have been caught just above the ground, below)
-					-- (the fallback: it should have been caught just above the ground, below)
 					local vtype = info and info.vtype
 					if not vtype then for t, c in pairs(TWINS) do if c[1] == seen.ctype then vtype = t end end end
 					if not vtype then env.warning("C-17A cargo: " .. NAME .. " landed, but what vehicle it was is not known: not unpacked"); return false end
 					env.info(string.format("C-17A cargo: %s gone from the world %.0f m above the ground after %.1f s: landed; the vehicle is made at %.0f, %.0f", NAME, seen.agl, el, seen.x, seen.z))
-					pcall(function() local wreck = StaticObject.getByName(NAME); if wreck then wreck:destroy() end end)      -- what is left of it, if DCS still has it
+					pcall(function() local wreck = StaticObject.getByName(NAME); if wreck then wreck:destroy() end end)
 					trigger.action.outText("C-17: " .. NAME:gsub("^%[V%] ", "") .. " is on the ground: unpacking", 8)
 					make_vehicle(vtype, (info and info.ctry) or seen.ctry, seen.x, seen.z, seen.heading)
 					return false
@@ -426,30 +404,20 @@ local VWATCH = TO_VEHICLE .. [==[
 			pcall(function() seen.ctry = st:getCountry() end)
 			seen.heading = seen.heading or 0
 			if note then env.info(string.format("C-17A cargo: %s %.0f s: %.0f m above the ground, %.1f m/s", NAME, el, agl, speed or 0)) end
-			-- An airdropped cargo is caught just above the ground: DCS takes one that lands as
-			-- destroyed and leaves a wreck no script can reach, which the vehicle would stand in.
-			-- So within a fifth of a second of the ground (never less than 2.5 m) the cargo, still
-			-- whole, is removed and the vehicle made on the ground under it.
-			-- An airdropped cargo is caught just above the ground: DCS takes one that lands as
-			-- destroyed and leaves a wreck no script can reach, which the vehicle would stand in.
-			-- So within a fifth of a second of the ground (never less than 2.5 m) the cargo, still
-			-- whole, is removed and the vehicle made on the ground under it.
 			if speed and speed > 2 and agl < math.max(2.5, speed * 0.2) then
 				env.info(string.format("C-17A cargo: %s caught %.1f m above the ground at %.1f m/s after %.1f s: unpacking", NAME, agl, speed, el))
 				trigger.action.outText("C-17: " .. NAME:gsub("^%[V%] ", "") .. " is on the ground: unpacking", 8)
 				to_vehicle(st)
 				return false
 			end
-			-- one set down by an unload: standing still on the ground
-			-- one set down by an unload: standing still on the ground
 			if (still_for >= 1 and agl < 3) or still_for >= 5 then
 				find("standing on the ground after " .. string.format("%.1f", el) .. " s")
 				trigger.action.outText("C-17: " .. NAME:gsub("^%[V%] ", "") .. " is on the ground: unpacking", 8)
 				to_vehicle(st)
 				return false
 			end
-			if el >= 1800 then return false end              -- half an hour: given up
-			return (agl < 150 and speed and speed > 2) and 0.05 or 0.5      -- looked at closely on the way down the last 150 m
+			if el >= 1800 then return false end
+			return (agl < 150 and speed and speed > 2) and 0.05 or 0.5
 		end)
 		if not ok then env.warning("C-17A cargo: " .. NAME .. ": watch failed: " .. tostring(again)) end
 		if ok and again then return time + again end
@@ -468,7 +436,6 @@ local list_state, list_next_t, list_beat, list_failed = nil, 0, 0, false
 local list_find_t = 0
 local supply_row, supply_next_t = nil, 0
 
--- supply: the warehouse of the base the aircraft is at, and supply crates
 local SUPPLY_LIB = [==[
 C17A_SUPPLY = {crates = (C17A_SUPPLY and C17A_SUPPLY.crates) or {}, n = (C17A_SUPPLY and C17A_SUPPLY.n) or 0, version = 3}
 local S = C17A_SUPPLY
@@ -484,10 +451,6 @@ local function nearest_base(p)
 	end
 	return best, bd
 end
--- the base the aircraft is at (within 8 km), how far, the aircraft. The aircraft: this PC's own,
--- or on a server the one a request came from (S.who, its unit name, set before each call)
--- the base the aircraft is at (within 8 km), how far, the aircraft. The aircraft: this PC's own,
--- or on a server the one a request came from (S.who, its unit name, set before each call)
 function S.base()
 	local me = nil
 	if S.who then me = Unit.getByName(S.who) else me = world.getPlayer() end
@@ -497,29 +460,15 @@ function S.base()
 	if not best or bd > 8000 then return nil, bd, me end
 	return best, bd, me
 end
--- a warehouse's stock of one thing, and whether it has no limit on it (an unlimited warehouse
--- lists nothing itself and answers a million for any item)
--- a warehouse's stock of one thing, and whether it has no limit on it (an unlimited warehouse
--- lists nothing itself and answers a million for any item)
 local function stock(wh, inv, item)
 	local listed = (inv.weapon and inv.weapon[item]) or (inv.aircraft and inv.aircraft[item])
 	local ok, c = pcall(function() return wh:getItemCount(item) end)
 	c = ok and tonumber(c) or 0
 	return c, (listed == nil and c >= 1000000)
 end
--- THE MOD'S TROOP ITEMS AT A BASE (2026-12-14). A mission's warehouse with a set stock holds only what its
--- maker gave it, and almost no mission will have given it "C-17 troops" - the TROOPS tab then had nobody to load
--- anywhere. So: a base is MANAGED for troops only where it has held any of them - seen with some in stock at any
--- look (remembered: a base emptied by loading stays managed). At a base that is not managed, and where DCS does not
--- know the items at all, any number can be loaded and nothing is taken out of the warehouse. A mission maker who
--- wants bases without stock to give nobody sets C17A_TROOPS_STRICT = true in a mission script.
--- (DCS names the items by their shape, without braces: "weapons.containers.C17_TROOP_M4" - seen 2026-12-14 in the
--- warehouse's own list; looking for "{C17_TROOP_" found none of them, and a stocked base counted as not stocked.)
--- Returns the items DCS knows (key -> the warehouse's name for it), how many, and whether the base is managed.
 local function troop_state(ab, wh, inv)
 	if not S.troop_names then
 		local names, n = {}, 0
-		-- (one item for every kind of man since 2026-12-14: "weapons.containers.C17_TROOPS")
 		pcall(function() for name in pairs(wh:getResourceMap() or {}) do if tostring(name):find("C17_TROOPS", 1, true) then names[1] = name; n = 1 end end end)
 		if n > 0 then S.troop_names, S.troop_known = names, n end
 	end
@@ -541,16 +490,6 @@ local function liquid(wh, inv, i)
 	local listed = inv.liquids and tonumber(inv.liquids[i])
 	return c, (c >= 1000000 and listed ~= c)
 end
--- DCS keeps a store of its own for every cargo object (Warehouse.getCargoAsWarehouse): what a
--- crate holds is put there too, so that DCS, other aircraft's cargo tools and mission scripts
--- that read it see the same contents. It does not change the cargo's weight (tried 2026-11-18:
--- 10 missiles and 500 kg of fuel added, getCargoWeight as before), so the weight is still set by
--- making the crate at the weight of what it holds.
--- DCS keeps a store of its own for every cargo object (Warehouse.getCargoAsWarehouse): what a
--- crate holds is put there too, so that DCS, other aircraft's cargo tools and mission scripts
--- that read it see the same contents. It does not change the cargo's weight (tried 2026-11-18:
--- 10 missiles and 500 kg of fuel added, getCargoWeight as before), so the weight is still set by
--- making the crate at the weight of what it holds.
 function S.sync(name, delay)
 	local function now()
 		pcall(function()
@@ -568,8 +507,6 @@ function S.sync(name, delay)
 	end
 	if delay then timer.scheduleFunction(now, nil, timer.getTime() + delay) else now() end
 end
--- what DCS's own store for a cargo object holds: items, fuel
--- what DCS's own store for a cargo object holds: items, fuel
 local function held(st)
 	local items, liq = {}, {}
 	pcall(function()
@@ -581,10 +518,6 @@ local function held(st)
 	end)
 	return items, liq
 end
--- cargo objects near the aircraft that are not supply crates of ours (and not packed vehicles):
--- any of them can be given contents too
--- cargo objects near the aircraft that are not supply crates of ours (and not packed vehicles):
--- any of them can be given contents too
 local function others(me)
 	local list = {}
 	pcall(function()
@@ -617,8 +550,6 @@ function S.read()
 			out[#out + 1] = "ulq|" .. table.concat(u, "|")
 			local map = {}
 			pcall(function() map = wh:getResourceMap() or {} end)
-			-- (the mod's troop items, as DCS knows them: none at all means its entry.lua's declarations did not take;
-			-- some, with none in stock, that this mission's warehouse has none - EFM GameMenu.cpp, the TROOPS tab)
 			do local _names, tk, managed = troop_state(ab, wh, inv); out[#out + 1] = "tk|" .. tk; out[#out + 1] = "tm|" .. (managed and 1 or 0) end
 			local function key(name) local t = map[name]; return type(t) == "table" and (tostring(t[1]) .. "." .. tostring(t[2]) .. "." .. tostring(t[3]) .. "." .. tostring(t[4])) or "0" end
 			local nw, na = 0, 0
@@ -659,12 +590,6 @@ function S.read()
 	end)
 	return ok and res or ("error|" .. clean(res))
 end
--- "i|item|count|kg each" / "l|fuel|kg" lines -> items, kg each, fuel, the weight of it all
--- an item named by its type number ("weapons.missiles.#4.4.7.106": a client's PC knows the
--- weapons by number only) -> the name the warehouses know it by
--- "i|item|count|kg each" / "l|fuel|kg" lines -> items, kg each, fuel, the weight of it all
--- an item named by its type number ("weapons.missiles.#4.4.7.106": a client's PC knows the
--- weapons by number only) -> the name the warehouses know it by
 local function real(item)
 	local ws = tostring(item):match("#([%d%.]+)$")
 	if not ws then return item end
@@ -699,10 +624,6 @@ end
 local function spawn(name, c, x, z, heading)
 	return coalition.addStaticObject(c.country, {type = c.type, name = name, category = "Cargos", canCargo = true, mass = c.mass, x = x, y = z, heading = heading or 0, dead = false})
 end
--- moves the difference between what a crate holds (old) and is to hold (new) out of / into the
--- warehouse; nil if all of it could be done, else what there is not enough of (nothing is moved then)
--- moves the difference between what a crate holds (old) and is to hold (new) out of / into the
--- warehouse; nil if all of it could be done, else what there is not enough of (nothing is moved then)
 local function transfer(wh, old_items, old_liq, items, liq)
 	local inv = wh:getInventory()
 	local names = {}
@@ -746,16 +667,6 @@ function S.make(ctype, tare, label, spec)
 		S.crates[name] = c
 		local pos = me:getPosition()
 		local k = (S.n - 1) % 8
-		-- (round the cargo door point - C-17A_GM.lua out_door, 12.5 m behind the origin - left and
-		--  right of the ramp in turn: DCS's loading reach is short and not ours to set; 30 m behind
-		--  was outside it, 2026-11-18, and so were the old outer slots ~14.5 m from the door, 2026-11-20.
-		--  Now every slot is within 9 m of it: 4 at 6.5 m (50 / 90 deg off the tail), then 4 at 9 m
-		--  (60 / 90 deg) - clear of the ramp (5.5 m wide) and of the fuselage beside the door.)
-		-- (round the cargo door point - C-17A_GM.lua out_door, 12.5 m behind the origin - left and
-		--  right of the ramp in turn: DCS's loading reach is short and not ours to set; 30 m behind
-		--  was outside it, 2026-11-18, and so were the old outer slots ~14.5 m from the door, 2026-11-20.
-		--  Now every slot is within 9 m of it: 4 at 6.5 m (50 / 90 deg off the tail), then 4 at 9 m
-		--  (60 / 90 deg) - clear of the ramp (5.5 m wide) and of the fuselage beside the door.)
 		local SLOTS = {{6.5, 50}, {6.5, 90}, {9.0, 60}, {9.0, 90}}
 		local sl = SLOTS[math.floor(k / 2) + 1]
 		local a = math.rad(sl[2])
@@ -774,16 +685,12 @@ function S.edit(name, aboard, spec)
 		if me:inAir() then return "only on the ground" end
 		if not ab then return "no base within 8 km" end
 		local items, each, liq, kg = parse(spec)
-		if c then                                           -- (a weight not given - a client does not know them all - is the one the crate has)
+		if c then
 			kg = 0
 			for item, n in pairs(items) do if (each[item] or 0) <= 0 then each[item] = c.each[item] or 0 end; kg = kg + n * each[item] end
 			for _i, k in pairs(liq) do kg = kg + k end
 		end
 		if not c then
-			-- a cargo object that is not a supply crate of ours yet: taken on as one, with what
-			-- DCS's store for it holds and its weight as it stands for the empty crate
-			-- a cargo object that is not a supply crate of ours yet: taken on as one, with what
-			-- DCS's store for it holds and its weight as it stands for the empty crate
 			local st0 = StaticObject.getByName(name)
 			if not st0 or not st0:isExist() then return "no such cargo" end
 			local okw, w = pcall(function() return st0:getCargoWeight() end)
@@ -795,18 +702,12 @@ function S.edit(name, aboard, spec)
 			c.mass = c.tare + held_kg
 			S.crates[name] = c
 		end
-		-- an aircraft goes in the large ISO container only (anything not "weapons.<...>" is an airframe)
-		-- an aircraft goes in the large ISO container only (anything not "weapons.<...>" is an airframe)
 		if c.type ~= "iso_container" then
 			for item in pairs(items) do if item:sub(1, 8) ~= "weapons." and not c.items[item] then return "aircraft go in the large ISO container only" end end
 		end
 		local why = transfer(ab:getWarehouse(), c.items, c.liq, items, liq)
 		if why then return why end
 		c.items, c.each, c.liq, c.mass = items, each, liq, c.tare + kg
-		-- a crate standing on the ground is put there again at its new weight (a cargo object's
-		-- weight is set when it is made); one on board keeps the weight DCS has for it
-		-- a crate standing on the ground is put there again at its new weight (a cargo object's
-		-- weight is set when it is made); one on board keeps the weight DCS has for it
 		local st = StaticObject.getByName(name)
 		if not aboard and st and st:isExist() then
 			local pos = st:getPosition()
@@ -818,8 +719,6 @@ function S.edit(name, aboard, spec)
 	end)
 	return ok and res or ("error: " .. tostring(res))
 end
--- a crate is down at x, z: into the warehouse of a base within 5 km, unless it is where it came from
--- a crate is down at x, z: into the warehouse of a base within 5 km, unless it is where it came from
 local function deliver(name, x, z)
 	local c = S.crates[name]
 	if not c then return end
@@ -838,10 +737,6 @@ local function deliver(name, x, z)
 	trigger.action.outText(string.format("C-17: supply crate %s delivered to %s: %d item(s), %d kg of fuel", label, ab:getName(), n, kg), 12)
 	env.info("C-17A cargo: supply crate " .. name .. " delivered to " .. ab:getName())
 end
--- a crate has left the aircraft: followed down (an airdropped one is caught just above the
--- ground and stood there again, since DCS takes one that lands as destroyed), then delivered
--- a crate has left the aircraft: followed down (an airdropped one is caught just above the
--- ground and stood there again, since DCS takes one that lands as destroyed), then delivered
 function S.left(name)
 	local c = S.crates[name]
 	if not c then return "no such crate" end
@@ -852,7 +747,7 @@ function S.left(name)
 			local st = StaticObject.getByName(name)
 			if not st or not st:isExist() then
 				gone = gone or now
-				if seen and now - gone >= 0.3 and seen.agl < 60 then          -- landed and gone: stood there again
+				if seen and now - gone >= 0.3 and seen.agl < 60 then
 					spawn(name, c, seen.x, seen.z, seen.heading)
 					S.sync(name, 1)
 					deliver(name, seen.x, seen.z)
@@ -883,12 +778,6 @@ function S.left(name)
 	end, nil, timer.getTime() + 0.5)
 	return "watching"
 end
--- TROOPS (the cargo window's TROOPS tab: a chalk is made up of men drawn from the base's warehouse).
--- The men are a warehouse item of the mod's own (Database/db_C17_Troops.lua: "C-17 troops") - a
--- mission maker stocks it at a base like any ammunition. spec: "+M4=8,M249=2" takes them out of the
--- warehouse of the base the aircraft stands at; "-M4=3" puts them back (a chalk unloaded again).
--- Answers "ok", or what was wrong. A warehouse with no limit on weapons has any number of them, and so has a
--- base that has never held any (troop_state above: not managed - nothing is taken from or put into it).
 function S.troops(spec)
 	spec = tostring(spec or "")
 	local give = spec:sub(1, 1) == "-"
@@ -905,7 +794,6 @@ function S.troops(spec)
 	local inv = wh:getInventory() or {}
 	local names, _known, managed = troop_state(ab, wh, inv)
 	if not managed then return spec:find("=%d") and "ok" or "nothing asked for" end
-	-- (the kinds are the chalk's own affair: the warehouse counts men)
 	local item, men = names[1], 0
 	for _key, n in spec:gmatch("([%w_]+)=(%d+)") do men = men + tonumber(n) end
 	if men == 0 then return "nothing asked for" end
@@ -933,7 +821,7 @@ local REMOTE_WEIGHTS = [[
 				local obj = Objects and Objects[k]
 				if obj and obj.DisplayName then
 					name = tostring(obj.DisplayName)
-					fly = obj.HumanCockpit and "1" or "0"       -- an aircraft: one a player can fly, or not
+					fly = obj.HumanCockpit and "1" or "0"
 				else name = tostring(get_weapon_display_name_by_wstype(o.wsType) or "") end
 			end)
 			out[#out + 1] = tostring(o.wsType[1]) .. "." .. tostring(o.wsType[2]) .. "." .. tostring(o.wsType[3]) .. "." .. tostring(o.wsType[4]) .. "\t" .. string.format("%.1f", w) .. "\t" .. name:gsub("[|\t\r\n]", " ") .. "\t" .. fly
@@ -950,7 +838,7 @@ local WH_ROUTES = {
 	{"server",    function(code) return net.dostring_in("server", code) end},
 	{"mission",   function(code) return net.dostring_in("mission", "return a_do_script(" .. string.format("%q", code) .. ")") end},
 }
-local wh_route = nil                                -- the one that works
+local wh_route = nil
 local function supply_call(code, who)
 	local tried = {}
 	code = "if not C17A_SUPPLY or C17A_SUPPLY.version ~= 3 then return 'nolib' end\nC17A_SUPPLY.who = " .. (who and string.format("%q", who) or "nil") .. "\n" .. code
@@ -968,7 +856,6 @@ local function supply_call(code, who)
 	wh_route = nil
 	return nil, table.concat(tried, "; ")
 end
--- multiplayer
 local function info(msg) if LOG then pcall(function() log.write("C17", log.INFO, "C-17A cargo hook: " .. tostring(msg)) end) end end
 local function role()
 	local mp, srv = false, true
@@ -1042,7 +929,6 @@ local function mp_player_aircraft(id)
 	if not uname or uname == "" then return nil, "the server does not know your aircraft's name" end
 	return uname
 end
--- SKE link between players' C-17s
 local SKE = {tx = DIR .. "ske_tx.txt", rx = DIR .. "ske_rx.txt", sent = nil, sent_t = -100, next_t = 0,
              peers = {}, rx_seq = 0, dirty = true, line = nil, alive_t = -100}
 local function ske_store(unit, payload)
@@ -1163,7 +1049,7 @@ local function write_troop_points()
 end
 local function write_warehouse()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
-	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
+	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end
 	if role() == "client" then
 		wh_beat = wh_beat + 1
 		local f = io.open(EXTRAS, "w")
@@ -1243,7 +1129,6 @@ local REMOTE_MAKE = [[
 	end)
 	return why
 ]]
--- nil: DCS's function is not there (then the old way)
 local function engine_make(rest, spec)
 	local st = list_state or find_state()
 	if not st then return nil end
@@ -1284,13 +1169,13 @@ local function supply_request()
 		else answer = request(what, n, rest, spec) end
 	end
 	supply_result = "result|" .. tostring(n or 0) .. "|" .. tostring(answer or "the request was not understood, or DCS gave no answer"):gsub("[|\r\n]", " ")
-	wh_next_t = 0                                       -- and the warehouse is read again at once
+	wh_next_t = 0
 end
 local aboard = {}
 local efm_beat, efm_t = -1, -100
 local function write_list()
 	local okt, utype = pcall(DCS.getPlayerUnitType)
-	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end       -- only in the C-17
+	if okt and utype ~= nil and utype ~= "C-17A_GM" then return end
 	if not list_state then
 		local now = DCS.getRealTime()
 		if now < list_find_t then return end
@@ -1413,7 +1298,7 @@ function callbacks.onSimulationFrame()
 	if not running then return end
 	local t = DCS.getRealTime()
 	if t < next_t then return end
-	next_t = t + 0.05                                   -- requests: looked for 20 times a second
+	next_t = t + 0.05
 	local as = role()
 	if as == "client" then mp_client_tick(t) end
 	if as ~= "local" then pcall(ske_tick, t, as) end
@@ -1423,7 +1308,7 @@ function callbacks.onSimulationFrame()
 		if not okt or utype == nil or utype == "" then return end
 	end
 	if t >= list_next_t and list_state ~= false then
-		list_next_t = t + 0.3                           -- the lists: three times a second
+		list_next_t = t + 0.3
 		pcall(supply_request)
 		if t >= wh_next_t then wh_next_t = t + 4; pcall(write_warehouse) end
 		pcall(write_troop_points)

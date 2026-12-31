@@ -1,4 +1,3 @@
--- C-17A built-in cartridge: what the CNC holds when nothing else is loaded
 cartridge = {
 	COM1  = {act = 118.25, stby = 126.4},
 	COM2  = {act = 121.5,  stby = 124.3},

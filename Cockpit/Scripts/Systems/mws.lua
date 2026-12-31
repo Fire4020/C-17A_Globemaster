@@ -1,4 +1,3 @@
--- AN/AAR-47 Missile Warning System (MWS): the Control Indicator on the pedestal
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
@@ -6,14 +5,13 @@ local dev = GetSelf()
 local DT  = 0.1
 make_default_activity(DT)
 
-local RANGE_M   = 9000       -- detection range (m)
-local MIN_CLOSE = 60         -- m/s closing speed (ED's device)
+local RANGE_M   = 9000
+local MIN_CLOSE = 60
 local HOLD_S    = 1.5
-local LAMP_S    = 2.0        -- power-on lamp test
-local STEP_S    = 3.5        -- each power-on BIT line
-local RQST_S    = 2.0        -- TEST held: one request every 2 s
+local LAMP_S    = 2.0
+local STEP_S    = 3.5
+local RQST_S    = 2.0
 
--- STATUS messages (the page has the texts)
 local M = {CI = 1, CFG = 2, OFP = 3, C17 = 4, UDF = 5, BIT = 6, PASS = 7, RDY = 8, IBIT = 9, OLFT = 10,
            OLST = 11, SAVE = 12, CANC = 13, OLFT_RUN = 14, OLST_RUN = 15, SAVED = 16, MW = 17, LAMP = 18}
 local BIT_SEQ  = {M.CI, M.CFG, M.OFP, M.C17, M.UDF, M.BIT, M.PASS}
@@ -25,7 +23,6 @@ local p_power, p_msg, p_aoa, p_rose = P("MWS_POWER"), P("MWS_MSG"), P("MWS_AOA")
 local p_knob, p_ready, p_threat     = P("MWS_KNOB_POS"), P("MWS_READY"), P("MWS_THREAT")
 local p_q = {P("MWS_Q1"), P("MWS_Q2"), P("MWS_Q3"), P("MWS_Q4")}
 
--- ED's device through the EFM (see "Where the missiles come from")
 local p_link, p_beat, p_state = P("C17_MLWS_LINK"), P("C17_MLWS_BEAT"), P("C17_MLWS_STATE")
 local p_note, p_seq, p_n      = P("C17_MLWS_NOTE"), P("C17_MLWS_SEQ"), P("C17_MLWS_N")
 local p_c = {}
@@ -50,12 +47,12 @@ local test_armed = true
 dev:listen_command(CMD)
 dev:listen_command(CMD_TEST)
 
-local sw       = 0            -- 0 OFF, 1 ON, 2 TEST (held)
+local sw       = 0
 local mode     = "off"
-local timer    = 0            -- s in the current mode / step
+local timer    = 0
 local step     = 1
 local msg_show, msg_for = M.RDY, 0
-local q_until  = {0, 0, 0, 0} -- quadrant lit until (clock)
+local q_until  = {0, 0, 0, 0}
 local aoa, clock = 0, 0
 local hot_skip = false
 
@@ -63,15 +60,15 @@ local function go(m) mode, timer, step = m, 0, 1 end
 
 function SetCommand(command, value)
 	if snapping then return end
-	if command == CMD then                      -- right click: back to OFF
+	if command == CMD then
 		if value < 0.25 and sw ~= 2 then sw = 0 end
 		knob_snap = true
 		return
 	end
 	if command ~= CMD_TEST then return end
-	if value > 0.5 then                         -- left press: forward
+	if value > 0.5 then
 		if sw == 0 then
-			sw = 1                              -- OFF -> ON (this press is not a TEST)
+			sw = 1
 			test_armed = false
 			knob_snap = true
 		elseif sw == 1 and test_armed then
@@ -122,7 +119,7 @@ local function read_ed()
 			end
 		end
 	end
-	for id in pairs(shown) do if not now[id] then shown[id] = nil end end   -- gone: forget it
+	for id in pairs(shown) do if not now[id] then shown[id] = nil end end
 	ed_prev = now
 	table.sort(threats, function(a, b) return a.dist < b.dist end)
 end
@@ -140,9 +137,9 @@ end
 function update()
 	clock = clock + DT
 	beat = beat + 1
-	p_beat:set(beat)                             -- tells the EFM this cockpit is running
+	p_beat:set(beat)
 	local ed_state = p_state:get()
-	if ed_state ~= 0 and ed_state ~= ed_said then   -- what the EFM found, and any change after
+	if ed_state ~= 0 and ed_state ~= ed_said then
 		ed_said = ed_state
 		say("EFM state " .. tostring(ed_state) .. " - " .. tostring(p_note:get()))
 	end
@@ -179,7 +176,7 @@ function update()
 
 	local threat = false
 	if mode == "rdy" then
-		if ed_state == 1 then read_ed() else threats = {} end   -- the missiles, through the EFM
+		if ed_state == 1 then read_ed() else threats = {} end
 		for _, t in ipairs(threats) do q_until[t.q] = clock + HOLD_S end
 		if threats[1] then aoa = threats[1].aoa end
 		for q = 1, 4 do if q_until[q] > clock then threat = true end end

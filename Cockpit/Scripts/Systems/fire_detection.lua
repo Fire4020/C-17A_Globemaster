@@ -1,4 +1,3 @@
--- Fire / smoke detection panel (checklist switches - no fire simulation yet)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
 
@@ -11,12 +10,10 @@ local CMD_DET_FIRST = 80
 local CMD_SMOKE_ARM = device_commands.Button_90
 local CMD_SMOKE_TST = device_commands.Button_91
 
--- state
 local det_on    = {}
 local smoke_arm = false
 local smoke_tst = false
 
--- parameters
 local p_det = {}
 for i = 1, DET_COUNT do p_det[i] = get_param_handle("SW_FIRE_DET_" .. i) end
 local p_smoke_arm   = get_param_handle("SW_SMOKE_DET_ARM")
@@ -24,7 +21,7 @@ local p_smoke_tst   = get_param_handle("SW_SMOKE_DET_TEST")
 local p_smoke_light = get_param_handle("SMOKE_DET_TEST_LIGHT")
 local p_det_off = {}
 for i = 1, DET_COUNT do p_det_off[i] = get_param_handle("FIRE_DET_OFF_" .. i) end
-local p_dc          = get_param_handle("DC_POWER")      -- from the DLL (or BATTERY_ON without it)
+local p_dc          = get_param_handle("DC_POWER")
 local p_battery     = get_param_handle("BATTERY_ON")
 
 local p_fire, p_pull_lt, p_eng_lt, p_handle, p_agent, p_shutoff = {}, {}, {}, {}, {}, {}
@@ -68,7 +65,7 @@ local function handle_to(n, v)
 	end
 end
 
-local cmd_to_det = {}                       -- command id -> detector number
+local cmd_to_det = {}
 for i = 1, DET_COUNT do
 	local cmd = device_commands["Button_" .. (CMD_DET_FIRST + i - 1)]
 	cmd_to_det[cmd] = i
@@ -83,7 +80,6 @@ local function push()
 	p_smoke_tst:set(smoke_tst and 1 or 0)
 end
 
--- DCS callbacks
 function post_initialize()
 	local birth = LockOn_Options.init_conditions.birth_place
 	local hot   = (birth == "GROUND_HOT" or birth == "AIR_HOT")
@@ -111,11 +107,11 @@ function SetCommand(command, value)
 			pcall(function() dev:performClickableAction(device_commands["Button_" .. (CMD_POS_FIRST + n - 1)], to, false) end)
 		end
 	elseif i then
-		if value > 0.5 then det_on[i] = not det_on[i] end   -- toggle on press, ignore the release
+		if value > 0.5 then det_on[i] = not det_on[i] end
 	elseif command == CMD_SMOKE_ARM then
 		smoke_arm = value > 0.5
 	elseif command == CMD_SMOKE_TST then
-		smoke_tst = value > 0.5                 -- held while the mouse button is down
+		smoke_tst = value > 0.5
 	end
 	push()
 end
@@ -143,7 +139,6 @@ function update()
 	end
 end
 
--- multicrew
 crew.channel(12,
 	function()
 		return {det = det_on, arm = smoke_arm, rot = rot,

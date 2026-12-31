@@ -1,4 +1,3 @@
--- DUMMY ARGUMENTS
 dofile(LockOn_Options.script_path .. "clickable_defs.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "devices.lua")
@@ -7,7 +6,6 @@ local _ = function(p) return p end
 
 elements = {}
 
--- Overhead: APU / electrical
 elements["IP_Switch_Batt"] = default_2_position_tumb(_("Battery Switch"),   devices.ELEC_SYSTEM, device_commands.Button_1, 100)
 
 elements["IP_Switch_APU_Starter"] = latched_momentary_3pos(_("APU Power Switch - ON/OFF/RESET"), devices.ELEC_SYSTEM,
@@ -22,7 +20,6 @@ elements["IP_GEN_LEFT_TIE_BUS_1"] = default_button(_("BUS TIE 1 - IN (normal) / 
 elements["IP_GEN_LEFT_TIE_BUS_2"] = default_button(_("BUS TIE 2 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_13, 1181)
 elements["IP_GEN_RIGHT_TIE_BUS_2"] = push_toggle(_("BUS TIE 3 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_31, 169)
 elements["IP_GEN_RIGHT_TIE_BUS_3"] = push_toggle(_("BUS TIE 4 - IN (normal) / OUT"), devices.ELEC_SYSTEM, device_commands.Button_32, 162)
--- EXT PWR toggle
 elements["IP_Switch_EXT_POWER"] = default_2_position_tumb(_("EXT PWR Switch - ON / OFF"), devices.ELEC_SYSTEM, device_commands.Button_30, 220)
 
 do
@@ -158,7 +155,6 @@ elements["IP_Button_HYD_PREFLT"] = default_button(_("HYD PREFLT test"), devices.
 elements["IP_Cover_HYD_RAT"]     = push_toggle(_("RAT Guard - OPEN / CLOSE"), devices.HYD_SYSTEM, device_commands.Button_16, 275)
 elements["IP_Button_HYD_RAT"]    = push_toggle(_("RAT - EXTEND"), devices.HYD_SYSTEM, device_commands.Button_15, 274)
 
--- FUEL INERT PANEL , all alternate action
 elements["IP_Button_OBIGGS_LEFT"]       = push_toggle(_("OBIGGS LEFT - OFF / AUTO"), devices.OBIGGS, device_commands.Button_1, 277)
 elements["IP_Button_OBIGGS_RIGHT"]      = push_toggle(_("OBIGGS RIGHT - OFF / AUTO"), devices.OBIGGS, device_commands.Button_2, 276)
 elements["IP_Button_OBIGGS_WING_VENTS"] = push_toggle(_("WING VENTS - OPEN / CLOSE"), devices.OBIGGS, device_commands.Button_3, 278)
@@ -285,7 +281,7 @@ elements["IP_Button_Master_Warning_CP"] = default_button(_("MASTER WARNING (copi
 local function hud_master(hint, cmd, arg)
 	return {
 		class = {class_type.TUMB, class_type.TUMB}, hint = hint, device = devices.HUD,
-		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {1 / 3, -1 / 3}, arg_lim = {{0, 1}, {0, 1}},   -- left click up (toward DAY), right click down
+		action = {cmd, cmd}, arg = {arg, arg}, arg_value = {1 / 3, -1 / 3}, arg_lim = {{0, 1}, {0, 1}},
 		cycle = false, updatable = true, use_OBB = true,
 		animated = {true, true}, animation_speed = {anim_speed_default, anim_speed_default},
 	}
@@ -326,10 +322,10 @@ local CNC_KEYS = {
 	{"CNC_L_XFER", "CNC XFER", 51, 1108},
 	{"CNC_L_IDENT", "CNC IDENT", 52, 1108},
 }
-for i = 1, 6 do   -- Mode Select Keys 1-6 (Button_55..60)
+for i = 1, 6 do
 	CNC_KEYS[#CNC_KEYS + 1] = {"CNC_L_B_" .. i, "CNC Mode Select Key " .. i, 54 + i, 1108}
 end
-for i = 1, 7 do   -- SKE flight command keys 1-7 (Button_64..70)
+for i = 1, 7 do
 	CNC_KEYS[#CNC_KEYS + 1] = {"CNC_L_SKE_" .. i, "CNC SKE key " .. i, 63 + i, 1170 + i}
 end
 for _i, k in ipairs(CNC_KEYS) do
@@ -374,7 +370,6 @@ do
 	end
 	rocker("IP_MFCP_L_UP_DOWN_AIRCRAFT_REF_SYM_POS", "MFC MAP aircraft symbol position (left: up, right: down)", 19, 20, 1167)
 	rocker("IP_MFCP_L_UP_DOWN_SKE_SYM_REF", "MFC SKE / TCAS aircraft symbol position (left: up, right: down)", 21, 22, 1168)
-	-- copilot MFC 2 : the same, IP_MFCP_R_*
 	mfcp = devices.MFCP_2
 	for _i, k in ipairs(keys) do
 		elements["IP_MFCP_R_" .. k[1]] = default_button(_("MFC 2 " .. k[2]), mfcp, device_commands["Button_" .. k[3]], 1166)
@@ -426,7 +421,7 @@ for n, side in ipairs({"L", "R"}) do
 	local mfcp = devices["MFCP_" .. n]
 	local who = (n == 1) and "MFC" or "MFC 2"
 	elements["IP_Knob_" .. side .. "_RDR_RING"] = detent_knob(_(who .. " MAP/RDR RNG (5 - 320 NM)"), mfcp,
-		device_commands.Button_27, (n == 1) and 201 or 203, 7, true)   -- left: shorter range, right: longer
+		device_commands.Button_27, (n == 1) and 201 or 203, 7, true)
 	elements["IP_Knob_" .. side .. "_SKE_RING_INTVL"] = detent_knob(_(who .. " SKE/TCAS RING INTVL (1,000 - 16,000 ft)"), mfcp,
 		device_commands.Button_28, (n == 1) and 200 or 202, 5)
 end
@@ -562,13 +557,10 @@ do
 		device_commands.Button_11, 360)
 	elements["IP_Switch_Landing_Light_NOSE_RIGHT"] = default_3_position_tumb(_("R NOSE LANDING LIGHT - OFF / TAXI / LAND"), devices.LIGHTS,
 		device_commands.Button_12, 361)
-	-- pilot's glareshield end panel
 	elements["IP_Knob_Glareshield_Pilot_Panel"] = knob("PILOT PANEL LIGHTS - OFF / BRT", device_commands.Button_13, 376)
 	elements["IP_Knob_Glareshield_Pilot_Flood"] = knob("PILOT INSTRUMENT FLOOD LIGHTS - OFF / BRT", device_commands.Button_14, 375)
-	-- copilot's glareshield end panel
 	elements["IP_Knob_Glareshield_CoPilot_Panel.001"] = knob("COPILOT PANEL LIGHTS - OFF / BRT", device_commands.Button_15, 378)
 	elements["IP_Knob_Glareshield_CoPilot_Flood"]     = knob("COPILOT INSTRUMENT FLOOD LIGHTS - OFF / BRT", device_commands.Button_16, 377)
-	-- centre glareshield light control panel
 	elements["IP_Knob_Center_Glareshield_Panel"] = knob("GLARESHIELD PANEL LIGHTS (AFCS / CNC) - OFF / BRT", device_commands.Button_17, 379)
 	elements["IP_Knob_Center_Glareshield_Digit"] = knob("GLARESHIELD DIGIT LIGHTS (AFCS LCD) - OFF / BRT", device_commands.Button_18, 380)
 	elements["IP_Knob_Center_Glareshield_Flood"] = knob("GLARESHIELD FLOOD LIGHTS - OFF / BRT", device_commands.Button_19, 381)
@@ -607,7 +599,6 @@ do
 	local function guard(conn, hint, arg) elements[conn] = default_2_position_tumb(_(hint .. " guard - OPEN / CLOSED"), lm, cmd(arg), arg) end
 	local sensor_arg = 792
 	local function gsw(conn, hint, arg) sensor_arg = sensor_arg + 1; elements[conn] = click_sensor_lr(_(hint), lm, cmd(arg), sensor_arg) end
-	-- panel No. 1 : maintenance monitor, OBIGG SYSTEM
 	btn("IP_Button_LM_BIT_TESTPANEL_ON",   "MAINTENANCE MONITOR - ON / OFF", 601)
 	btn("IP_Button_LM_BIT_TESTPANEL_FWD",  "MAINTENANCE MONITOR - FWD", 602)
 	btn("IP_Button_LM_BIT_TESTPANEL_BACK", "MAINTENANCE MONITOR - BACK", 603)
@@ -616,7 +607,6 @@ do
 	btn("IP_Button_LM_OBIGG_SUPPLY_XFEED", "OBIGG SUPPLY XFEED - SEL (ground only)", 606)
 	btn("IP_Button_LM_OBIGG_COMP_FANS",    "OBIGG COMP FANS - SEL (ground only)", 607)
 	btn("IP_Button_LM_OBIGG_GROUND_SERVICE", "OBIGG GROUND SERVICE - SEL (ground only)", 609)
-	-- panel No. 3
 	sw("IP_Switch_LM_Stairway_Lights",    "STAIRWAY LIGHTS - ON / OFF", 600)
 	sw("IP_Switch_LM_ALT_WARN_HORN",      "ALT WARN HORN - ARM / OFF", 610)
 	sw("IP_Switch_LM_CARGO_COMPT_RED_FAN", "CARGO COMPT REDISTR FAN - ON / OFF", 611)
@@ -629,7 +619,6 @@ do
 	sw("IP_Switch_LM_Cargo_FLR_HTR",      "CARGO FLR HTR - AUTO / OFF", 617)
 	sw("IP_Switch_LM_Exhaust_Fan_1",      "EXHAUST FAN 1 - ON / OFF", 618)
 	sw("IP_Switch_LM_Exhaust_Fan_2",      "EXHAUST FAN 2 - ON / OFF", 619)
-	-- panel No. 2: CARGO COMPT LTS
 	sw("IP_Switch_LM_FWD_AISLE",          "FWD AISLE LIGHTS - ON / OFF", 620)
 	sw("IP_Switch_LM_LIGHT_SELECT",       "LIGHT SELECT - WHITE / RED", 621)
 	sw("IP_Switch_LM_JUMP_AFT_PANEL",     "JUMP LIGHTS - AFT PANEL / FULL BRT", 622)
@@ -644,21 +633,18 @@ do
 	knob("IP_Knob_LM_FLOOD_TABLE",        "LM FLOOD TABLE - OFF / BRT", 631)
 	elements["IP_Button_LM_ANN_BRTDIM"]  = default_button(_("ANN BRT / DIM"), lm, device_commands.Button_90, 790)
 	elements["IP_Button_LM_ANNDIGIT_TEST"] = default_button(_("ANN / DIGIT TEST (hold)"), lm, device_commands.Button_91, 791)
-	-- GANG LOCK BACKUP
 	guard("IP_Cover_LM_ADS_LOCK",   "ADS LOCK", 632);       gsw("IP_Switch_LM_ADS_LOCK",   "ADS LOCKS - LOCK (hold) / OFF", 633)
 	guard("IP_Cover_LM_ADS_REL",    "ADS REL", 634);        gsw("IP_Switch_LM_ADS_REL",    "ADS LOCKS - REL (hold) / OFF", 635)
 	guard("IP_Cover_LM_LRAILS_Lock", "L RAILS LOCK", 636);  gsw("IP_Switch_LM_LRAILS_Lock", "L RAILS - LOCK (hold) / OFF", 637)
 	guard("IP_Cover_LM_LRAILS_REL", "L RAILS REL", 638);    gsw("IP_Switch_LM_LRAILS_REL",  "L RAILS - REL (hold) / OFF", 639)
 	guard("IP_Cover_LM_RRAILS_Lock", "R RAILS LOCK", 640);  gsw("IP_Switch_LM_RRAILS_Lock", "R RAILS - LOCK (hold) / OFF", 641)
 	guard("IP_Cover_LM_RRAILS_REL", "R RAILS REL", 642);    gsw("IP_Switch_LM_RRAILS_REL",  "R RAILS - REL (hold) / OFF", 643)
-	-- ADS BACKUP
 	guard("IP_Cover_LM_Drogue_LEFT", "DROGUE CHUTE LEFT", 644);  gsw("IP_Switch_LM_Drogue_LEFT", "DROGUE CHUTE LEFT - DEPLOY / OFF", 645)
 	guard("IP_Cover_LM_Drogue_RIGHT", "DROGUE CHUTE RIGHT", 646); gsw("IP_Switch_LM_Drogue_RIGHT", "DROGUE CHUTE RIGHT - DEPLOY / OFF", 647)
 	guard("IP_Cover_LM_Tow_Plate", "TOW PLATE", 648);            gsw("IP_Switch_LM_Tow_Plate", "TOW PLATE - REL / OFF", 649)
 	guard("IP_Cover_LM_CDS", "CDS", 650);                        gsw("IP_Switch_LM_CDS", "CDS - REL (hold) / OFF", 651)
 	guard("IP_Cover_LM_Drogue_jett", "DROGUE JETTISON", 652);    gsw("IP_Switch_LM_Drogue_jett", "DROGUE JETTISON - JETT / OFF", 653)
 	guard("IP_Cover_LM_EMERG_Drogue", "EMERG DROGUE", 654);      gsw("IP_Switch_LM_EMERG_Drogue", "EMERG DROGUE - JETT (hold) / OFF", 655)
-	-- LM FWD CONTR
 	btn("IP_Button_LM_FWD_CONTR_2AUXPUMP", "2 AUX PUMP - ON / OFF", 656)
 	btn("IP_Button_LM_FWD_CONTR_XFERPUMP", "XFER PUMP - ON / OFF", 657)
 	btn("IP_Button_LM_FWD_CONTR_3AUXPUMP", "3 AUX PUMP - ON / OFF", 658)
@@ -692,7 +678,6 @@ do
 	elements["IP_Knob_LM_CDS_SELECT"]   = detent_knob(_("CDS GATE SELECT - SAFE / 5 .. 1 (that gate and those aft of it release)"), lm, cmd(686), 686, 6)
 end
 
--- DUMMY ARGUMENTS: 1100 .. 1181 -> 700 .. 781
 do
 	local td = devices.TROOP_DOORS
 	for _i, d in ipairs({{"L", "Left", 0}, {"R", "Right", 3}}) do

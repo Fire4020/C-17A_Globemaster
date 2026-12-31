@@ -1,5 +1,3 @@
--- WACS / WAP message list - the ONE place to add messages
-
 local function any_of(fmt, list, test, value)
 	local t = {}
 	for _, v in ipairs(list) do t[#t + 1] = {string.format(fmt, v), test, value} end
@@ -7,9 +5,7 @@ local function any_of(fmt, list, test, value)
 end
 
 WACS_MESSAGES = {
-	-- warnings (red)
 
-	-- left cautions
 	{zone = "L", text = "AC EMERG BUS",      all = {{"BUS_AC_EMER", "==", 0}}, delay = 2},
 	{zone = "L", text = "DC EMERG BUS",      all = {{"BUS_DC_EMER", "==", 0}}, delay = 5},
 	{zone = "L", text = "BATT DIR BUS",      all = {{"BUS_BATT_DIR", "==", 0}}, delay = 2},
@@ -25,14 +21,13 @@ WACS_MESSAGES = {
 	{zone = "L", text = "IRU 1 ON BATT",     all = {{"IRS_BATT_1", "==", 1}}},
 	{zone = "L", text = "IRU 2 ON BATT",     all = {{"IRS_BATT_2", "==", 1}}},
 
-	-- right cautions
 	{zone = "R", text = "AC XFER BUS",       all = {{"BUS_AC_XFER", "==", 0}}, delay = 2},
 	{zone = "R", text = "AC BUS",            items = {3, 4}, all = {{"BUS_AC_%d", "==", 0}}, delay = 2},
 	{zone = "R", text = "AVIONICS AC BUS 3", all = {{"BUS_AV_AC_3", "==", 0}}, delay = 2},
 	{zone = "R", text = "DC BUS",            items = {3, 4}, all = {{"BUS_DC_%d", "==", 0}}, delay = 2},
 	{zone = "R", text = "AVIONICS DC BUS 3", all = {{"BUS_AV_DC_3", "==", 0}}, delay = 2},
 	{zone = "R", text = "SLAT DISAGREE",     all = {{"SLAT_DISAG_LT", "==", 1}}, delay = 2},
-	{zone = "R", text = "LOW FUEL",          all = {{"FUEL_LOW", "==", 1}}},       -- total < 16,000 lb
+	{zone = "R", text = "LOW FUEL",          all = {{"FUEL_LOW", "==", 1}}},
 	{zone = "R", text = "ENG OIL PRESS",     items = {3, 4}, all = {{"ENG_OIL_PRESS_%d", "<", 70}}},
 	{zone = "R", text = "FUEL PRESS",        items = {3, 4}, all = {{"ENG_FEED_%d", "<", 1.5}}},
 	{zone = "R", text = "FUEL QTY",          items = {3, 4}, all = {{"FUEL_TANK_%d_LB", "<", 4000}}},
@@ -40,16 +35,14 @@ WACS_MESSAGES = {
 	{zone = "R", text = "IRU 3 ON BATT",     all = {{"IRS_BATT_3", "==", 1}}},
 	{zone = "R", text = "IRU 4 ON BATT",     all = {{"IRS_BATT_4", "==", 1}}},
 
-	-- advisories (green)
-	{zone = "ADV", text = "PARK BRAKE ON L, R", all = {{"PARK_BRAKE", "==", 1}}},   -- one handle param: both sides
-	{zone = "ADV", text = "SPEED BRAKES",    all = {{"SPOILER_MODE", "==", 2}}},   -- in-flight speedbrake (mfd_device.lua)
+	{zone = "ADV", text = "PARK BRAKE ON L, R", all = {{"PARK_BRAKE", "==", 1}}},
+	{zone = "ADV", text = "SPEED BRAKES",    all = {{"SPOILER_MODE", "==", 2}}},
 
 	{zone = "ADV", text = "TCAS TA ONLY",    all = {{"TCAS_MODE", "==", 2}}},
 
-	-- cues
 	{zone = "CUE", text = "ELECT", any = (function()
 		local t = any_of("GEN_OFF_%d", {1, 2, 3, 4}, "==", 1)
-		for n = 1, 4 do t[#t + 1] = {"BUS_TIE_" .. n .. "_DISAG", "==", 1} end      -- Fig 3-9: bus tie / DC tie DISAG
+		for n = 1, 4 do t[#t + 1] = {"BUS_TIE_" .. n .. "_DISAG", "==", 1} end
 		for _, p in ipairs({"AC_XTIE_TIED", "DC_XTIE_TIED", "EMER_PWR_IN_USE", "BATT_BUS_OFF", "DC_TIE_L_DISAG", "DC_TIE_R_DISAG"}) do
 			t[#t + 1] = {p, "==", 1}
 		end
@@ -71,17 +64,17 @@ WACS_MESSAGES = {
 			t[#t + 1] = {"TANK_" .. n .. "_FWD_LOW", "==", 1}
 			t[#t + 1] = {"TANK_" .. n .. "_AFT_LOW", "==", 1}
 		end
-		for _, n in ipairs({"2_FWD", "2_AFT", "3_FWD", "3_AFT"}) do   -- E/R transfer pump LOW lights
+		for _, n in ipairs({"2_FWD", "2_AFT", "3_FWD", "3_AFT"}) do
 			t[#t + 1] = {"ER_PUMP_" .. n .. "_LOW", "==", 1}
 		end
-		for n = 1, 4 do                                               -- manifold: XFER LOW, X-FEED DISAG
+		for n = 1, 4 do
 			t[#t + 1] = {"FUEL_XFER_" .. n .. "_LOW", "==", 1}
 			t[#t + 1] = {"FUEL_XFEED_" .. n .. "_DISAG", "==", 1}
 		end
 		t[#t + 1] = {"FUEL_SEP_DISAG", "==", 1}
 		for n = 1, 4 do t[#t + 1] = {"FIRE_ENG_LT_" .. n, "==", 1} end
 		for _, n in ipairs({"FUEL_MASTER_L_DISAG", "FUEL_MASTER_R_DISAG", "FUEL_TANK_2_SCHD", "FUEL_TANK_3_SCHD", "FUEL_MGT_SCHD"}) do
-			t[#t + 1] = {n, "==", 1}                                   -- MASTER valve DISAG, off schedule
+			t[#t + 1] = {n, "==", 1}
 		end
 		return t
 	end)(), warning_any = any_of("FIRE_ENG_LT_%d", {1, 2, 3, 4}, "==", 1)},
@@ -93,16 +86,13 @@ WACS_MESSAGES = {
 		t[#t + 1] = {"HYD_PREFLT_FAIL", "==", 1}
 		return t
 	end)()},
-	-- LOOP: a fire detector loop switched OFF
 	{zone = "CUE", text = "LOOP", any = any_of("FIRE_DET_OFF_%d", {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, "==", 1)},
 
-	-- NOT HOOKED UP YET
 	{zone = "WARN", text = "TRIM AIR MANIFOLD"},
 	{zone = "WARN", text = "OBIGG MANIFOLD",   items = {"L", "R"}},
 	{zone = "WARN", text = "WING A/I MANF",    items = {"L", "R"}},
 	{zone = "WARN", text = "CABIN PRESS LOW",  all = {{"PRESS_CABIN_LOW", "==", 1}}},
 	{zone = "WARN", text = "A/I MANF ENG",     items = {1, 2, 3, 4}},
-	-- anti-ice
 	{zone = "L", text = "AOA HEATER"},
 	{zone = "L", text = "ENG A/I TEMP LOW",  items = {1, 2}},
 	{zone = "R", text = "ENG A/I TEMP LOW",  items = {3, 4}},
@@ -125,10 +115,8 @@ WACS_MESSAGES = {
 	{zone = "L", text = "TAT HEATER L"},
 	{zone = "R", text = "TAT HEATER R"},
 	{zone = "R", text = "TAT HEATER DISAGREE"},
-	-- APU
 	{zone = "R", text = "APU DOOR DISAGREE"},
 	{zone = "R", text = "APU OIL"},
-	-- autoflight / comm / nav
 	{zone = "L", text = "ADC",               items = {"1A", "1B"}},
 	{zone = "R", text = "ADC",               items = {"2A", "2B"}},
 	{zone = "L", text = "BOTH ON SAME ADC"},
@@ -154,10 +142,8 @@ WACS_MESSAGES = {
 	{zone = "R", text = "IFF MODE 4"},
 	{zone = "R", text = "MAG VAR LIMIT"},
 	{zone = "R", text = "MAG VAR TRANSITION"},
-	-- electrical
 	{zone = "L", text = "GEN OIL",           items = {1, 2}},
 	{zone = "R", text = "GEN OIL",           items = {3, 4}},
-	-- engines
 	{zone = "L", text = "EEC FAULT",         items = {1, 2}},
 	{zone = "R", text = "EEC FAULT",         items = {3, 4}},
 	{zone = "L", text = "EEC 1 B/U PWR"}, {zone = "L", text = "EEC 2 B/U PWR"},
@@ -180,17 +166,14 @@ WACS_MESSAGES = {
 	{zone = "R", text = "THRST REV DISAG",   items = {3, 4}, all = {{"REV_DISAG_%d", "==", 1}}},
 	{zone = "L", text = "THRST REV 1 UNLK"},  {zone = "L", text = "THRST REV 2 UNLK"},
 	{zone = "R", text = "THRST REV 3 UNLK"},  {zone = "R", text = "THRST REV 4 UNLK"},
-	-- environmental
 	{zone = "L", text = "AVIONICS OVERHEAT"},
 	{zone = "L", text = "BLEED TEMP"},
 	{zone = "L", text = "ENV PANEL INOP"},
 	{zone = "L", text = "MANF FAIL DET"},
 	{zone = "L", text = "TRIM MANF DET"},
-	-- fire / smoke
 	{zone = "R", text = "AGENT LOW",         all = {{"FIRE_AGENT_LOW", "==", 1}}},
 	{zone = "R", text = "LOOPS A AND B OFF"},
 	{zone = "R", text = "SMOKE DET OFF"},
-	-- flight controls
 	{zone = "L", text = "FCC",               items = {1, 2}},
 	{zone = "R", text = "FCC",               items = {3, 4}},
 	{zone = "L", text = "SC/EFC 1"},
@@ -206,7 +189,6 @@ WACS_MESSAGES = {
 	{zone = "R", text = "SPOILER DISAGREE"},
 	{zone = "R", text = "SPOILERS NOT ARMED"},
 	{zone = "R", text = "WINDSHEAR INOP"},
-	-- fuel / inert
 	{zone = "L", text = "FUEL OVERFILL"},
 	{zone = "L", text = "FUEL PANEL INOP"},
 	{zone = "L", text = "FUEL PANEL SINGLE"},
@@ -216,19 +198,16 @@ WACS_MESSAGES = {
 	{zone = "L", text = "L OBIGGS MANF DET"},
 	{zone = "R", text = "R OBIGGS MANF DET"},
 	{zone = "R", text = "TANK NOT INERT",    all = {{"OBIGGS_TANK_NOT_INERT", "==", 1}}},
-	-- hydraulics
 	{zone = "L", text = "HYD QTY LOW",       items = {1, 2}, all = {{"HYD_QTY_LOW_%d", "==", 1}}, delay = 2},
 	{zone = "R", text = "HYD QTY LOW",       items = {3, 4}, all = {{"HYD_QTY_LOW_%d", "==", 1}}, delay = 2},
 	{zone = "L", text = "HYD RES TEMP",      items = {1, 2}, all = {{"HYD_TEMP_%d", ">", 121}}},
 	{zone = "R", text = "HYD RES TEMP",      items = {3, 4}, all = {{"HYD_TEMP_%d", ">", 121}}},
-	-- RAT doors open (Fig 1-150 item 7)
 	{zone = "R", text = "RAT DOOR",          all = {{"HYD_RAT_DOOR", "==", 1}}},
 	{zone = "R", text = "HSC INOP"},
 	{zone = "R", text = "HSC SINGLE"},
 	{zone = "R", text = "HYD PANEL INOP"},
 	{zone = "R", text = "HYD PANEL SINGLE"},
 	{zone = "R", text = "RUD TEMP LOW"},
-	-- landing gear / brakes
 	{zone = "L", text = "ALT BRAKE IN USE"},
 	{zone = "L", text = "ANTISKID/BTM OFF"},
 	{zone = "L", text = "L ANTISKID DEGRADE"},
@@ -237,7 +216,6 @@ WACS_MESSAGES = {
 	{zone = "R", text = "BRAKE TEMP HIGH",   all = {{"BRAKE_TEMP_MAX", ">", 650.5}}, delay = 2},
 	{zone = "R", text = "BRAKE TEMP SYSTEM"},
 	{zone = "R", text = "PARK BRAKE INOP"},
-	-- oxygen / pressurization
 	{zone = "L", text = "AUTO PRESS INOP",   all = {{"PRESS_AUTO_INOP", "==", 1}}},
 	{zone = "L", text = "AUTO PRESS SINGLE", all = {{"PRESS_AUTO_SINGLE", "==", 1}}},
 	{zone = "L", text = "CREW OXY LOW"},
@@ -245,7 +223,6 @@ WACS_MESSAGES = {
 	{zone = "R", text = "PASS OXY LOW"},
 	{zone = "R", text = "EMERG OXY ON"},
 	{zone = "R", text = "FUS PRESS RELIEF",  all = {{"PRESS_RELIEF", "==", 1}}},
-	-- warning systems
 	{zone = "L", text = "WAC COMPUTER 1"},
 	{zone = "R", text = "WAC COMPUTER 2"},
 	{zone = "L", text = "AURAL WARNING INOP"},
@@ -253,11 +230,9 @@ WACS_MESSAGES = {
 	{zone = "L", text = "OVERSPEED SYS INOP"},
 	{zone = "L", text = "STALL WARN INOP"},
 	{zone = "R", text = "TCAS INOP"},
-	-- doors (paras 1-1630 .. 1-1640, Section III)
 	{zone = "L", text = "ENTRY DOOR"},
 	{zone = "R", text = "TROOP DOOR"},
 	{zone = "R", text = "STAB STRUT DOOR"},
-	-- advisories (para 1-1106)
 	{zone = "ADV", text = "EM CON ACTIVE",      all = {{"EMCON_ACTIVE", "==", 1}}},
 	{zone = "ADV", text = "LM HYD CONTROL"},
 	{zone = "ADV", text = "GPWS OFF",           all = {{"GPWS_OFF", "==", 1}}},
@@ -269,7 +244,6 @@ WACS_MESSAGES = {
 	{zone = "ADV", text = "AERO-I ACTIVE",      all = {{"EMCON_AERO", "==", 0}}},
 	{zone = "ADV", text = "MANUAL MAG VAR",     all = {{"MAGVAR_MAN", "==", 1}}},
 	{zone = "ADV", text = "GRID MODE",          all = {{"MFCP_1_HDGREF", "==", 2}}},
-	-- cues (para 1-1119)
 	{zone = "CUE", text = "ANTI-ICE"},
 	{zone = "CUE", text = "EFCS MCD"},
 	{zone = "CUE", text = "EMERG LT"},
@@ -280,7 +254,6 @@ WACS_MESSAGES = {
 	{zone = "CUE", text = "SMOKE"},
 }
 
--- true for a placeholder entry (no condition yet)
 function wacs_pending(m) return not m.all and not m.any end
 
 function wacs_text(m, mask)
@@ -291,16 +264,14 @@ function wacs_text(m, mask)
 	end
 	return m.text .. " " .. table.concat(on, ", ")
 end
--- number of text variants of a message (1, or 2^items - 1)
 function wacs_variants(m)
 	return m.items and math.floor(2 ^ #m.items - 1) or 1
 end
 
--- WAP layout (rows per zone)
-WACS_CAUTION_ROWS = 14   -- each caution zone (para 1-1102)
+WACS_CAUTION_ROWS = 14
 WACS_ADV_ROWS     = 9
 WACS_WARN_FIRST   = 10
 WACS_WARN_ROWS    = 5
 WACS_CUE_ROW      = 0
-WACS_MID_ROWS     = 15   -- line slots in the middle window
+WACS_MID_ROWS     = 15
 WACS_SWEEP_STEPS  = 12

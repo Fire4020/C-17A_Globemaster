@@ -1,11 +1,11 @@
 local M = {}
 
-local PERIOD = 0.25   -- s between looks at the state (owner)
+local PERIOD = 0.25
 local HOLD   = 1.0
-local MAX    = 60000   -- bytes a channel may hold (EFM crew::TEXT_MAX)
+local MAX    = 60000
 
-local p_follow = get_param_handle("C17_CREW_FOLLOW")   -- 1: another seat's PC owns the aircraft
-local p_peers  = get_param_handle("C17_CREW_PEERS")   -- other seats connected (-1: not known)
+local p_follow = get_param_handle("C17_CREW_FOLLOW")
+local p_peers  = get_param_handle("C17_CREW_PEERS")
 
 local function now()
 	if get_absolute_model_time then
@@ -15,7 +15,6 @@ local function now()
 	return os.clock()
 end
 
--- state <-> text
 local function write(v, out, depth)
 	local tv = type(v)
 	if tv == "number" then
@@ -113,7 +112,6 @@ function M.assign(dst, src, keep)
 		end
 	end
 end
--- only the keys src has are taken
 function M.merge(dst, src)
 	if type(dst) ~= "table" or type(src) ~= "table" then return end
 	for k, v in pairs(src) do
@@ -142,7 +140,6 @@ function M.pick(src, keys)
 	for _i, k in ipairs(keys) do t[k] = src[k] end
 	return t
 end
--- a copy without some keys
 function M.without(t, skip)
 	local c = {}
 	for k, v in pairs(t) do if not skip[k] then c[k] = v end end
@@ -184,7 +181,6 @@ local function up_update(t, peers)
 	up_tx:set(M.to_text({n = name, v = item.v, q = up_id * 100000 + up_n}))
 end
 
--- the channels
 local channels = {}
 local hold_until = -1
 
@@ -235,7 +231,7 @@ function M.update()
 					c.tx:set(text)
 				end
 			elseif peers == 0 then
-				c.sent = nil   -- alone: the next seat to connect gets it fresh
+				c.sent = nil
 			end
 		end
 	end

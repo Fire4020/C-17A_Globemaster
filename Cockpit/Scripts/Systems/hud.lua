@@ -1,9 +1,7 @@
--- C-17A HUD data device
-local ROLL_SIGN  =  1     -- horizon rotation direction
+local ROLL_SIGN  =  1
 local SLIP_SIGN  = -1
 local FPM_X_SIGN = -1
 local HDG_FROM_SENSOR_CCW = false
-                                   -- true showed 080 when flying 280
 
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 local dev = GetSelf()
@@ -22,7 +20,7 @@ function SetCommand(command, value)
 	elseif command == CMD_HUD_CP then hud_cp_knob = value
 	elseif command == CMD_BRT_KNOB or command == CMD_BRT_KNOB_CP then
 		local t = (command == CMD_BRT_KNOB) and trim or trim_cp
-		local v = 0.4 + 1.2 * (1 - math.max(0, math.min(1, value)))    -- argument 1 = dim, 0 = bright
+		local v = 0.4 + 1.2 * (1 - math.max(0, math.min(1, value)))
 		t.day, t.night = v, v
 	elseif command == CMD_BRT_UP or command == CMD_BRT_DN then
 		brt_dir = (value > 0.5) and ((command == CMD_BRT_UP) and 1 or -1) or 0
@@ -41,9 +39,9 @@ local function daylight()
 	return solar_h > 6.5 and solar_h < 18.5
 end
 local function hud_brightness(knob, trim)
-	local pos = math.floor(knob * 3 + 0.5)         -- 0 OFF 1 NIGHT 2 AUTO 3 DAY
+	local pos = math.floor(knob * 3 + 0.5)
 	local mode = (pos == 1) and "night" or ((pos == 2) and (daylight() and "day" or "night") or "day")
-	local rate = (pos == 2) and 0.2 or 0.4          -- per s; limited in AUTO
+	local rate = (pos == 2) and 0.2 or 0.4
 	trim[mode] = math.max(0.4, math.min(1.6, trim[mode] + brt_dir * rate * DT))
 	local b = ((mode == "night") and BRT_NIGHT or BRT_DAY) * trim[mode]
 	return math.max(0.1, math.min(1, b))
@@ -56,7 +54,7 @@ local function out(name, v)
 	P[name] = P[name] or get_param_handle(name)
 	P[name]:set(v)
 end
-local function get(fn, default)                -- call a sensor getter if this DCS has it
+local function get(fn, default)
 	local f = S[fn]
 	if f then
 		local ok, v = pcall(f)
@@ -65,7 +63,7 @@ local function get(fn, default)                -- call a sensor getter if this D
 	return default
 end
 
-local p_ac = get_param_handle("LEFT_AC_BUS")   -- pilot HUD: left AC buses (1 / 2 GEN BUS)
+local p_ac = get_param_handle("LEFT_AC_BUS")
 local p_irs_on  = get_param_handle("IRS_ACTIVE")
 local p_att_ok  = get_param_handle("IRS_ATT_OK")
 local p_hdg_ok  = get_param_handle("IRS_HDG_OK")
@@ -75,7 +73,6 @@ local AP_MODES = {"SPD_MODE", "SPD_ARM", "VERT_MODE", "VERT_ARM", "LAT_MODE", "L
 local P_AP = {}
 for _, m in ipairs(AP_MODES) do P_AP[m] = get_param_handle("AP_" .. m) end
 local R2D  = 180 / math.pi
--- flight director / LNAV / VNAV (Systems/mcd_fpl.lua)
 local P_FD = {}
 for _, n in ipairs({"AFCS_FD_LAT", "AFCS_FD_ROLL", "AFCS_FD_VERT", "AFCS_FD_FPA", "FMS_DTK", "FMS_XTK",
                     "FMS_XTK_OK", "FMS_VDEV", "FMS_VDEV_OK", "FMS_VNAV_MODE", "SKE_GUIDE", "AFCS_SPD_TGT",
@@ -89,7 +86,7 @@ local function ns(n)
 	P_NS[n] = P_NS[n] or get_param_handle(n)
 	return tonumber(P_NS[n]:get()) or 0
 end
-local NS_SLOT = {[5] = 1, [6] = 2, [1] = 3, [2] = 3}       -- NAV SELECT position -> NAVC slot
+local NS_SLOT = {[5] = 1, [6] = 2, [1] = 3, [2] = 3}
 local function ncl(v, lo, hi) return v < lo and lo or (v > hi and hi or v) end
 local function nav_src()
 	local sel = math.floor(fd("AFCS_NAV_L") + 0.5)
@@ -112,9 +109,9 @@ end
 local P_MINS = get_param_handle("APP_MINS_FT")
 local p_wow = get_param_handle("WOW")
 local p_gload = get_param_handle("G_LOAD")
-local p_act_dist, p_act_on = get_param_handle("MAP_ACT_DIST"), get_param_handle("MAP_ACT_ON")   -- Systems/mfcp.lua
+local p_act_dist, p_act_on = get_param_handle("MAP_ACT_DIST"), get_param_handle("MAP_ACT_ON")
 local nd_t = 0
-local P_TUNED = get_param_handle("NAV_TUNED")      -- Systems/mcd_fpl.lua
+local P_TUNED = get_param_handle("NAV_TUNED")
 local function clamp(v, lo, hi) return v < lo and lo or (v > hi and hi or v) end
 local HUD_WIN_X, HUD_WIN_Y = 8, 8
 local PFD_WIN_X, PFD_WIN_Y = 16, 15
@@ -128,10 +125,10 @@ function PX.hud_msg(out, t)
 		PX.mh[p] = PX.mh[p] or get_param_handle(p)
 		return tonumber(PX.mh[p]:get()) or 0
 	end
-	local warn = math.floor(n("PFD_WARN") + 0.5)          -- 1 ALS 2 TERRAIN 3 WINDSHEAR 4 EOCS
+	local warn = math.floor(n("PFD_WARN") + 0.5)
 	local code, flash = 0, true
 	if warn >= 1 and warn <= 3 then code = warn
-	elseif n("TCAS_RA_ON") > 0.5 and n("TCAS_GUIDE") < 0.5 then code = 4   -- gone once TCAS guidance is selected
+	elseif n("TCAS_RA_ON") > 0.5 and n("TCAS_GUIDE") < 0.5 then code = 4
 	elseif warn == 4 then code = 5
 	else
 		flash = false
@@ -155,7 +152,7 @@ function PX.ref_off(mag)
 	local B = get_base_data and get_base_data()
 	local okh, th = pcall(function() return B.getHeading() end)
 	if not okh or not th then return 0 end
-	local tru = ((2 * math.pi - th) * 180 / math.pi) % 360        -- getHeading() counts counter-clockwise
+	local tru = ((2 * math.pi - th) * 180 / math.pi) % 360
 	if ref == 0 then
 		local mv = tonumber(get_param_handle("MAGVAR_DEG"):get()) or 0
 		return ((tru - mv - mag + 540) % 360) - 180
@@ -176,7 +173,7 @@ end
 local hdgsel_prev, hdgsel_t = nil, 0
 local BACKSIDE_KT = 140
 local clock, ias_prev, ias_acc = 0, nil, 0
-local SPD_STEP, ALT_STEP, HDG_STEP = 50, 500, 10   -- label spacing on each tape
+local SPD_STEP, ALT_STEP, HDG_STEP = 50, 500, 10
 
 local function tape(prefix, value, step, kmin, kmax)
 	local base = math.floor(value / step) * step
@@ -184,17 +181,16 @@ local function tape(prefix, value, step, kmin, kmax)
 	for k = kmin, kmax do out(prefix .. "_L" .. k, base + k * step) end
 end
 
--- airdrop (HUD)
 local AD_ROLL_SIGN, AD_TRK_ROT_SIGN = 1, 1
 local P_AD = {}
 local function adp(n) P_AD[n] = P_AD[n] or get_param_handle(n); return tonumber(P_AD[n]:get()) or 0 end
 local function hud_project(ox, oy, oz, th, th_s, th_c, pit, rol, px, py, pz)
 	local n, u, e = px - ox, py - oy, pz - oz
-	local fh = n * th_c + e * th_s                       -- ahead, level
-	local rh = -n * th_s + e * th_c                      -- right, level
+	local fh = n * th_c + e * th_s
+	local rh = -n * th_s + e * th_c
 	local cp, sp = math.cos(pit), math.sin(pit)
-	local xb = fh * cp + u * sp                          -- along the boresight
-	local zu = -fh * sp + u * cp                         -- up (wings level)
+	local xb = fh * cp + u * sp
+	local zu = -fh * sp + u * cp
 	local cr, sr = math.cos(rol), math.sin(rol)
 	local rc = rh * cr - zu * sr
 	local uc = rh * sr + zu * cr
@@ -211,26 +207,24 @@ local function airdrop(pitch_deg, roll_rad)
 		return
 	end
 	local ra = (get("getRadarAltitude", 0) or 0)
-	local gy = oy - ra                                   -- the ground (flat under the aircraft)
+	local gy = oy - ra
 	local th = 2 * math.pi - (get("getHeading", 0) or 0)
 	local ts, tc = math.sin(th), math.cos(th)
 	local pit, rol = pitch_deg / R2D, roll_rad * AD_ROLL_SIGN
 	local function P(x, z) return hud_project(ox, oy, oz, th, ts, tc, pit, rol, x, gy, z) end
 	local function lim(a) return math.abs(a) < 25 end
-	-- IP: inbound to it
 	local ix, iy, iv = P(adp("AD_IP_X"), adp("AD_IP_Z"))
 	out("HUD_AD_IP_X", ix); out("HUD_AD_IP_Y", iy)
 	out("HUD_AD_IP_ON", (stt == 1 and iv and lim(ix) and lim(iy)) and 1 or 0)
-	-- past the IP: CARP, track, data
 	local after = (stt >= 2)
 	local cxp, czp = adp("AD_CARP_X"), adp("AD_CARP_Z")
 	local cx, cy, cv = P(cxp, czp)
 	out("HUD_AD_CARP_X", cx); out("HUD_AD_CARP_Y", cy)
 	out("HUD_AD_CARP_ON", (after and cv and lim(cx) and lim(cy)) and 1 or 0)
 	local dx, dz = adp("AD_DIR_X"), adp("AD_DIR_Z")
-	local fx, fy, fv = P(cxp + dx * 60000, czp + dz * 60000)                 -- far: on the horizon
-	local s = (ox - cxp) * dx + (oz - czp) * dz                                -- along the track
-	local nx, ny, nv = P(cxp + dx * (s + 400), czp + dz * (s + 400))           -- base: just ahead
+	local fx, fy, fv = P(cxp + dx * 60000, czp + dz * 60000)
+	local s = (ox - cxp) * dx + (oz - czp) * dz
+	local nx, ny, nv = P(cxp + dx * (s + 400), czp + dz * (s + 400))
 	out("HUD_AD_TRK_X", fx); out("HUD_AD_TRK_Y", fy)
 	local tx, ty = nx, ny
 	if cv and (fy - cy) > 0.5 then tx, ty = cx, cy end
@@ -267,9 +261,9 @@ function update()
 	local hdg   = (get("getMagneticHeading", nil) or get("getHeading", 0)) * R2D
 	if HDG_FROM_SENSOR_CCW then hdg = 360 - hdg end
 	hdg = hdg % 360
-	local ias   = get("getIndicatedAirSpeed", 0) * 1.943844        -- m/s -> kt
-	local alt   = get("getBarometricAltitude", 0) * 3.280840       -- m -> ft
-	local vs    = get("getVerticalVelocity", 0) * 196.8504         -- m/s -> ft/min
+	local ias   = get("getIndicatedAirSpeed", 0) * 1.943844
+	local alt   = get("getBarometricAltitude", 0) * 3.280840
+	local vs    = get("getVerticalVelocity", 0) * 196.8504
 	local mach  = get("getMachNumber", 0)
 	local aoa   = get("getAngleOfAttack", 0) * R2D
 	local slip  = get("getAngleOfSlide", 0) * R2D
@@ -333,8 +327,8 @@ function update()
 		local spcl = 0
 		if adp("TCAS_RA_ON") > 0.5 then
 			spcl = ({[1] = 2, [2] = 3, [3] = 4})[math.floor(adp("TCAS_RA_TXT") + 0.5)] or 0
-		elseif adp("TAWS_OBST") > 10.5 then spcl = math.floor(adp("TAWS_OBST") + 0.5)   -- 11 OBST AHEAD 12 LEFT 13 RIGHT
-		elseif adp("TAWS_CAUT") > 0.5 then spcl = 14      -- TER AHEAD (Systems/cockpit_sounds.lua)
+		elseif adp("TAWS_OBST") > 10.5 then spcl = math.floor(adp("TAWS_OBST") + 0.5)
+		elseif adp("TAWS_CAUT") > 0.5 then spcl = 14
 		elseif adp("TCAS_TA") > 0.5 then spcl = 1 end
 		out("PFD_SPCL", spcl)
 		PX.hud_msg(out, clock)
@@ -361,11 +355,10 @@ function update()
 	local g = tonumber(p_gload:get()) or 1
 	out("PFD_G", g)
 	local g_show = (p_wow:get() < 0.5) and (g >= 1.4 or g <= 0.8)
-	out("PFD_G_ST", g_show and ((g > 2.25 or g < -1.0) and 2 or 1) or 0)    -- 0 hidden, 1 green, 2 yellow
+	out("PFD_G_ST", g_show and ((g > 2.25 or g < -1.0) and 2 or 1) or 0)
 	do
 		local function pv(n) P_SPD[n] = P_SPD[n] or get_param_handle(n); return tonumber(P_SPD[n]:get()) or 0 end
 		local wow = pv("WOW") > 0.5
-		-- stick shaker
 		local a_st = pv("STALL_AOA_DEG")
 		local shk_on = (not wow) and ias > 60 and a_st > 1
 		if shk_on then
@@ -375,7 +368,6 @@ function update()
 			out("PFD_SHK_KT", clamp(vsho - ias, -150, 150))
 		else vsho = nil end
 		out("PFD_SHK_ON", shk_on and 1 or 0)
-		-- maximum allowable airspeed
 		local mok = mach > 0.2 and ias > 60
 		local function mlim(lim) return mok and (ias * lim / mach) or 9999 end
 		local vmax = math.min(350, mlim(0.825))
@@ -386,12 +378,11 @@ function update()
 			vmax = math.min(vmax, lim, mlim(0.62))
 		end
 		if pv("SLATS_POS") > 0.02 then vmax = math.min(vmax, 280, mlim(0.62)) end
-		if pv("GEAR_POS") > 0.02 then vmax = math.min(vmax, 250) end          -- VLE (cockpit_sounds.lua)
+		if pv("GEAR_POS") > 0.02 then vmax = math.min(vmax, 250) end
 		out("AFCS_VMAX", vmax); out("AFCS_VMIN", (shk_on and vsho) or 0)
 		out("PFD_VMAX_KT", clamp(vmax - ias, -150, 150))
 		out("PFD_VMAX_ST", (ias >= vmax) and 2 or 1)
 		out("PFD_IAS_RED", (ias >= vmax) and 1 or 0)
-		-- bugs
 		local vr = pv("TOLD_VROT")
 		out("PFD_BUG_R_ON", (wow and vr > 40) and 1 or 0)
 		out("PFD_BUG_R_KT", clamp(vr - ias, -150, 150))
@@ -452,8 +443,8 @@ function update()
 		hdgsel_t = math.max(0, (hdgsel_t or 0) - DT)
 		out("PFD_HDGSEL_CHG", hdgsel_t > 0 and 1 or 0)
 	end
-	local href = PX.ref_off(hdg)                           -- heading reference (above PX)
-	local hdg_d = (hdg + href) % 360                       -- the heading as shown
+	local href = PX.ref_off(hdg)
+	local hdg_d = (hdg + href) % 360
 	out("HUD_HDG", hdg_d)
 
 	out("HUD_VS_PTR", math.max(-2.3, math.min(2.3, vs / 1000 * 0.92)))
@@ -492,11 +483,10 @@ function update()
 		out("PFD_GID", ske and 2 or gid)
 		out("HUD_API_ON", (ns("AFCS_API") > 0.5 and p_wow:get() < 0.5 and ns("AFCS_TOGA") < 0.5) and 1 or 0)
 		out("HUD_FOM_ON", (fd("AFCS_APPR") > 0.5 or ns("AFCS_AD") > 0.5) and 1 or 0)
-		-- bank limit arcs: 33.25 deg with the F/D / AP engaged, else 60
 		out("PFD_BANKLIM", fd("AFCS_FMA_PR") > 0.5 and 1 or 0)
-		out("PFD_LNAV_DEV", clamp(-fd("FMS_XTK") / 1.0, -2.2, 2.2))     -- 1 NM a dot
+		out("PFD_LNAV_DEV", clamp(-fd("FMS_XTK") / 1.0, -2.2, 2.2))
 		out("PFD_VNAV_DEV_ON", (fd("FMS_VDEV_OK") > 0.5 and not ske) and 1 or 0)
-		out("PFD_VNAV_DEV", clamp(-fd("FMS_VDEV") / 200, -2.2, 2.2))   -- 200 ft a dot
+		out("PFD_VNAV_DEV", clamp(-fd("FMS_VDEV") / 200, -2.2, 2.2))
 		if fd("ILS_OK") > 0.5 and (fd("AFCS_APPR") > 0.5 or math.floor(fd("AFCS_NAV_L") + 0.5) == 5) then
 			out("PFD_LNAV_DEV_ON", 1); out("PFD_LNAV_DEV", clamp(-fd("ILS_LOC_DEV") / 1.25, -2.2, 2.2))
 			local g = fd("ILS_GS_OK") > 0.5
@@ -511,8 +501,8 @@ function update()
 		nd_t = 0
 		local ok, vx, _vy, vz = pcall(function() return S.getSelfVelocity() end)
 		if not ok or not vx then vx, vz = 0, 0 end
-		local th = 2 * math.pi - (get("getHeading", 0) or 0)                  -- true heading (rad)
-		local gs = math.sqrt(vx * vx + vz * vz)                                -- m/s
+		local th = 2 * math.pi - (get("getHeading", 0) or 0)
+		local gs = math.sqrt(vx * vx + vz * vz)
 		local gs_kt = gs * 1.943844
 		local trk_ok = gs_kt > 30
 		local rel = 0
@@ -543,9 +533,9 @@ function update()
 		local tas = get("getTrueAirSpeed", 0) or 0
 		local wind_ok = p_wow:get() < 0.5 and tas * 1.943844 > 60
 		local ch, sh = math.cos(th), math.sin(th)
-		local wn, we = vx - tas * ch, vz - tas * sh                           -- wind blowing toward (m/s)
-		local ht = (wn * ch + we * sh) * 1.943844                              -- + tailwind
-		local xw = (-wn * sh + we * ch) * 1.943844                             -- + blowing to the right
+		local wn, we = vx - tas * ch, vz - tas * sh
+		local ht = (wn * ch + we * sh) * 1.943844
+		local xw = (-wn * sh + we * ch) * 1.943844
 		out("ND_WIND_OK", wind_ok and 1 or 0)
 		out("ND_HT", math.min(299, math.abs(ht))); out("ND_HT_TAIL", (ht >= 0) and 1 or 0)
 		out("ND_XW", math.min(299, math.abs(xw))); out("ND_XW_R", (xw >= 0) and 1 or 0)
@@ -603,17 +593,16 @@ function update()
 		local ete_on = nsrc == 0 and sdist_on and gs_kt > 30
 		local mins = ete_on and dist / gs_kt * 60 or 0
 		if nsrc == 0 and ns("AD_STATE") == 3 then ete_on = true; mins = ns("AD_TGO") / 60 end
-		out("ND_ETE_YEL", (ete_on and mins < 2) and 1 or 0)          -- yellow inside 2 minutes
+		out("ND_ETE_YEL", (ete_on and mins < 2) and 1 or 0)
 		local lat = ns("AP_LAT_MODE")
 		out("ND_SRC_ENG", (lat == ({[0] = 3, [1] = 6, [2] = 7, [3] = 8, [4] = 4})[nsrc]) and 1 or 0)
 		out("ND_ETE_ON", (ete_on and mins < 20 * 60) and 1 or 0)
 		out("ND_ETE_H", math.floor(mins / 60)); out("ND_ETE_M", math.floor(mins % 60))
-		out("ND_ETE_LT1", (mins < 1) and 1 or 0); out("ND_ETE_S", math.floor(mins * 60))   -- under 1 min: 0M<ss>
+		out("ND_ETE_LT1", (mins < 1) and 1 or 0); out("ND_ETE_S", math.floor(mins * 60))
 	end
 
 	airdrop(pitch, roll)
 
-	-- flight mode annunciators (Systems/afcscp.lua AP_*)
 	for _, m in ipairs(AP_MODES) do out("HUD_" .. m, P_AP[m]:get()) end
 
 	tape("HUD_SPD", ias, SPD_STEP, -3, 3)

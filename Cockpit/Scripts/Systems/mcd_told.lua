@@ -1,10 +1,9 @@
--- MCD TOLD entries (loaded by Systems/mcd_device.lua)
 local M = {}
 
 M.rwy_len, M.rwy_hdg, M.slope, M.rcr = 0, 0, 0, 23
 M.len_man, M.hdg_man, M.slope_man = false, false, false
 M.db = nil
-M.sel = nil                      -- the selected slot's {icao, rwy}
+M.sel = nil
 M.slots, M.act = {}, nil
 M.parse_sel = nil
 M.wind_dir, M.wind_kt = 0, 0
@@ -15,7 +14,7 @@ M.drag_index, M.ff_factor, M.togw_pen = 0, 0, 0
 M.eocs, M.man = false, false
 function M.nonstd() return M.eng_inop > 0 or not M.spoilers or not M.antiskid or M.brakes_cap > 0 or M.eocs end
 
-local RATING_EPR = {1.62, 1.55, 1.47, 1.35}    -- MAX INT MCT DRT
+local RATING_EPR = {1.62, 1.55, 1.47, 1.35}
 local function frac_of_epr(epr) return math.min(1, math.max(0, (epr - 1.02) / 0.60)) ^ (1 / 1.4) end
 
 local function num(s)
@@ -25,7 +24,6 @@ local function num(s)
 end
 local function in_range(v, lo, hi) return v and v >= lo and v <= hi end
 
--- LSK k (1-6 left, 7-12 right) on page id with scratchpad text s.
 function M.lsk(page, k, s)
 	local del = (s == "DELETE")
 	if page == 71 then
@@ -58,7 +56,6 @@ function M.lsk(page, k, s)
 		else return nil end
 		return "ok"
 	elseif page == 72 then
-		-- runway backup entries on the right (1R LENGTH, 3R HDG, 4R SLOPE)
 		if k == 7 or k == 9 or k == 10 then
 			if s == "" then return nil end
 			local v = num(s)
@@ -146,8 +143,8 @@ function M.publish(out)
 	for k = 1, 7 do out("TOLD_SA_C" .. k, ca[k]) end
 	local db = M.db
 	local len, hdg, slope
-	if db then len, hdg, slope = db.len, db.hdg, db.slope                    -- the runway
-	else len, hdg, slope = M.rwy_len, M.rwy_hdg, M.slope end                -- typed backup
+	if db then len, hdg, slope = db.len, db.hdg, db.slope
+	else len, hdg, slope = M.rwy_len, M.rwy_hdg, M.slope end
 	out("TOLD_IN_RWY_LEN", len); out("TOLD_IN_RWY_HDG", hdg); out("TOLD_IN_SLOPE", slope)
 	out("TOLD_IN_RCR", M.rcr); out("TOLD_IN_WIND_DIR", M.wind_dir); out("TOLD_IN_WIND_KT", M.wind_kt)
 	local pa = M.pa
@@ -166,7 +163,6 @@ function M.publish(out)
 	out("TOLD_IN_DRAG_INDEX", M.drag_index); out("TOLD_IN_TOGW_PEN", M.togw_pen / 1000); out("TOLD_PEN_LB", M.togw_pen)
 	out("TOLD_FF_FACTOR", M.ff_factor); out("TOLD_LDG_FULL", M.ldg_full and 1 or 0)
 	out("TOLD_NONSTD", M.nonstd() and 1 or 0); out("TOLD_EOCS", M.eocs and 1 or 0)
-	-- T/O DATA 1 speeds: computed, or MANUALS (typed)
 	local g = function(n) return tonumber(get_param_handle(n):get()) or 0 end
 	local vr, vs, vlof = g("TOLD_TO_VR"), g("TOLD_TO_VS"), g("TOLD_TO_VLOF")
 	local ref_ok = g("TOLD_REFUSAL_OK") > 0.5
@@ -178,7 +174,7 @@ function M.publish(out)
 		vgo, vr, vmco = m[1] or vgo, m[2] or vr, m[3] or vmco
 		ref_ok = ref_ok or m[1] ~= nil
 	end
-	if vr > 40 and vgo > vr then vgo = vr end                      -- VGO never above VROT
+	if vr > 40 and vgo > vr then vgo = vr end
 	out("TOLD_MANUALS", manual and 1 or 0)
 	out("TOLD_VGO", vgo); out("TOLD_VGO_OK", (ref_ok and vgo > 40) and 1 or 0)
 	out("TOLD_VROT", vr); out("TOLD_VMCO", vmco)

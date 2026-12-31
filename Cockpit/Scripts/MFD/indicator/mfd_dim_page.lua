@@ -1,4 +1,3 @@
--- MFD brightness (drawn last, over every page): the knob (NIGHT / DAY) and the BRT rocker
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_dim"
 MFD_PAGE_ID = nil

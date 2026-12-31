@@ -32,7 +32,7 @@ for _i, x in ipairs(OTHERS) do
 	x.wired_seen = 0
 end
 local RADIO_NAME = {"COM 1", "COM 2", "UHF", "VHF", "HF 1", "HF 2"}
-local MODE_TO_RADIO = {[1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 5, [10] = 6}   -- CNC_MODE (cnc_device.lua MODE_NUM)
+local MODE_TO_RADIO = {[1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 5, [10] = 6}
 local p_mode    = get_param_handle("CNC_MODE")
 local p_sel     = get_param_handle("C17_RADIO_SEL")
 local p_sel_ack = get_param_handle("C17_RADIO_SEL_ACK")
@@ -70,9 +70,9 @@ end
 local function tune(r, mhz)
 	if not (mhz >= 225 and mhz < 400) then return end
 	pcall(function()
-		r:set_modulation(0)                                  -- AM
+		r:set_modulation(0)
 		r:set_frequency(mhz * 1e6)
-		r:SetCommand(FREQ_MODE_DIAL, 0.0)                     -- manual, and tune now
+		r:SetCommand(FREQ_MODE_DIAL, 0.0)
 	end)
 end
 
@@ -86,7 +86,7 @@ local function set_dial(main, mhz)
 			r:SetCommand(FUNCTION_DIAL, 0.1)
 			tune(r, mhz)
 		else
-			r:SetCommand(FUNCTION_DIAL, 0.0)                  -- OFF
+			r:SetCommand(FUNCTION_DIAL, 0.0)
 		end
 	end)
 	if ok then dial_main = main end
@@ -132,7 +132,6 @@ end
 
 function post_initialize()
 	set_supply(powered())
-	-- a new cockpit: the EFM has nothing done yet
 	for _i, x in ipairs(OTHERS) do x.p_wired:set(0); x.p_link:set("") end
 	p_sel:set(sel); p_sel_ack:set(0)
 end
@@ -163,7 +162,7 @@ function update()
 	if on ~= on_seen then
 		on_seen = on
 		note("COM 1 (DCS radio) is " .. (on and "ON" or "off"))
-		if on and r then tune(r, num(p_com1)) end           -- it has power now: tune it to COM 1
+		if on and r then tune(r, num(p_com1)) end
 	end
 	local freq = nil
 	if r then pcall(function() freq = r:get_frequency() end) end
@@ -175,7 +174,6 @@ function update()
 	local bus = powered()
 	for _i, x in ipairs(OTHERS) do run_other(x, bus) end
 
-	-- the radio menu's radio: the comm radio shown on the pilot's CNC
 	sel = MODE_TO_RADIO[math.floor(num(p_mode) + 0.5)] or sel
 	p_sel:set(sel)
 	local ack = num(p_sel_ack)

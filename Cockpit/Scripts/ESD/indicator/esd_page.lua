@@ -1,27 +1,24 @@
--- Engine Standby Display (MSFS C-17 manual 3.1.3): a low-power LCD that shows the engines
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(FOV)
 
 local A  = GetAspect()
 local sc = GetScale()
 
--- layout (fractions of A)
-local SIZE   = 1.0                         -- scales all text
-local COL_X  = {-0.78, -0.44, 0.44, 0.78}  -- engine columns (centre of each number)
+local SIZE   = 1.0
+local COL_X  = {-0.78, -0.44, 0.44, 0.78}
 local ROW_Y  = {top = 0.66, n2 = 0.22, egt = -0.20, n1 = -0.62}
-local FONT   = "esd_lcd"                   -- light grey LCD digits (materials.lua)
-local FONT_D = "esd_lcd_dim"               -- the small labels
+local FONT   = "esd_lcd"
+local FONT_D = "esd_lcd_dim"
 
 local function def(caps)
 	local h = caps * A / 0.625
 	return {h * sc, h * 0.5 * sc, 0.10 * caps * A * sc, 0}
 end
-local BIG   = def(0.21 * SIZE)             -- engine values
-local EPRD  = def(0.15 * SIZE)             -- EPR values (4 characters: 1.47)
-local MED   = def(0.19 * SIZE)             -- RTG value / mode
-local SMALL = def(0.12 * SIZE)             -- labels
+local BIG   = def(0.21 * SIZE)
+local EPRD  = def(0.15 * SIZE)
+local MED   = def(0.19 * SIZE)
+local SMALL = def(0.12 * SIZE)
 
--- helpers
 local root = CreateElement "ceSimple"
 root.name           = "esd_root"
 root.element_params = {"ESD_POWER"}
@@ -54,7 +51,6 @@ local function ptext(param, fmt, x, y, d, cond)
 	text(nil, x, y, d, FONT, "CenterCenter", params, ctl, fmt)
 end
 
--- top line
 text("RTG", -0.66, ROW_Y.top, SMALL, FONT_D, "RightCenter")
 ptext("EPR_RATING", "%.2f", -0.44, ROW_Y.top, MED)
 text("MODE", 0.28, ROW_Y.top, SMALL, FONT_D, "RightCenter")
@@ -62,7 +58,6 @@ local MODES = {"MAX", "INT", "MCT", "DRT", "MAN"}
 for i, m in ipairs(MODES) do
 	text(m, 0.48, ROW_Y.top, MED, FONT, "CenterCenter", {"ESD_MODE"}, {{"parameter_in_range", 0, i - 0.5, i + 0.5}})
 end
--- engine rows
 for e = 1, 4 do
 	local x = COL_X[e]
 	ptext("ENG_N2_" .. e, "%.0f", x, ROW_Y.n2, BIG, {"ESD_SEL", 0.5, 1.5})
@@ -70,7 +65,6 @@ for e = 1, 4 do
 	ptext("ENG_EGT_" .. e, "%.0f", x, ROW_Y.egt, BIG)
 	ptext("ENG_N1_" .. e,  "%.0f", x, ROW_Y.n1, BIG)
 end
--- centre labels
 text("N2",  0, ROW_Y.n2 + 0.08, SMALL, FONT_D)
 text("EPR", 0, ROW_Y.n2 - 0.07, SMALL, FONT_D)
 text("EGT", 0, ROW_Y.egt, SMALL, FONT_D)

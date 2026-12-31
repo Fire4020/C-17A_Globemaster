@@ -1,4 +1,3 @@
--- Shared drawing helpers for the MFD pages (dofile'd by each page after elements_defs.lua)
 SetScale(FOV)
 MFD_A  = GetAspect()
 MFD_SC = GetScale()
@@ -22,7 +21,7 @@ local N   = MFD_N or 1
 local PFX = (MFD_PREFIX or "mfd") .. "_" .. N
 
 MFD_SIDE = (N <= 2) and 1 or 2
-MFCP_P   = "MFCP_" .. MFD_SIDE .. "_"          -- that side's MFC selections
+MFCP_P   = "MFCP_" .. MFD_SIDE .. "_"
 SIDE_SFX = (MFD_SIDE == 1) and "" or "R"
 MFD_NUM  = N
 
@@ -109,12 +108,10 @@ function mfd_ptext(param, fmt, x, y, def, font, align, cond, extra)
 	return mfd_text(nil, x, y, def, font, align, x2)
 end
 
--- filled rectangle
 function mfd_rect(x1, y1, x2, y2, mat, extra)
 	return mfd_mesh({{x1, y1}, {x1, y2}, {x2, y2}, {x2, y1}}, {0, 1, 2, 0, 2, 3}, mat, 0, 0, extra)
 end
 
--- straight line of width w
 function mfd_line(x1, y1, x2, y2, w, mat, extra)
 	local dx, dy = x2 - x1, y2 - y1
 	local l = math.sqrt(dx * dx + dy * dy)
@@ -143,12 +140,10 @@ function mfd_lines(segs, w, mat, extra)
 	return mfd_mesh(v, idx, mat, 0, 0, extra)
 end
 
--- rectangle outline (one element)
 function mfd_frame(x1, y1, x2, y2, w, mat, extra)
 	return mfd_lines({{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}, w, mat, extra)
 end
 
--- arc from angle a1 (deg, CCW from +x) clockwise by sw (deg)
 function mfd_arc(cx, cy, r, w, a1, sw, mat, extra)
 	local N, v, idx = math.max(8, math.floor(sw / 5)), {}, {}
 	for i = 0, N do
@@ -188,7 +183,6 @@ function mfd_dashed_arc(cx, cy, r, w, a1, sw, dash, gap, mat, extra)
 	return mfd_mesh(v, idx, mat, cx, cy, extra)
 end
 
--- radial bar from r0 to r1 at angle a (deg)
 function mfd_radial(cx, cy, a, r0, r1, w, mat, extra)
 	local c, s = math.cos(math.rad(a)), math.sin(math.rad(a))
 	local px, py = -s * w / 2, c * w / 2
@@ -198,7 +192,6 @@ function mfd_radial(cx, cy, a, r0, r1, w, mat, extra)
 	}, {0, 1, 2, 0, 2, 3}, mat, cx, cy, extra)
 end
 
--- white aircraft-position cross (ND / PPI)
 function mfd_aircraft(x, y, s, mat)
 	mfd_line(x, y + 0.06 * s, x, y - 0.06 * s, 0.012 * s, mat)
 	mfd_line(x - 0.045 * s, y + 0.01 * s, x + 0.045 * s, y + 0.01 * s, 0.012 * s, mat)
@@ -227,7 +220,6 @@ function mfd_gauge(g, eng, cx, cy, o)
 	end
 end
 
--- "NOT AVAILABLE" style placeholder text block
 function mfd_placeholder(title, lines)
 	mfd_text(title, 0, 0.10, mfd_textdef(0.070), MFD_FONT.white)
 	for i, s in ipairs(lines or {}) do
@@ -251,11 +243,11 @@ function mfd_polyline(pts, w, mat, extra, closed)
 		if inx <= n then bx, by = dir(i, inx) end
 		if ip < 1 then ax, ay = bx, by end
 		if inx > n then bx, by = ax, ay end
-		local nx, ny = -(ay + by), ax + bx                  -- the corner's bisector normal
+		local nx, ny = -(ay + by), ax + bx
 		local nl_ = math.sqrt(nx * nx + ny * ny)
 		if nl_ < 1e-6 then nx, ny = -ay, ax; nl_ = 1 end
 		nx, ny = nx / nl_, ny / nl_
-		local c = nx * -ay + ny * ax                        -- cos of the half angle
+		local c = nx * -ay + ny * ax
 		local k = (w / 2) / math.max(0.3, math.abs(c))
 		v[#v + 1] = {pts[i][1] + nx * k, pts[i][2] + ny * k}
 		v[#v + 1] = {pts[i][1] - nx * k, pts[i][2] - ny * k}
@@ -272,9 +264,9 @@ end
 function mfd_mfc_legend(x0, y0, plans)
 	local P = MFCP_P
 	local s, lw = 0.040, 0.006
-	local dx = 2.8 * s                              -- slot to slot (both rows)
-	local yl = y0 - 1.0 * s                         -- the letters' centre line
-	local y2 = y0 - 3.3 * s                         -- second row
+	local dx = 2.8 * s
+	local yl = y0 - 1.0 * s
+	local y2 = y0 - 3.3 * s
 	local function on(p, lo, hi)
 		return {parent_element = mfd_group(0, 0, {element_params = {P .. p}, controllers = {{"parameter_in_range", 0, lo, hi}}}).name}
 	end
@@ -321,22 +313,21 @@ function mfd_mfc_legend(x0, y0, plans)
 		mfd_text(c[2], x + 0.75 * s, yl, LT, MFD_FONT.white, "CenterCenter", e)
 		x = x + dx
 	end
-	do                                               -- #: two upright, two level lines
+	do
 		local h, w = 0.55 * s, 0.5 * s
 		mfd_lines({{x - 0.22 * s, yl - h, x - 0.22 * s, yl + h}, {x + 0.22 * s, yl - h, x + 0.22 * s, yl + h},
 		           {x - w, yl + 0.2 * s, x + w, yl + 0.2 * s}, {x - w, yl - 0.2 * s, x + w, yl - 0.2 * s}},
 		          lw, MFD_MAT.cyan, on("DATA", 0.5, 1.5))
 	end
-	-- second row (starts a little left of the first)
 	x = x0 - 0.75 * dx
-	mfd_lines(circle(circle({}, x, y2, 0.75 * s, 16), x, y2, 0.55 * s, 14), lw, MFD_MAT.cyan, on("NVAD", 1.5, 3.5))   -- NDB
+	mfd_lines(circle(circle({}, x, y2, 0.75 * s, 16), x, y2, 0.55 * s, 14), lw, MFD_MAT.cyan, on("NVAD", 1.5, 3.5))
 	x = x + dx
 	do
 		local r, t = 0.45 * s, {}
 		local v = {}
 		for k = 0, 5 do v[k + 1] = {x + r * math.cos(math.rad(60 * k)), y2 + r * math.sin(math.rad(60 * k))} end
 		for k = 1, 6 do local a, b = v[k], v[k % 6 + 1]; t[#t + 1] = {a[1], a[2], b[1], b[2]} end
-		for _i, k in ipairs({1, 3, 5}) do            -- upper right, upper left and bottom edges
+		for _i, k in ipairs({1, 3, 5}) do
 			local a, b = v[k], v[k % 6 + 1]
 			local mx, my = (a[1] + b[1]) / 2 - x, (a[2] + b[2]) / 2 - y2
 			local ml = math.sqrt(mx * mx + my * my)

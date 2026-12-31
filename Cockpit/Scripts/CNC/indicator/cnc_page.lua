@@ -1,11 +1,10 @@
--- C-17A CNC (Communication Navigation Control) display, laid out from real cockpit photos
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(METERS)
 
 local PFX = CNC_PFX or "CNC_"
 
-local W = 0.0441    -- half width  (centre -> CNC_Left_Right)
-local H = 0.0367    -- half height (centre -> CNC_Left_Bottom)
+local W = 0.0441
+local H = 0.0367
 
 local AMBER      = "cnc_amber"
 local GREEN      = "cnc_green"
@@ -13,17 +12,16 @@ local AMBER_LINE = "cnc_amber_line"
 local BLACK      = "cnc_black"
 
 local SIDE  = {0.0030, 0.00157, 0, 0}
-local SMALL = {0.0034, 0.00180, 0, 0}   -- STBY / ACT
+local SMALL = {0.0034, 0.00180, 0, 0}
 local TITLE = {0.0062, 0.0033, 0, 0}
 local BIG   = {0.0072, 0.0038, 0, 0}
-local MID   = {0.0060, 0.00305, 0, 0}  -- STBY value (a bit smaller than ACT)
-local SK    = {0.0030, 0.00165, 0, 0}   -- softkey labels / info line
+local MID   = {0.0060, 0.00305, 0, 0}
+local SK    = {0.0030, 0.00165, 0, 0}
 
 local ROWS = {0.0243, 0.0126, 0.0006, -0.0113, -0.0229}
 
 local FMTS = {"%.1f", "%.2f", "%.3f", "%.0f", "%04.0f", "%.0fX", "%.0fY", "CH%02.0f", "CH--", "%02.0f"}
 
--- root (power gate)
 local root = CreateElement "ceSimple"
 root.name           = "cnc_root"
 root.element_params = {PFX .. "POWER"}
@@ -61,7 +59,7 @@ local function text(name, x, y, value, defs, font, align, show, live, nvg)
 	t.init_pos       = {x, y, 0}
 	t.value          = value
 	t.additive_alpha = true
-	t.use_mipfilter  = true      -- smoother small text (as the AH-64 does)
+	t.use_mipfilter  = true
 	t.parent_element = PARENT
 	local params, ctl = {}, {}
 	for _, c in ipairs(show or {}) do
@@ -86,10 +84,8 @@ local function text(name, x, y, value, defs, font, align, show, live, nvg)
 	return t
 end
 
--- background
 quad("cnc_bg", -W, -H, W, H, BLACK, true)
 
--- power-up sequence
 local boot_amber = CreateElement "ceMeshPoly"
 boot_amber.name           = "cnc_boot_amber"
 boot_amber.primitivetype  = "triangles"
@@ -105,7 +101,7 @@ Add(boot_amber)
 local TCOLS, TROWS = 11, 9
 local TEST_COLOURS = {
 	{250, 240, 150}, {150, 240, 110}, {240, 140, 140}, {245, 205, 95},
-	{ 90, 200,  60}, {235,  85,  60}, "split",      -- "split" = blue top half, red bottom half
+	{ 90, 200,  60}, {235,  85,  60}, "split",
 }
 local TBLUE = MakeMaterial(nil, {40, 110, 150, 255})
 local TRED  = MakeMaterial(nil, {235, 85, 60, 255})
@@ -144,7 +140,7 @@ local function addq(key, mat, x1, y1, x2, y2)
 end
 for r = 0, TROWS - 1 do
 	for c = 0, TCOLS - 1 do
-		local ci = (c + 3 * r) % #TEST_COLOURS + 1      -- diagonal colour bands like the photo
+		local ci = (c + 3 * r) % #TEST_COLOURS + 1
 		local x1, x2 = -W + c * cw, -W + (c + 1) * cw
 		local y1, y2 =  H - (r + 1) * ch, H - r * ch
 		if TEST_COLOURS[ci] == "split" then
@@ -166,13 +162,12 @@ end
 
 local main = CreateElement "ceSimple"
 main.name           = "cnc_main"
-main.element_params = {PFX .. "BOOT", PFX .. "TEST"}        -- hidden during boot and lamp test
+main.element_params = {PFX .. "BOOT", PFX .. "TEST"}
 main.controllers    = {{"parameter_in_range", 0, -0.5, 0.5}, {"parameter_in_range", 1, -0.5, 0.5}}
 main.parent_element = root.name
 Add(main)
 PARENT = main.name
 
--- SKE flight command area
 do
 	local FY = 0.0322
 	quad("cnc_fci_line", -W + 0.0010, 0.0281, W - 0.0010, 0.0285, "cnc_green_line", false,
@@ -180,10 +175,9 @@ do
 	text("cnc_fci_rec", -W + 0.0030, FY, "REC", SK, GREEN, "LeftCenter", {{"SKE_ON", 1}})
 	text("cnc_fci_xmit", 0.0020, FY, "XMIT", SK, GREEN, "LeftCenter", {{"SKE_ON", 1}})
 	text("cnc_fci_e", 0.0150, FY, "E", SK, GREEN, "LeftCenter", {{"SKE_ON", 1}, {"SKE_XMIT_E", 1}})
-	local SX = 0.0215                                  -- symbol centre
+	local SX = 0.0215
 	text("cnc_fci_minus", SX, FY, "-", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_XMIT_PREP", 2}})
 	text("cnc_fci_plus",  SX, FY, "+", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_XMIT_PREP", 6}})
-	-- arrows: a stem and a head (meshes)
 	local function arrow(id, code, dx, dy, SX, prm)
 		local params = {"SKE_ON", prm}
 		local ctl = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, code - 0.5, code + 0.5}}
@@ -193,7 +187,7 @@ do
 		else quad("cnc_fci_s" .. id, SX - T, math.min(y1, y2), SX + T, math.max(y1, y2), "cnc_green_line", false, params, ctl) end
 		local e = CreateElement "ceMeshPoly"
 		e.name = "cnc_fci_h" .. id; e.primitivetype = "triangles"
-		local px, py = -dy, dx                          -- perpendicular
+		local px, py = -dy, dx
 		e.vertices = {{x2 + dx * Hh * 0.6, y2 + dy * Hh * 0.6}, {x2 - dx * Hh + px * Hh, y2 - dy * Hh + py * Hh},
 		              {x2 - dx * Hh - px * Hh, y2 - dy * Hh - py * Hh}}
 		e.indices = {0, 1, 2}; e.material = "cnc_green_line"; e.additive_alpha = true
@@ -202,7 +196,6 @@ do
 	end
 	arrow("l", 1, -1, 0, SX, "SKE_XMIT_PREP"); arrow("d", 3, 0, -1, SX, "SKE_XMIT_PREP")
 	arrow("u", 5, 0, 1, SX, "SKE_XMIT_PREP"); arrow("r", 7, 1, 0, SX, "SKE_XMIT_PREP")
-	-- received: the same symbols after REC
 	local RX = -W + 0.0170
 	text("cnc_fci_re", -W + 0.0105, FY, "E", SK, GREEN, "LeftCenter", {{"SKE_ON", 1}, {"SKE_REC_E", 1}})
 	text("cnc_fci_rminus", RX, FY, "-", SK, GREEN, "CenterCenter", {{"SKE_ON", 1}, {"SKE_REC_PREP", 2}})
@@ -211,7 +204,6 @@ do
 	arrow("ru", 5, 0, 1, RX, "SKE_REC_PREP"); arrow("rr", 7, 1, 0, RX, "SKE_REC_PREP")
 end
 
--- LSK labels (fixed, green)
 local LEFT  = {"COM", "UHF", "VHF", "HF", ""}
 local RIGHT = {"NAV", "TAC", "ADF", "IFF", ""}
 for i = 1, 5 do
@@ -219,7 +211,6 @@ for i = 1, 5 do
 	if RIGHT[i] ~= "" then text("cnc_rk" .. i,  W - 0.0025, ROWS[i], RIGHT[i], SIDE, GREEN, "RightCenter") end
 end
 
--- title area
 local TY, TX = 0.0218, -0.0285
 local TITLES = {"COM1", "COM2", "UHF", "VHF", "HF1", "NAV1", "TAC", "LF-ADF", "IFF-M3A", "HF2", "NAV2", "IFF-M1"}
 for m, t in ipairs(TITLES) do
@@ -231,7 +222,6 @@ for k, t in ipairs(STATS) do
 end
 text("cnc_crs", 0.0030, 0.0152, nil, SK, GREEN, "CenterCenter", {{PFX .. "CRS_SHOW", 1}}, {PFX .. "CRS", "%03.0f"})
 
--- STBY (left) and ACT (boxed, right)
 local BX1, BY1, BX2, BY2, T = -0.0057, 0.0111, 0.0338, -0.0135, 0.0008
 local function value_line(slot, x, y, defs)
 	for i, f in ipairs(FMTS) do
@@ -250,9 +240,8 @@ do
 		     {{PFX .. "ID_ON", 1}}, {PFX .. "ID_" .. i, "%c"}, true)
 	end
 end
-text("cnc_stby_lbl", -0.0224, -0.0004, "STBY", SMALL, GREEN, "CenterCenter")   -- fixed green labels
+text("cnc_stby_lbl", -0.0224, -0.0004, "STBY", SMALL, GREEN, "CenterCenter")
 text("cnc_act_lbl",   0.0140, -0.0008, "ACT",  SMALL, GREEN, "CenterCenter")
--- a rectangle outline as ONE mesh (four edge quads)
 local function frame(name, x1, y1, x2, y2, t, mat, params, ctl)
 	local e = CreateElement "ceMeshPoly"
 	e.name = name; e.primitivetype = "triangles"
@@ -273,13 +262,11 @@ do
 	frame("cnc_box", BX1, BY2, BX2, BY1, T, AMBER_LINE, params, ctl)
 end
 
--- special annunciation line
 local AY = -0.0188
 text("cnc_ann_ident", -0.0230, AY, "IDENT", SK, GREEN, "LeftCenter", {{PFX .. "ANN_IDENT", 1}})
 text("cnc_ann_code",  -0.0050, AY, nil,     SK, GREEN, "LeftCenter", {{PFX .. "ANN_IDENT", 1}}, {PFX .. "ANN_CODE", "%04.0f"})
 text("cnc_ann_emerg", -0.0050, AY, "EMERG", SK, AMBER, "LeftCenter", {{PFX .. "ANN_EMERG", 1}})
 
--- Mode Select Key labels
 local function skx(i) return -0.0369 + (i - 1) * 0.0153 end
 local SKY = -0.0315
 local MSK_LABELS = {"MODE", "ECCM", "8.33", "SQL", "GRD", "DF", "MUTE", "SQL LO", "SQL MED",
@@ -295,12 +282,11 @@ local function skbox(i)
 	local x, y = skx(i), SKY
 	local bw, bh, t = 0.0070, 0.0034, 0.0006
 	local params, ctl = {PFX .. "MSK_BOX_" .. i}, {{"parameter_in_range", 0, 0.5, 1.5}}
-	local xl, xr = math.max(x - bw, -W + 0.0004), math.min(x + bw, W - 0.0004)   -- keep on the glass
+	local xl, xr = math.max(x - bw, -W + 0.0004), math.min(x + bw, W - 0.0004)
 	frame("cnc_skbox" .. i, xl, y - bh, xr, y + bh, t, "cnc_green_line", params, ctl)
 end
 for i = 1, 6 do skbox(i) end
 
--- brightness
 for k = 1, 30 do
 	local e = CreateElement "ceMeshPoly"
 	e.name            = "cnc_dim_" .. k

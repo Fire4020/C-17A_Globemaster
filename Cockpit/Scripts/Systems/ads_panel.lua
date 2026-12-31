@@ -1,4 +1,3 @@
--- Pilots' ADS panel (aerial delivery): TO 1C-17A-1 Fig 1-302, logic para 1-1737
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 local crew = dofile(LockOn_Options.script_path .. "Systems/crew_share.lua")
@@ -111,7 +110,7 @@ function SetCommand(command, value)
 	end
 end
 
-local bkrel_seen = nil   -- LM_BACKUP_REL_N already acted on
+local bkrel_seen = nil
 function update()
 	crew.update()
 	local bk = get("LM_BACKUP_REL_N")
@@ -131,7 +130,6 @@ function update()
 		local done = (S.ramp_sw > 0 and (r > 0.74 and r ~= 0.5)) or (S.ramp_sw < 0 and r <= 0)
 		if done or S.ramp_t >= RAMP_HOLD_S or not powered() then S.ramp_sw = 0 end
 	end
-	-- the sequence
 	local arm = armed()
 	local t_now = drop_type()
 	if S.seq == 2 and not arm then S.seq = 1 end

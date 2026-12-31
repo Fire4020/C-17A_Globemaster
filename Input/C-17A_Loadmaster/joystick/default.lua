@@ -1,4 +1,3 @@
--- C-17A loadmaster, walking (Systems/walk.lua): joystick / button profile - DCS's common
 local res = external_profile("Config/Input/Aircrafts/common_joystick_binding.lua")
 local cscripts = folder .. "../../../Cockpit/Scripts/"
 dofile(cscripts .. "command_defs.lua")

@@ -1,4 +1,3 @@
--- C-17A cockpit sounds
 local dev = GetSelf()
 local DT  = 0.1
 make_default_activity(DT)
@@ -23,7 +22,6 @@ local VOICE_FILES = {"2500_Call", "1000_Call", "500_Call", "400_Call", "300_Call
 	"Cabin_Altitude_Callout", "TCAS_Traffic", "Terrain_Warning", "Terrain_Ahead_Callout",
 	"Obstacle_Ahead_Callout", "Terrain_Fly_Up_Callout",
 	"Fire_Num_1_Engine", "Fire_Num_2_Engine", "Fire_Num_3_Engine", "Fire_Num_4_Engine"}
--- TCAS "TRAFFIC, TRAFFIC" (Systems/tcas.lua TCAS_AURAL)
 local TCAS_SOUND = true
 local OPTIONAL_FILES = {"Glide_Slope_Callout", "Too_Low_Power_Callout", "TCAS_Climb", "TCAS_Descend",
 	"TCAS_Clear_Of_Conflict", "TCAS_Monitor_Vertical_Speed", "TCAS_Adjust_Vertical_Speed",
@@ -67,7 +65,6 @@ local p_mw        = get_param_handle("MASTER_WARNING")
 local p_wtest     = get_param_handle("WACS_TEST")
 local p_bus_batt  = get_param_handle("BUS_BATT")
 
--- voice warnings + callouts
 local function P(n) return get_param_handle(n) end
 local p_ias, p_mach, p_ra, p_alt = P("IAS_KT"), P("MACH"), P("RADAR_ALT_FT"), P("ALTITUDE_FT")
 local p_aoa, p_stall_aoa, p_wow  = P("AOA_DEG"), P("STALL_AOA_DEG"), P("WOW")
@@ -81,7 +78,6 @@ local function ra_stby() return P("EMCON_RA1"):get() > 0.5 and P("EMCON_RA2"):ge
 local function gpws_inhibit()
 	return P("GPWS_OFF"):get() > 0.5 or P("GPWS_WARN_OFF"):get() > 0.5 or ra_stby()
 end
--- TAWS terrain alerts
 local okT, Terrain = pcall(require, "terrain")
 if not okT or type(Terrain) ~= "table" or type(Terrain.GetHeight) ~= "function" then Terrain = nil end
 local TAWS = {warn = false, caut = false, say = 0, t = 0, w_n = 0, c_n = 0, obst = 0, osay = 0, o_n = 0, o_last = 0}
@@ -109,7 +105,6 @@ local function taws_climb(gam0, pr, n, dt, gs)
 	end
 	return o
 end
--- Minimum Clearance Height (ft) of the TAWS mode (Fig 1-220A)
 local function taws_mch(mode)
 	if mode == 3 then
 		local d = (P("TAWS_APT_NM"):get() * 6076 - 1700) / (15 * 6076 - 1700)
@@ -145,7 +140,7 @@ local function obst_eval()
 	local best, code = TAWS_LEAD, 0
 	for _i, o in ipairs(obst_list) do
 		local dx, dz = o.x - x, o.z - z
-		local tt = (dx * ux + dz * uz) / gs             -- s to abeam
+		local tt = (dx * ux + dz * uz) / gs
 		local side = dz * ux - dx * uz
 		if tt >= 0 and tt < best and math.abs(side) <= OBST_SIDE_M and y + vy * tt - o.top < mch then
 			local c = (math.abs(side) <= OBST_AHEAD_M) and 11 or (side > 0 and 13 or 12)
@@ -204,7 +199,6 @@ local function taws_update(powered)
 	if TAWS.t < TAWS_DT then return end
 	TAWS.t = 0
 	local w, c = taws_eval()
-	-- two looks in a row (1 s) to come on, two to go off
 	TAWS.w_n = w and math.min(2, TAWS.w_n + 1) or math.max(-2, math.min(0, TAWS.w_n) - 1)
 	TAWS.c_n = (c or w) and math.min(2, TAWS.c_n + 1) or math.max(-2, math.min(0, TAWS.c_n) - 1)
 	if TAWS.w_n >= 2 then TAWS.warn = true elseif TAWS.w_n <= -2 then TAWS.warn = false end
@@ -224,19 +218,17 @@ local function taws_update(powered)
 end
 local STALL_MARGIN = 2.5
 local VMO, MMO     = 350, 0.825
-local VLE          = 250      -- gear extended / operating
+local VLE          = 250
 
 local st = {vs = 0, alt_prev = nil, takeoff = false, max_alt = 0, field_alt = 0, wow_prev = nil,
             cr = 0, ra_prev = nil, m2 = false, m5 = 0, m5_arm = false, toga_prev = false}
 local function airborne() return p_wow:get() < 0.5 end
--- GPWS modes
 local GP = {}
 GP.ENV1    = {{1200, 50}, {3100, 750}, {8100, 3000}, {23655, 10000}}
 GP.ENV2A   = {{1950, 50}, {2912, 437}, {40000, 6000}}
 GP.ENV2A_X = {{1950, 50}, {2912, 437}, {6800, 2000}, {18000, 3000}, {36000, 6000}}
 GP.ENV2B   = {{2203, 200}, {2499, 375}, {5267, 790}}
 GP.ENV2B_X = {{1950, 50}, {3200, 790}}
--- the rate on an envelope's edge at a radar altitude
 function GP.edge(env, ra)
 	if ra <= env[1][2] then return env[1][1] end
 	for i = 2, #env do
@@ -250,12 +242,11 @@ function GP.top(normal)
 	if GP.tac() then return math.max(50, math.min(normal, P("GPWS_TAC_ALT"):get())) end
 	return normal
 end
-function GP.land_flaps() return P("FLAP_DETENT"):get() > 2.5 end     -- handle past 1/2
+function GP.land_flaps() return P("FLAP_DETENT"):get() > 2.5 end
 function GP.mode1()
 	local ra = p_ra:get()
 	return airborne() and ra >= 50 and ra <= 10000 and -st.vs >= GP.edge(GP.ENV1, ra)
 end
--- once an update (it keeps the on / off state): modes 2A / 2B
 function GP.mode2()
 	local ra, cr = p_ra:get(), st.cr
 	if not airborne() then return false end
@@ -298,7 +289,7 @@ function GP.update(inhibit)
 	else st.cr = 0 end
 	st.ra_prev = ra
 	local toga = P("AFCS_TOGA"):get() > 0.5
-	if toga and not st.toga_prev and air and ra < 500 then      -- go-around: mode 3B as after takeoff
+	if toga and not st.toga_prev and air and ra < 500 then
 		st.takeoff = true; st.max_alt = p_alt:get(); st.field_alt = p_alt:get() - ra
 	end
 	st.toga_prev = toga
@@ -332,17 +323,16 @@ local WARNINGS = {
 		local a_st = p_stall_aoa:get()
 		return airborne() and a_st > 1 and p_ias:get() > 60 and p_aoa:get() > a_st - STALL_MARGIN
 	end, 2.2},
-	{"Terrain_Warning", function() return TAWS.warn end, 2.3},      -- "TERRAIN, TERRAIN" until corrected
-	{"Terrain_Fly_Up_Callout", function() return st.m2 end, 2.9},   -- modes 2A / 2B (over all other modes)
-	{"To_Low_Gear_Warning", function() return GP.mode4ab() end, 3.0}, -- modes 4A / 4B (over mode 1)
-	{"Sinking_Warning", function() return GP.mode3b() end, 1.5},      -- mode 3B (over mode 1)
-	{"Sink_Rate", function() return GP.mode1() end, 1.6},             -- mode 1
-	{"Flaps_Warning", function() return GP.mode4c() end, 3.0},        -- mode 4C
-	{"Too_Low_Power_Callout", function() return st.m5 == 2 end, 3.0}, -- mode 5B
-	{"Glide_Slope_Callout", function() return st.m5 == 1 end, 3.0},   -- mode 5A
+	{"Terrain_Warning", function() return TAWS.warn end, 2.3},
+	{"Terrain_Fly_Up_Callout", function() return st.m2 end, 2.9},
+	{"To_Low_Gear_Warning", function() return GP.mode4ab() end, 3.0},
+	{"Sinking_Warning", function() return GP.mode3b() end, 1.5},
+	{"Sink_Rate", function() return GP.mode1() end, 1.6},
+	{"Flaps_Warning", function() return GP.mode4c() end, 3.0},
+	{"Too_Low_Power_Callout", function() return st.m5 == 2 end, 3.0},
+	{"Glide_Slope_Callout", function() return st.m5 == 1 end, 3.0},
 	{"Terrain_Ahead_Callout", function() return TAWS.caut and TAWS.say > 0 end, 2.0,
 		function() TAWS.say = TAWS.say - 1 end},
-	-- "OBSTACLE AHEAD": twice for each obstacle alert (Fig 1-207)
 	{"Obstacle_Ahead_Callout", function() return TAWS.obst == 11 and TAWS.osay > 0 end, 2.0,
 		function() TAWS.osay = TAWS.osay - 1 end},
 	{"Overspeed", function()
@@ -504,7 +494,7 @@ local function update_voice(t, powered)
 		if p_mws_threat:get() > 0.5 then mws_due, mws_last = t, t end
 	end
 	local mws_test = math.abs(p_mws_msg:get() - MWS_LAMP_TEST) < 0.5
-	if mws_test and not mws_test_was then mws_due, mws_last = t, t end   -- the power-on alert, once
+	if mws_test and not mws_test_was then mws_due, mws_last = t, t end
 	mws_test_was = mws_test
 	if mws_due and t - mws_due > 3 then mws_due = nil end
 	do
@@ -559,7 +549,7 @@ local function update_voice(t, powered)
 	for _, w in ipairs(WARNINGS) do
 		if w == "CALLOUTS" then
 			if mins_due then mins_due = nil; voice("Minimums_Callout"); return end
-			for i = #CALLOUTS, 1, -1 do         -- the lowest height due is the newest
+			for i = #CALLOUTS, 1, -1 do
 				local h = CALLOUTS[i]
 				if due[h] then due = {}; voice(h .. "_Call"); return end
 			end
@@ -599,7 +589,7 @@ function update()
 	local fail = p_wacs_fail:get() > 0.5 and p_wacs_sil:get() < 0.5
 	if fail then
 		if not fail_next then fail_next, fail_at = "tone", t end
-		if t >= fail_at then                        -- timed from the clip lengths (DUR)
+		if t >= fail_at then
 			if fail_next == "tone" then play("tone"); fail_next = "words"
 			else play("wacs_fail"); fail_next = "tone" end
 			fail_at = t + DUR[fail_next == "words" and "tone" or "wacs_fail"] + WACS_FAIL_GAP
@@ -626,7 +616,6 @@ function update()
 		prox_at = 0
 	end
 
-	-- voice callouts / warnings: the CAWS runs off the battery bus
 	update_voice(t, p_bus_batt:get() > 0.5)
 end
 

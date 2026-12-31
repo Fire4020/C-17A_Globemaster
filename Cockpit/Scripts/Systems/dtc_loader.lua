@@ -1,7 +1,5 @@
--- C-17A data transfer cartridge (DTC) loader
-
 local M = {}
-M.TYPE = "C-17A_GM"     -- our unit type (C-17A_GM.lua)
+M.TYPE = "C-17A_GM"
 local set_param, get_param
 
 local DTC_LOG = false
@@ -18,7 +16,6 @@ local function L(msg)
 end
 M.log = L
 
--- small helpers
 local function deep_merge(dst, src)
 	for k, v in pairs(src) do
 		if type(v) == "table" and type(dst[k]) == "table" and k ~= "presets" and k ~= "waypoints" then
@@ -57,7 +54,6 @@ local function num(v)
 	return nil
 end
 
--- "71X" / "71 y" / 71 -> 71, false|true
 function M.parse_tacan(v)
 	if type(v) == "number" then return math.floor(v), false end
 	if type(v) ~= "string" then return nil end
@@ -67,14 +63,12 @@ function M.parse_tacan(v)
 	return ch, band == "Y"
 end
 
--- 4 octal digits only (0-7)
 function M.parse_iff(v)
 	local s = type(v) == "number" and string.format("%04d", v) or (type(v) == "string" and v:match("^%s*(%d%d%d%d)%s*$"))
 	if not s or s:find("[89]") then return nil end
 	return tonumber(s)
 end
 
--- mission sources
 local function preset_list(radio)
 	if type(radio) ~= "table" then return nil end
 	local ch = radio.channels or radio.Channels or radio
@@ -84,7 +78,7 @@ local function preset_list(radio)
 		local c = ch[i]
 		local f = num(c) or (type(c) == "table" and num(c.frequency or c.freq or c.default))
 		if not f then break end
-		if f > 1000 then f = f / 1e6 end   -- Hz -> MHz if it came in Hz
+		if f > 1000 then f = f / 1e6 end
 		out[i] = f
 	end
 	return #out > 0 and out or nil
@@ -137,7 +131,7 @@ local function plan_order(pts)
 	if not DTC_BUILT_PLAN_REVERSED then return pts end
 	local r = {}
 	for i = #pts, 1, -1 do r[#r + 1] = pts[i] end
-	for i, w in ipairs(r) do                          -- default names follow the new order
+	for i, w in ipairs(r) do
 		if type(w.name) == "string" and w.name:match("^WPT%d+$") then w.name = "WPT" .. i end
 	end
 	return r
@@ -238,8 +232,6 @@ local function apply_ed_dtc(cart, found)
 	return any
 end
 
--- ED DTC cartridge files
-
 local function json_decode(str)
 	local pos = 1
 	local function ws() pos = str:find("[^ \t\r\n]", pos) or (#str + 1) end
@@ -283,7 +275,7 @@ local function json_decode(str)
 				if str:sub(pos, pos) ~= ":" then err("expected ':'") end
 				pos = pos + 1
 				local v = value()
-				t[tonumber(k) or k] = v      -- "1": {...} (numeric keys) -> t[1]
+				t[tonumber(k) or k] = v
 				ws()
 				local d = str:sub(pos, pos); pos = pos + 1
 				if d == "}" then return t end
@@ -404,7 +396,6 @@ local function cartridge_from_mission_files(type_name)
 	return nil
 end
 
--- the DTC slot
 M.slot = nil
 
 function M.insert_slot(t, why)
@@ -430,7 +421,6 @@ function M.insert_mission_default()
 	for _, key in ipairs({"DTC", "dtc", "DataCartridge"}) do
 		local v = try(get_aircraft_mission_data, key)
 		if type(v) == "table" then
-			-- handed over in memory only: the EFM can't see this one (no file)
 			L("no mission cartridge file; DCS handed DTC data under '" .. key .. "'")
 			M.insert_slot(v, "mission data")
 			return true
@@ -450,7 +440,6 @@ function M.load_key()
 	return M.load({manual = true})
 end
 
--- EFM cartridge store
 set_param = function(name, v) local h = get_param_handle and get_param_handle(name); if h then h:set(v) end end
 get_param = function(name) local h = get_param_handle and get_param_handle(name); return h and h:get() or 0 end
 
@@ -466,7 +455,6 @@ function M.c17_dir()
 	return home and (home .. "/Saved Games/DCS_C17/") or nil
 end
 
--- tell the EFM where our folder and DCS's folder are
 function M.publish_live_dir()
 	local d = M.c17_dir()
 	if d then set_param("DTC_LIVE_DIR", d) end
@@ -474,7 +462,6 @@ function M.publish_live_dir()
 	if w then set_param("DTC_DCS_DIR", w) end
 end
 
--- hand the EFM a cartridge file for its slot (not loaded)
 function M.request_efm_insert(path)
 	if not path then return end
 	M.publish_live_dir()
@@ -530,7 +517,6 @@ function M.from_efm()
 		local da = get_param("DTC_FPLN_DA")
 		cart.da = (type(da) == "string") and da or ""
 	end
-	-- the tactical points (plan 7; EFM DTC_TACT_*)
 	if n("DTC_FPLN_SKIP") < 0.5 and n("DTC_TACT_HAS") > 0.5 then
 		cart.tact = {}
 		for i = 1, n("DTC_TACT_COUNT") do
@@ -545,7 +531,6 @@ function M.from_efm()
 	return cart
 end
 
--- in-mission DTC (DCS's own data)
 local function fingerprint(v, depth)
 	depth = depth or 0
 	if type(v) ~= "table" then return type(v) .. ":" .. tostring(v) end
@@ -572,7 +557,6 @@ function M.mission_dtc_changed()
 	return v
 end
 
--- departure / arrival -> parameters
 function M.publish_da(cart)
 	if type(cart.da) ~= "string" then return end
 	get_param_handle("DTC_WPT_DA"):set(cart.da)
@@ -580,7 +564,6 @@ function M.publish_da(cart)
 	gen:set((tonumber(gen:get()) or 0) + 1)
 end
 
--- flight plan -> parameters
 function M.publish_route(cart)
 	local pts = cart.waypoints or {}
 	local function set(name, v) get_param_handle(name):set(v) end
@@ -590,7 +573,7 @@ function M.publish_route(cart)
 		set(p .. "LAT", w.lat or 0)
 		set(p .. "LON", w.lon or 0)
 		set(p .. "ALT", w.alt_ft or 0)
-		set(p .. "ELEV", w.elev_ft or -99999)                 -- ground elevation (ft), -99999 unknown
+		set(p .. "ELEV", w.elev_ft or -99999)
 		set(p .. "SPD", w.spd_kt or 0)
 		set(p .. "X",   w.x or 0)
 		set(p .. "Z",   w.z or 0)
@@ -646,7 +629,6 @@ function M.publish_tact(cart)
 	end
 end
 
--- main entry
 function M.load(opts)
 	local cart, used = {}, {}
 
@@ -663,11 +645,10 @@ function M.load(opts)
 	if from_radio_presets(cart) then used[#used + 1] = "mission radio presets" end
 	if from_properties(cart)    then used[#used + 1] = "mission properties" end
 	if opts and opts.manual then
-		-- DTC LOAD without the EFM: the slot on top
 		if M.slot and apply_ed_dtc(cart, M.slot) then used[#used + 1] = "DTC slot" end
 	elseif not M.started then
 		M.started = true
-		M.insert_mission_default()             -- slot only, not loaded
+		M.insert_mission_default()
 	end
 	if from_route(cart)         then used[#used + 1] = "mission route" end
 

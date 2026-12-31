@@ -1,5 +1,3 @@
--- C-17A: vehicles as cargo
-
 local function add_cargo(f)
 	f.mapclasskey = "P0091000352"
 	f.attribute   = {"Cargos"}

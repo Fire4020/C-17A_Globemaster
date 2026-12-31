@@ -1,4 +1,3 @@
--- MFD PPI: the FSR (full screen radar) / PPI TAWS formats - radar ground map or TAWS terrain
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_ppi"
 MFD_PAGE_ID = 7
@@ -9,7 +8,7 @@ local A = MFD_A
 local LW, SM = 0.008, mfd_textdef(0.040)
 local LEVEL = 6
 local CY, R = -0.86, 1.74
-local CY_T, R_T = -0.78, 1.55      -- TAWS (TO Fig 1-220C)
+local CY_T, R_T = -0.78, 1.55
 
 mfd_mesh({{-1.0, -0.94}, {-1.0, 0.94}, {1.0, 0.94}, {1.0, -0.94}}, {0, 1, 2, 0, 2, 3}, MFD_MAT.white, 0, 0,
          {isvisible = false, isdraw = true, h_clip_relation = h_clip_relations.REWRITE_LEVEL, level = LEVEL})
@@ -31,7 +30,6 @@ local function aircraft(x, y, parent)
 	mfd_line(x - 0.02, y - 0.05, x + 0.02, y - 0.05, 0.010, MFD_MAT.white, e)
 end
 
--- FSR / TAWS
 local function sector(view, cy, r_rng, taws)
 	local g0 = when("PPI" .. SIDE_SFX .. "_TAWS", taws and 0.5 or -0.5, taws and 1.5 or 0.5)
 	local segs = {}
@@ -88,7 +86,6 @@ do
 	end
 end
 
--- route: one group at the FSR position, moved up with PPI_TAWS
 local ref = mfd_group(0, CY, {element_params = {"PPI" .. SIDE_SFX .. "_TAWS"},
                               controllers = {{"move_up_down_using_parameter", 0, (CY_T - CY) * MFD_SC}}}).name
 if ROUTE_IN_TEXTURE then

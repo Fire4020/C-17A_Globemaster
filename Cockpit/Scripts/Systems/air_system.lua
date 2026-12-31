@@ -1,4 +1,3 @@
--- Bleed air + environmental panel (device AIR_SYSTEM)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -6,9 +5,9 @@ local DT  = 0.1
 make_default_activity(DT)
 
 local P = get_param_handle
-local VALVE_TIME = 1.5                     -- s for a bleed / ISOL valve to travel
+local VALVE_TIME = 1.5
 
-local CMD_ENG = {}                          -- Button_1..4: ENG 1-4 BLEED AIR
+local CMD_ENG = {}
 for n = 1, 4 do
 	CMD_ENG[device_commands["Button_" .. n]] = n
 	dev:listen_command(device_commands["Button_" .. n])
@@ -33,16 +32,15 @@ local p_batt, p_dc = P("BATTERY_ON"), P("DC_POWER")
 local p_man = {P("BLEED_PRESS_L"), P("BLEED_PRESS_R")}
 local p_alt = P("ALTITUDE_FT")
 
--- air conditioning controls (see the header)
 local CMD_PACK  = {[device_commands.Button_6] = 1, [device_commands.Button_7] = 2}
 local CMD_HIFLOW, CMD_REMOTE, CMD_TRIM = device_commands.Button_8, device_commands.Button_9, device_commands.Button_10
 local CMD_AVCOOL, CMD_COMPT_GUARD, CMD_COMPT, CMD_RAM = device_commands.Button_11, device_commands.Button_12, device_commands.Button_13, device_commands.Button_14
 for i = 6, 14 do dev:listen_command(device_commands["Button_" .. i]) end
 local ac = {
-	pack = {false, false},            -- switchlights pressed (selected on)
-	valve = {false, false},           -- flow control valves open
-	door_t = {0, 0},                  -- s left for the ram air doors (ground)
-	disag_t = {0, 0},                 -- s a pack's DISAG has been lit
+	pack = {false, false},
+	valve = {false, false},
+	door_t = {0, 0},
+	disag_t = {0, 0},
 	hiflow = false, remote = false, avcool = false,
 	trim_off = false, trim_pos = 1,
 	guard = false, compt_off = false,
@@ -96,7 +94,6 @@ local function ac_step(lamp)
 	pa.hiflow:set((lamp and ac.hiflow) and 1 or 0)
 	pa.remote:set((lamp and ac.remote) and 1 or 0)
 	pa.avcool:set((lamp and ac.avcool) and 1 or 0)
-	-- ram air vent valve
 	if ac.ram_cmd ~= 0 then
 		ac.ram_out = true
 		ac.ram_pos = math.max(0, math.min(1, ac.ram_pos + ac.ram_cmd * DT / RAM_VALVE_S))
@@ -126,7 +123,7 @@ local function ac_command(command, value)
 	elseif command == CMD_COMPT_GUARD then ac.guard = value > 0.5
 	elseif command == CMD_COMPT then
 		if ac.guard then ac.compt_off = value > 0.5
-		else snap(CMD_COMPT, ac.compt_off and 1 or 0) end   -- guard closed: the switch can't move
+		else snap(CMD_COMPT, ac.compt_off and 1 or 0) end
 	elseif command == CMD_RAM then ac.ram_cmd = (value < -0.5) and -1 or ((value > 0.5) and 1 or 0)
 	else return false end
 	return true
@@ -141,12 +138,12 @@ local p_ro_sup_p = {P("AIR_SUP_PRESS_L"), P("AIR_SUP_PRESS_R")}
 local p_ro_disch = {P("AIR_DISCH_T_L"), P("AIR_DISCH_T_R")}
 local p_ro_sup_t, p_ro_compt = {}, {}
 for z = 1, 3 do p_ro_sup_t[z] = P("AIR_SUP_T_" .. z); p_ro_compt[z] = P("AIR_COMPT_T_" .. z) end
-local d_sup_p, d_disch, d_sup_t, d_compt = {}, {}, {}, {}           -- the displayed (AIR_RO_*) ones
+local d_sup_p, d_disch, d_sup_t, d_compt = {}, {}, {}, {}
 for s, n in ipairs({"L", "R"}) do d_sup_p[s] = P("AIR_RO_SUP_PRESS_" .. n); d_disch[s] = P("AIR_RO_DISCH_T_" .. n) end
 for z = 1, 3 do d_sup_t[z] = P("AIR_RO_SUP_T_" .. z); d_compt[z] = P("AIR_RO_COMPT_T_" .. z) end
 
 local ZONE_SET  = {72, 70, 65}
-local PACK_MIN_PSI   = 15                   -- a pack needs this much on its side
+local PACK_MIN_PSI   = 15
 local PACK_DISCH_F   = 40
 local press_disp = {0, 0}
 local disch, sup_t, compt = {59, 59}, {59, 59, 59}, {59, 59, 59}
@@ -194,7 +191,6 @@ end
 
 function update()
 	local lamp = p_batt:get() > 0.5 or p_dc:get() > 0.5
-	-- bleed valves + lamps
 	for n = 1, 4 do
 		if eng_t[n] > 0 then
 			eng_t[n] = math.max(0, eng_t[n] - DT)
@@ -212,7 +208,6 @@ function update()
 	p_isol_flow:set((lamp and isol_open and isol_t == 0) and 1 or 0)
 	p_isol_dis:set((lamp and isol_t > 0) and 1 or 0)
 
-	-- environmental readouts
 	local oat = oat_f()
 	for s = 1, 2 do press_disp[s] = lag(press_disp[s], math.max(0, p_man[s]:get()), 1.0) end
 	local pack, sched, trim, compt_air = ac_step(lamp)
@@ -229,7 +224,7 @@ function update()
 		local st
 		if not any_pack then st = compt[z]
 		elseif trim then st = math.max(40, math.min(140, ZONE_SET[z] + 3 * (ZONE_SET[z] - compt[z])))
-		else st = pack_t end                                    -- trim air off: pack air only
+		else st = pack_t end
 		sup_t[z] = lag(sup_t[z], st, 20)
 		compt[z] = lag(compt[z], any_pack and sup_t[z] or oat, any_pack and 400 / math.max(0.5, flow) or 1800)
 	end
@@ -238,7 +233,7 @@ function update()
 	for _, b in ipairs(p_esc_bus) do if b:get() > 0.5 then esc = true end end
 	esc_t = esc and math.min(ESC_BOOT_S, esc_t + DT) or 0
 	local data = esc_t >= ESC_BOOT_S
-	local function press_ro(v) return data and v or INVALID end          -- 0 with no air, not dashes
+	local function press_ro(v) return data and v or INVALID end
 	local function temp_ro(v)  return (data and v >= 0) and v or INVALID end
 	for s = 1, 2 do
 		local p, t = math.floor(press_disp[s] + 0.5), math.floor(disch[s] + 0.5)

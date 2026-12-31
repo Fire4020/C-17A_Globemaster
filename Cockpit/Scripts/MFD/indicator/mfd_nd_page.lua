@@ -1,4 +1,3 @@
--- MFD NAVIGATION DISPLAY, COMPASS format (ND page 1, TO 1C-17A-1 Fig 1-196): a full rotating
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 MFD_PREFIX  = "mfd_nd"
 MFD_PAGE_ID = 5
@@ -20,7 +19,7 @@ local rose = mfd_group(CX, CY, {element_params = {"HUD_HDG", "HUD_HDG_OK"},
                                controllers = {{"rotate_using_parameter", 0, ROSE_SIGN * math.rad(1)},
                                               {"parameter_in_range", 1, 0.5, 1.5}}})
 local P = {parent_element = rose.name}
-do  -- all 72 ticks: one element
+do
 	local s = {}
 	for h = 0, 355, 5 do
 		local a = math.rad(90 - h)
@@ -32,11 +31,10 @@ end
 local LABELS = {[0] = "N", [90] = "E", [180] = "S", [270] = "W"}
 for h = 0, 330, 30 do
 	local a = math.rad(90 - h)
-	local s = LABELS[h] or string.format("%02d", math.floor(h / 10))     -- two digits (TO Fig 1-185: 03 06)
+	local s = LABELS[h] or string.format("%02d", math.floor(h / 10))
 	mfd_text(s, (R - 0.10) * math.cos(a), (R - 0.10) * math.sin(a), SM, G, "CenterCenter",
 	         {parent_element = rose.name, init_rot = {-h, 0, 0}})
 end
--- selected heading marker: rides on the rose, turned by -HDG_SEL
 local bug = mfd_group(0, 0, {parent_element = rose.name, element_params = {"HDG_SEL"},
                              controllers = {{"rotate_using_parameter", 0, -ROSE_SIGN * math.rad(1)}}})
 mfd_mesh({{-0.03, R + 0.005}, {-0.03, R + 0.035}, {-0.012, R + 0.035}, {0, R + 0.015}, {0.012, R + 0.035}, {0.03, R + 0.035}, {0.03, R + 0.005}},
@@ -51,7 +49,6 @@ do
 	local g, d, y = off_hdg("ND_TRK_REL", "ND_TRK_OK"), 0.018, R - 0.075
 	mfd_mesh({{0, y + d}, {-d, y}, {0, y - d}, {d, y}}, {0, 1, 2, 0, 2, 3}, MFD_MAT.green, 0, 0, {parent_element = g})
 end
--- bearing pointer (cyan): head toward the navaid, tail behind
 do
 	local g = off_hdg("ND_BRGS_REL", "ND_BRGS_ON")
 	local r1, r2 = R - 0.13, 0.20
@@ -64,7 +61,7 @@ do
 	mfd_lines({{0, 0.16, 0, R - 0.14}, {0, R - 0.14, -0.025, R - 0.18}, {0, R - 0.14, 0.025, R - 0.18},
 	           {0, -(R - 0.14), 0, -0.16}}, 0.010, MG, {parent_element = g})
 	local v, idx = {}, {}
-	for _i, k in ipairs({-2, -1, 1, 2}) do                  -- the 4 dots, small squares, one element
+	for _i, k in ipairs({-2, -1, 1, 2}) do
 		local x, r = k * D, 0.009
 		local b = #v
 		v[b + 1] = {x - r, -r}; v[b + 2] = {x - r, r}; v[b + 3] = {x + r, r}; v[b + 4] = {x + r, -r}
@@ -80,7 +77,6 @@ do
 	mfd_lines({{0, R - 0.06, 0, R + 0.02}, {-0.025, R - 0.02, 0.025, R - 0.02}}, 0.009, MFD_MAT.cyan, {parent_element = g})
 end
 
--- fixed: lubber line, heading box, aircraft
 mfd_mesh({{0, CY + R + 0.005}, {-0.018, CY + R + 0.04}, {0.018, CY + R + 0.04}}, {0, 1, 2}, MFD_MAT.green)
 local HB = CY + R + 0.10
 mfd_frame(-0.09, HB - 0.045, 0.09, HB + 0.045, LW, HW)
@@ -100,7 +96,6 @@ for i, t in ipairs({"M", "T", "G"}) do
 	         controllers = {{"parameter_in_range", 0, 0.5, 1.5}, {"parameter_in_range", 1, i - 1.5, i - 0.5}}})
 end
 
--- zone 5: vertical deviation
 do
 	local X, Y, D = 0.88, CY, 0.10
 	local g = when("PFD_VNAV_DEV_ON", 0.5, 1.5).name
@@ -113,7 +108,6 @@ do
 	mfd_mesh({{0, q}, {-q, 0}, {0, -q}, {q, 0}}, {0, 1, 2, 0, 2, 3}, MG, 0, 0, {parent_element = d})
 end
 
--- zone 8 (bottom left):
 local ZX, ZY = -0.93, -0.62
 local GD = mfd_textdef(0.038)
 local function arrow(x, y, dx, dy, parent)
@@ -132,9 +126,9 @@ do
 	end
 	local ht = when("ND_HT_ON", 0.5, 1.5).name
 	arrow(ZX + 0.02, ZY, 0, 1, mfd_group(0, 0, {parent_element = ht, element_params = {"ND_HT_TAIL"},
-	      controllers = {{"parameter_in_range", 0, 0.5, 1.5}}}).name)          -- tailwind: up
+	      controllers = {{"parameter_in_range", 0, 0.5, 1.5}}}).name)
 	arrow(ZX + 0.02, ZY, 0, -1, mfd_group(0, 0, {parent_element = ht, element_params = {"ND_HT_TAIL"},
-	      controllers = {{"parameter_in_range", 0, -0.5, 0.5}}}).name)         -- headwind: down
+	      controllers = {{"parameter_in_range", 0, -0.5, 0.5}}}).name)
 	mfd_ptext("ND_HT", "%.0f", ZX + 0.07, ZY, GD, GR, "LeftCenter", nil, {parent_element = ht})
 	local xw = when("ND_XW_ON", 0.5, 1.5).name
 	arrow(ZX + 0.02, ZY - 0.06, 1, 0, mfd_group(0, 0, {parent_element = xw, element_params = {"ND_XW_R"},
@@ -154,11 +148,9 @@ do
 	mfd_ptext("ND_GS", "%.0f", ZX + 0.09, ZY - 0.18, GD, GR, "LeftCenter")
 end
 
--- zone 6 (bottom right):
 do
 	local WD, X = mfd_textdef(0.038), 0.93
 	local WF = MFD_FONT.white
-	-- nav source: the AFCSCP NAV SELECT (Systems/hud.lua ND_SRC)
 	for i, t in ipairs({"MSN", "VOR 1", "VOR 2", "TAC", "ILS 1", "SKE"}) do
 		for eng, font in pairs({[0] = WF, [1] = MFD_FONT.green}) do
 			mfd_text(t, X, ZY, WD, font, "RightCenter",
@@ -177,7 +169,7 @@ do
 	mfd_ptext("ND_SRC_DIST", "%.1f", X, ZY - 0.12, WD, WF, "RightCenter", nil, {parent_element = dst})
 	local ete = when("ND_ETE_ON", 0.5, 1.5).name
 	mfd_text("T", X - 0.24, ZY - 0.18, WD, WF, "LeftCenter", {parent_element = ete})
-	local sec = when("ND_ETE_LT1", 0.5, 1.5).name           -- under a minute: 0M<seconds> in a box
+	local sec = when("ND_ETE_LT1", 0.5, 1.5).name
 	mfd_ptext("ND_ETE_S", "0M%02.0f", X, ZY - 0.18, WD, MFD_FONT.amber, "RightCenter", nil, {parent_element = sec})
 	mfd_frame(X - 0.135, ZY - 0.18 - 0.03, X + 0.012, ZY - 0.18 + 0.03, 0.006, W, {parent_element = sec})
 	ete = mfd_group(0, 0, {parent_element = ete, element_params = {"ND_ETE_LT1"}, controllers = {{"parameter_in_range", 0, -0.5, 0.5}}}).name
@@ -189,14 +181,12 @@ do
 	mfd_ptext("ND_ETE_H", "%.0f", X - 0.095, ZY - 0.18, WD, MFD_FONT.amber, "RightCenter", {"ND_ETE_YEL", 0.5, 1.5}, {parent_element = ete})
 end
 
--- TO Fig 1-196: the rest
 do
 	local function show(p, lo, hi, more)
 		local x = {element_params = {p}, controllers = {{"parameter_in_range", 0, lo, hi}}}
 		if more then for k, v in pairs(more) do x[k] = v end end
 		return x
 	end
-	-- a slashed box (fault flag): one element
 	local function flag_box(x1, y1, x2, y2, mat, extra)
 		local s = {{x1, y1, x2, y1}, {x2, y1, x2, y2}, {x2, y2, x1, y2}, {x1, y2, x1, y1}}
 		local n = math.max(2, math.floor((x2 - x1) / (y2 - y1) + 0.5) + 1)

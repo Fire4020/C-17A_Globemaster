@@ -1,7 +1,6 @@
--- Flight management (loaded by Systems/mcd_device.lua, one for all four MCDs): the route
 local M = {}
 local DB = dofile(LockOn_Options.script_path .. "Systems/nav_db.lua")
-local AD = dofile(LockOn_Options.script_path .. "Systems/mcd_airdrop.lua")   -- airdrop (A/D mode)
+local AD = dofile(LockOn_Options.script_path .. "Systems/mcd_airdrop.lua")
 local DIAG = false
 M.DB = DB
 local R_EARTH_NM = 3440.065
@@ -9,26 +8,24 @@ local D2R, R2D = math.pi / 180, 180 / math.pi
 local atan2 = math.atan2 or math.atan
 local NM_M, FT_M = 1852, 0.3048
 
--- state
 M.rt = {}
-M.active = 1              -- active waypoint (index in M.rt)
+M.active = 1
 M.from = nil
-M.mod = nil               -- MOD route: {rt, active, from}
+M.mod = nil
 M.legs_pg, M.sel, M.gen_seen = 1, 1, -1
 M.fd_on = true
 M.crz_alt = nil
-M.des_angle = 3.0         -- VNAV descent angle (deg)
+M.des_angle = 3.0
 M.hold = nil
-M.hold_in = {crs = nil, turn = 1, mins = 1.0}   -- HOLD page entries
-M.fix = nil               -- FIX page: {name, lat, lon}
--- default DEP DIST 5 NM, FAF DIST 10 NM
+M.hold_in = {crs = nil, turn = 1, mins = 1.0}
+M.fix = nil
 M.da = {dep_apt = nil, dep_rwy = nil, arr_apt = nil, arr_rwy = nil, dep_dist = 5, faf_dist = 10}
 M.msg = nil
 M.OPT_DEF = {auto = true, trans = 1, dist = 1.0, maxlead = 8, bank = 25, icpt = 45}
 M.opt = {}
 for k, v in pairs(M.OPT_DEF) do M.opt[k] = v end
 local seq_said = nil
-M.reserve = 20000         -- FUEL PLAN reserve (lb)
+M.reserve = 20000
 M.mins = nil
 M.sec, M.sec_pg = {}, 1
 local ll_count = 0
@@ -53,12 +50,12 @@ local function own_latlon()
 	if ok and type(g) == "table" then return g.lat or g[1], g.lon or g[2], x, z end
 	return nil
 end
-local function velocity()                                -- north, east (m/s)
+local function velocity()
 	local vx, vy, vz = sensor("getSelfVelocity")
 	if type(vx) == "table" then vx, vz = vx.x or vx[1], vx.z or vx[3] end
 	return vx or 0, vz or 0
 end
-local function magvar()                                  -- magnetic - true heading (deg)
+local function magvar()
 	local t, m = sensor("getHeading"), sensor("getMagneticHeading")
 	if not t or not m then return 0 end
 	t = 2 * math.pi - t
@@ -67,7 +64,6 @@ end
 local function wrap180(a) return ((a + 540) % 360) - 180 end
 local function clamp(v, lo, hi) return v < lo and lo or (v > hi and hi or v) end
 
--- great circle distance (NM) and initial true course (deg)
 local function dist_crs(la1, lo1, la2, lo2)
 	local p1, p2, dl = la1 * D2R, la2 * D2R, (lo2 - lo1) * D2R
 	local a = math.sin((p2 - p1) / 2) ^ 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ^ 2
@@ -76,7 +72,6 @@ local function dist_crs(la1, lo1, la2, lo2)
 	local x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
 	return d, (atan2(y, x) * R2D + 360) % 360
 end
--- point d NM from (la, lo) on true course c
 local function offset(la, lo, c, d)
 	local p1, l1, dr, th = la * D2R, lo * D2R, d / R_EARTH_NM, c * D2R
 	local p2 = math.asin(math.sin(p1) * math.cos(dr) + math.cos(p1) * math.sin(dr) * math.cos(th))
@@ -117,7 +112,6 @@ local function copy_rt(rt)
 	return t
 end
 
--- route load
 local function reload()
 	M.rt = {}
 	for i = 1, pnum("DTC_WPT_COUNT") do
@@ -127,7 +121,7 @@ local function reload()
 		           lon = pnum(p .. "LON"), alt = pnum(p .. "ALT"), spd = pnum(p .. "SPD"), fo = false,
 		           x = pnum(p .. "X"), z = pnum(p .. "Z")}
 		local e = get_param_handle(p .. "ELEV"):get()
-		if tonumber(e) and tonumber(e) > -9999 then M.rt[i].elev = tonumber(e) end    -- ground (ft)
+		if tonumber(e) and tonumber(e) > -9999 then M.rt[i].elev = tonumber(e) end
 		local s = pstr(p .. "AD")
 		if s ~= "" then
 			local v = {}
@@ -149,7 +143,6 @@ local function reload()
 	if M.plan_drops then M.plan_drops() end
 end
 
--- the route the pages show: MOD while there is one
 local function shown() return M.mod and M.mod.rt or M.rt, M.mod and M.mod.active or M.active end
 local function start_mod()
 	if not M.mod then
@@ -158,7 +151,6 @@ local function start_mod()
 	return M.mod
 end
 
--- entries
 local function parse_latlon(s)
 	local h1, rest = s:match("^([NS])(.+)$")
 	if not h1 then return nil end
@@ -210,7 +202,6 @@ local function parse_spd_alt(s)
 	return spd, alt
 end
 
--- pages: LEGS / WAYPOINT DATA
 function M.npages()
 	local rt, act = shown()
 	local n = #rt - act + 1
@@ -254,7 +245,7 @@ function M.legs_lsk(k, sp)
 			local gone = table.remove(m.rt, i)
 			if #m.rt == 0 then m.active = 1
 			elseif i == m.active then
-				m.from = M.ppos_point()                -- the next one, straight from here
+				m.from = M.ppos_point()
 				if m.active > #m.rt then m.active = #m.rt end
 			elseif i < m.active then m.active = m.active - 1 end
 			drop_removed(m, gone)
@@ -267,7 +258,7 @@ function M.legs_lsk(k, sp)
 		if j then
 			if j >= target then
 				local gone = {}
-				for _n = target, j - 1 do gone[#gone + 1] = table.remove(m.rt, target) end   -- straight to it
+				for _n = target, j - 1 do gone[#gone + 1] = table.remove(m.rt, target) end
 				if target == m.active then m.from = M.ppos_point() end
 				for _n, w in ipairs(gone) do drop_removed(m, w) end
 			else
@@ -284,7 +275,7 @@ function M.legs_lsk(k, sp)
 		if lat then np = new_point(lat, lon)
 		else
 			local la0, lo0 = own_latlon()
-			local f = DB.find(sp, la0, lo0)                 -- an airport (ICAO) or a navaid
+			local f = DB.find(sp, la0, lo0)
 			if f then np = new_point(f.lat, f.lon); np.name = f.ident:sub(1, 6) end
 		end
 		if not np then
@@ -327,7 +318,7 @@ function M.exec()
 				if v.lat == h.lat and v.lon == h.lon and (not best or math.abs(j - h.fix) < math.abs(best - h.fix)) then best = j end
 			end
 			if best then h.fix = best
-			elseif not h.active then M.hold = nil end           -- its waypoint is gone
+			elseif not h.active then M.hold = nil end
 		end
 	end
 	if M.active > #M.rt then M.active = math.max(1, #M.rt) end
@@ -336,7 +327,6 @@ function M.exec()
 	return true
 end
 
--- WAYPOINT DATA: 5L fly-over / fly-by
 function M.wpt_lsk(k)
 	if k == 5 then
 		local rt = shown()
@@ -355,7 +345,6 @@ function M.sel_step(dir)
 	if #rt > 0 then M.sel = ((M.sel - 1 + dir) % #rt) + 1 end
 end
 
--- the drop's route
 local drop_n = 0
 local function gen_point(name, lat, lon, typ, id, alt, spd, fo)
 	local x, z = lo_xz(lat, lon)
@@ -369,13 +358,13 @@ end
 function build_drop(m, id, mv)
 	local act_gen = m.rt[m.active] and m.rt[m.active].gen == id
 	local i = 1
-	while i <= #m.rt do                                   -- out with the old ones
+	while i <= #m.rt do
 		if m.rt[i].gen == id then
 			table.remove(m.rt, i)
 			if i < m.active then m.active = m.active - 1 end
 		else i = i + 1 end
 	end
-	if act_gen then m.from = M.ppos_point() end           -- flying to one: straight from here
+	if act_gen then m.from = M.ppos_point() end
 	local pi
 	for j, w in ipairs(m.rt) do if w.ad and w.ad.id == id and not w.ad.rep then pi = j; break end end
 	if m.active > #m.rt then m.active = math.max(1, #m.rt) end
@@ -407,10 +396,9 @@ function build_drop(m, id, mv)
 		table.insert(m.rt, at, w)
 		if at <= m.active and #m.rt > 1 then m.active = m.active + 1 end
 	end
-	-- IP
 	local ip = prev
 	if prev_is_ip then
-		prev.spd = spd                                     -- the crew's own IP: drop speed from there
+		prev.spd = spd
 		if ad.alt and P.elev then prev.alt = alt end
 	else
 		local la, lo = offset(P.lat, P.lon, (crs + 180) % 360, AD.rv(ad, "ipd"))
@@ -425,7 +413,6 @@ function build_drop(m, id, mv)
 			end
 		end
 	end
-	-- after the PI: racetrack passes, then the escape
 	local run, at = AD.rv(ad, "run"), pi + 1
 	local function add(w) ins(at, w); at = at + 1 end
 	local rtm = AD.rv(ad, "rt")
@@ -502,11 +489,10 @@ local function rebuild_drop(w)
 	local rt = shown()
 	if (ad.mode or 0) == 0 and not has_gen(rt, ad.id) then return end
 	local m = start_mod()
-	M.sel = build_drop(m, ad.id, magvar()) or M.sel           -- the pages stay on the drop waypoint
+	M.sel = build_drop(m, ad.id, magvar()) or M.sel
 	m.changed = true
 end
 
--- 82 AIRDROP DATA
 local function num(s) return tonumber(s) end
 local function primary_wpt(rt, w)
 	if w and w.ad and w.ad.rep then
@@ -525,18 +511,18 @@ function M.ad_lsk(k, sp)
 	local rt = shown()
 	local w = primary_wpt(rt, rt[M.sel])
 	if not w then return nil end
-	if k == 6 then return 80 end                                -- <LEGS
-	if k == 12 then return nil end                              -- RETURN>
+	if k == 6 then return 80 end
+	if k == 12 then return nil end
 	w.ad = w.ad or AD.settings(w) or {mode = 0, load = 1}
 	local ad = w.ad
 	local del = (sp == "DELETE")
-	if k == 7 then                                              -- RELEASE: OFF / CARP / HARP
+	if k == 7 then
 		if sp ~= "" then return "bad" end
 		w, ad = mod_wpt()
 		ad.mode = ((ad.mode or 0) + 1) % 3
 		rebuild_drop(w)
 		return "ok"
-	elseif k == 2 then                                          -- LOAD: PER / HE / CDS
+	elseif k == 2 then
 		if sp ~= "" then return "bad" end
 		w, ad = mod_wpt()
 		ad.load = (AD.load_of(ad) % #AD.LOADS) + 1
@@ -557,24 +543,24 @@ function M.ad_lsk(k, sp)
 		w, ad = mod_wpt()
 		ad.spd = v
 		rebuild_drop(w)
-	elseif k == 9 then                                          -- DZ CRS (deg magnetic)
+	elseif k == 9 then
 		if del then w, ad = mod_wpt(); ad.crs = nil; rebuild_drop(w); return "ok" end
 		local v = num(sp); if not v or v < 0 or v > 360 then return "bad" end
 		w, ad = mod_wpt()
 		ad.crs = v % 360
 		rebuild_drop(w)
-	elseif k == 4 or k == 10 then                               -- FTT / TFC, VD / ROF
+	elseif k == 4 or k == 10 then
 		local k1, k2 = (k == 4) and "ftt" or "vd", (k == 4) and "tfc" or "rof"
 		if del then ad[k1], ad[k2] = nil, nil; return "ok" end
 		local a, b = pair(sp)
 		if a == nil then return "bad" end
 		if a then ad[k1] = a end
 		if b then ad[k2] = b end
-	elseif k == 5 then                                          -- GREEN (s)
+	elseif k == 5 then
 		if del then ad.green = nil; return "ok" end
 		local v = num(sp); if not v or v <= 0 or v > 120 then return "bad" end
 		ad.green = v
-	elseif k == 11 then                                         -- DZ WIND ddd/ss
+	elseif k == 11 then
 		if del then ad.wdir, ad.wspd = nil, nil; return "ok" end
 		local a, b = pair(sp)
 		if not a or not b or a > 360 or b > 99 then return "bad" end
@@ -594,21 +580,21 @@ function M.ad2_lsk(k, sp)
 	w.ad = w.ad or AD.settings(w) or {mode = 0, load = 1}
 	local ad = w.ad
 	local del = (sp == "DELETE")
-	if k == 7 then                                              -- EXIT: DOOR / RAMP (personnel)
+	if k == 7 then
 		if sp ~= "" or AD.load_of(ad) ~= 1 then return "bad" end
 		ad.exit = ((ad.exit or 1) == 1) and 2 or 1
 		return "ok"
 	end
 	if sp == "" then return nil end
-	if k == 1 then                                              -- FUZ STA
+	if k == 1 then
 		if del then ad.fs = nil; return "ok" end
 		local v = num(sp); if not v or v < 300 or v > 1400 then return "bad" end
 		ad.fs = v
-	elseif k == 2 then                                          -- EXIT TIME
+	elseif k == 2 then
 		if del then ad.tex = nil; return "ok" end
 		local v = num(sp); if not v or v < 0 or v > 30 then return "bad" end
 		ad.tex = v
-	elseif k == 8 then                                          -- DECK ANGLE (TO: range +-9 deg)
+	elseif k == 8 then
 		if del then ad.deck = nil; return "ok" end
 		local v = tonumber(sp); if not v or v < -9 or v > 9 then return "bad" end
 		ad.deck = v
@@ -627,7 +613,7 @@ function M.ad3_lsk(k, sp)
 	if k == 6 then return 80 end
 	if k == 12 then return nil end
 	local w, ad
-	if k == 7 or k == 2 then                                    -- ESCAPE / RACETRACK: next
+	if k == 7 or k == 2 then
 		if sp ~= "" then return "bad" end
 		w, ad = mod_wpt()
 		if k == 7 then ad.esc = (AD.rv(ad, "esc") + 1) % 4
@@ -650,8 +636,7 @@ function M.ad3_lsk(k, sp)
 	return "ok"
 end
 
--- FIX / HOLD / DEP ARR / VNAV pages
-local function resolve(sp)                      -- a route name or a lat / lon -> point
+local function resolve(sp)
 	local rt = shown()
 	local j = find_name(rt, sp)
 	if j then return {name = rt[j].name, lat = rt[j].lat, lon = rt[j].lon}, j end
@@ -670,7 +655,7 @@ function M.fix_lsk(k, sp)
 		if not p then return "bad" end
 		M.fix = p
 		return "ok"
-	elseif k == 3 and M.fix then                 -- <DIR TO the fix
+	elseif k == 3 and M.fix then
 		local m = start_mod()
 		local j = find_name(m.rt, M.fix.name, m.active)
 		if j and M.fix.name ~= "FIX" and not M.fix.db then
@@ -682,7 +667,7 @@ function M.fix_lsk(k, sp)
 		end
 		m.from = M.ppos_point()
 		m.changed = true
-		return 80                                -- to the LEGS page (MOD)
+		return 80
 	end
 	return nil
 end
@@ -691,40 +676,40 @@ local function hold_points(h, rt)
 	local w = rt[h.fix]
 	if not w then return nil end
 	local gs = math.max(140, M.gs or 0)
-	local R = gs * gs / (68625 * math.tan(M.opt.bank * D2R))    -- turn radius (NM), gs kt
-	local L = math.max(2, gs * h.mins / 60)                       -- leg length (NM)
+	local R = gs * gs / (68625 * math.tan(M.opt.bank * D2R))
+	local L = math.max(2, gs * h.mins / 60)
 	local out_crs = (h.crs + 180) % 360
 	local side = (h.crs + 90 * h.turn) % 360
-	local a_la, a_lo = offset(w.lat, w.lon, side, 2 * R)          -- abeam the fix, outbound side
+	local a_la, a_lo = offset(w.lat, w.lon, side, 2 * R)
 	local b_la, b_lo = offset(a_la, a_lo, out_crs, L)
-	local c_la, c_lo = offset(w.lat, w.lon, out_crs, L)           -- start of the inbound leg
+	local c_la, c_lo = offset(w.lat, w.lon, out_crs, L)
 	return {{lat = a_la, lon = a_lo}, {lat = b_la, lon = b_lo}, {lat = c_la, lon = c_lo}, {lat = w.lat, lon = w.lon}}
 end
 function M.hold_lsk(k, sp)
 	local rt, act = shown()
-	if k == 1 then                               -- HOLD FIX: a route waypoint
+	if k == 1 then
 		if sp == "" or sp == "DELETE" then return sp == "DELETE" and "bad" or nil end
 		local j = find_name(rt, sp, act)
 		if not j then return "bad" end
 		M.hold_in.fix = j
 		return "ok"
-	elseif k == 2 then                           -- INBD CRS / TURN: 270/L, 270, /R
+	elseif k == 2 then
 		if sp == "" then return nil end
 		local a, b = sp:match("^(%d*)/?([LR]?)$")
 		if not a or (a == "" and b == "") then return "bad" end
 		if a ~= "" then
 			local c = tonumber(a)
 			if c > 360 then return "bad" end
-			M.hold_in.crs = (c - magvar()) % 360          -- entered magnetic, kept true
+			M.hold_in.crs = (c - magvar()) % 360
 		end
 		if b ~= "" then M.hold_in.turn = (b == "R") and 1 or -1 end
 		return "ok"
-	elseif k == 3 then                           -- LEG TIME (min)
+	elseif k == 3 then
 		local v = tonumber(sp)
 		if not v or v < 0.5 or v > 5 then return "bad" end
 		M.hold_in.mins = v
 		return "ok"
-	elseif k == 5 then                           -- <HOLD AT / <EXIT HOLD
+	elseif k == 5 then
 		if M.hold then
 			local was_active = M.hold.active
 			if was_active and M.active == M.hold.fix and M.active < #M.rt then M.active = M.active + 1 end
@@ -735,7 +720,7 @@ function M.hold_lsk(k, sp)
 		local fix = M.hold_in.fix or act
 		if not rt[fix] then return "bad" end
 		local crs = M.hold_in.crs
-		if not crs then                          -- default: the course into the fix
+		if not crs then
 			local A = (fix > 1) and rt[fix - 1] or M.ppos_point()
 			if A then local _d, c = dist_crs(A.lat, A.lon, rt[fix].lat, rt[fix].lon); crs = c else crs = 0 end
 		end
@@ -892,7 +877,7 @@ function M.da_lsk(k, sp)
 		if not DB.airport(sp) then return "bad" end
 		d[key .. "_apt"], d[key .. "_rwy"] = sp:upper(), nil
 		return "ok"
-	elseif k == 2 or k == 4 then                 -- DEP / ARR runway: 27, 27R, RW27
+	elseif k == 2 or k == 4 then
 		local key = (k == 2) and "dep" or "arr"
 		if sp == "" then return nil end
 		if sp == "DELETE" then d[key .. "_rwy"] = nil; return "ok" end
@@ -951,9 +936,9 @@ function M.opt_lsk(k, sp)
 		local v = tonumber(sp)
 		if not v or v < f[2] or v > f[3] then return "bad" end
 		o[f[1]] = v
-		if k == 3 then o.trans = 2 end              -- a TRANS DIST entry selects DIST
+		if k == 3 then o.trans = 2 end
 		return "ok"
-	elseif k == 9 then                                -- NEXT WPT
+	elseif k == 9 then
 		if sp ~= "" then return "bad" end
 		if M.active >= #M.rt then return "bad" end
 		if M.hold and M.hold.active then M.hold = nil end
@@ -964,7 +949,6 @@ function M.opt_lsk(k, sp)
 	return nil
 end
 
--- FUEL PLAN (page 25): 4L RESERVE (1000s of lb or lb), 6L PROGRESS
 function M.fuel_lsk(k, sp)
 	if k == 4 then
 		if sp == "DELETE" then M.reserve = 20000; return "ok" end
@@ -977,7 +961,6 @@ function M.fuel_lsk(k, sp)
 	elseif k == 6 then return 48 end
 	return nil
 end
--- APPROACH (page 28): 5R MINIMUMS (ft), 6L DEP/ARR, 6R LDG DATA
 function M.app_lsk(k, sp)
 	if k == 11 then
 		if sp == "DELETE" then M.mins = nil; return "ok" end
@@ -988,7 +971,6 @@ function M.app_lsk(k, sp)
 	elseif k == 6 then return 49 elseif k == 12 then return 74 end
 	return nil
 end
--- PERFORMANCE (page 50): 6L VNAV
 function M.prf_lsk(k, sp)
 	if k == 6 then return 54 end
 	return nil
@@ -1014,11 +996,11 @@ function M.sec_lsk(k, sp)
 		if not np.name then ll_count = ll_count % 99 + 1; np.name = string.format("LL%02d", ll_count) end
 		table.insert(M.sec, math.min(i, #M.sec + 1), np)
 		return "ok"
-	elseif k == 6 then                                   -- COPY ACTIVE
+	elseif k == 6 then
 		if sp ~= "" then return "bad" end
 		M.sec = copy_rt(M.rt); M.sec_pg = 1
 		return "ok"
-	elseif k == 12 then                                  -- ACTIVATE -> MOD
+	elseif k == 12 then
 		if sp ~= "" or #M.sec == 0 then return "bad" end
 		local rt = copy_rt(M.sec)
 		local act = 1
@@ -1031,7 +1013,6 @@ function M.sec_lsk(k, sp)
 	return nil
 end
 
--- names on the pages
 function M.rows(page)
 	local t = {}
 	local rt = shown()
@@ -1070,12 +1051,11 @@ function M.rows(page)
 	return t
 end
 
--- update
 local function hm(hours, prefix, out)
 	local mins = math.floor(math.max(0, hours) * 60 + 0.5)
 	out(prefix .. "_H", math.floor(mins / 60) % 100); out(prefix .. "_M", mins % 60)
 end
-local function eta_hhmm(hours)                   -- UTC hhmm of now + hours (model time)
+local function eta_hhmm(hours)
 	local t = 0
 	if get_absolute_model_time then local ok, v = pcall(get_absolute_model_time); if ok and v then t = v end end
 	local s = (t + hours * 3600) % 86400
@@ -1102,7 +1082,6 @@ local function sequence(la, lo, track, gs)
 			local A0 = M.from or M.rt[M.active - 1]
 			if A0 then local _x, tg = leg_geom(la, lo, A0, B); if tg < 0 then M.past_end = true end end
 		end
-		-- a hold at the last (or any) waypoint starts when it's reached
 		if B and M.hold and not M.hold.active and M.hold.fix == M.active then
 			local d = dist_crs(la, lo, B.lat, B.lon)
 			if d < 1.0 then M.hold.active = true; M.hold.pts = hold_points(M.hold, M.rt); M.hold.leg = 1 end
@@ -1118,14 +1097,14 @@ local function sequence(la, lo, track, gs)
 	local ovfly = B.fo or M.opt.trans == 3
 	if not ovfly and not holding_here then
 		if M.opt.trans == 2 then
-			lead = M.opt.dist                                    -- a set distance before it
+			lead = M.opt.dist
 		else
-			local R = gs * gs / (68625 * math.tan(M.opt.bank * D2R))     -- turn radius (NM)
+			local R = gs * gs / (68625 * math.tan(M.opt.bank * D2R))
 			lead = math.min(R * math.tan(math.min(math.abs(wrap180(c2 - c1)), 150) * D2R / 2), M.opt.maxlead)
 		end
 	end
 	if togo <= math.max(lead, 0.05) or (ovfly and togo < 0) then
-		if not M.opt.auto and not holding_here then          -- AUTO SEQ OFF: NEXT WPT on page 56
+		if not M.opt.auto and not holding_here then
 			if seq_said ~= M.active then seq_said = M.active; M.msg = "AUTO SEQ OFF" end
 			return
 		end
@@ -1139,7 +1118,6 @@ local function sequence(la, lo, track, gs)
 	end
 end
 
--- distance along the route from here to each waypoint ahead (NM)
 local function along(la, lo, rt, act, from)
 	local D, d = {}, 0
 	local pla, plo = la, lo
@@ -1152,7 +1130,6 @@ local function along(la, lo, rt, act, from)
 	return D
 end
 
--- nearby airports / navaids
 local NAV_KIND = {VOR = "V", VORDME = "V", VORTAC = "T", TACAN = "T", DME = "D", NDB = "N"}
 M.nav_n, M.nav_seq = 0, 0
 local function nav_near(out, la, lo)
@@ -1213,7 +1190,7 @@ local function tuned(out, la, lo)
 	local parts = {}
 	for slot, wnt in ipairs(want) do
 		local key = string.format("%.3f", wnt.f)
-		if M.tuned_key[slot] ~= key then                      -- new frequency: search again
+		if M.tuned_key[slot] ~= key then
 			M.tuned_key[slot] = key
 			local best, bd = nil, 300
 			for id, list in pairs(DB.navs or {}) do
@@ -1271,7 +1248,7 @@ local function navc(out, x, z, mv)
 		local n, p = M.tuned[slot], "NAVC_" .. slot .. "_"
 		if n and n.x and x and not n.loc then
 			local crs = pnum(NAVC_CRS[slot])
-			local c = (crs - mv) * D2R                              -- true course
+			local c = (crs - mv) * D2R
 			local rx, rz = x - n.x, z - n.z
 			local d = math.sqrt(rx * rx + rz * rz) / NM_M
 			out(p .. "XTK", (-rx * math.sin(c) + rz * math.cos(c)) / NM_M)
@@ -1323,7 +1300,7 @@ local function ils(out, la, lo, alt, mv)
 		out("ILS_CRS", (L.crs + mv + 360) % 360); out("ILS_DIST", d)
 		if ok and sel.gs then
 			local dg, bg = dist_crs(la, lo, sel.gs.lat, sel.gs.lon)
-			local along = dg * math.cos(wrap180(bg - L.crs) * D2R)      -- NM to go to the path's foot
+			local along = dg * math.cos(wrap180(bg - L.crs) * D2R)
 			if along > 0.3 and math.abs(dev) < 10 then
 				local dft = along * 6076.12
 				local h = alt - sel.gs.elev
@@ -1339,7 +1316,6 @@ end
 function M.update(out)
 	local gen = pnum("DTC_WPT_GEN")
 	if gen ~= M.gen_seen then M.gen_seen = gen; reload() end
-	-- a cartridge LOAD's departure / arrival (after its route, above)
 	local dgen = pnum("DTC_DA_GEN")
 	if dgen ~= (M.da_gen_seen or 0) then M.da_gen_seen = dgen; M.plan_da() end
 	local la, lo = own_latlon()
@@ -1361,7 +1337,6 @@ function M.update(out)
 
 	if la and airborne and #M.rt > 0 then sequence(la, lo, track, math.max(gs, 120)) end
 
-	-- pages: LEGS (the shown route)
 	local rt, act = shown()
 	if M.legs_pg > M.npages() then M.legs_pg = 1 end
 	out("MCD_LEGS_PG", M.legs_pg); out("MCD_LEGS_NPG", M.npages())
@@ -1388,10 +1363,9 @@ function M.update(out)
 			out(p .. "_CRS", l.crs); out(p .. "_DIST", l.d); hm(l.h, p .. "_ETE", out)
 			out(p .. "_SPD", w.spd); out(p .. "_ALT", w.alt); out(p .. "_FO", w.fo and 1 or 0)
 			local s = AD.settings(w)
-			out(p .. "_TYP", (s and s.mode) or 0)            -- 1 CARP, 2 HARP (tag left of the course)
+			out(p .. "_TYP", (s and s.mode) or 0)
 		end
 	end
-	-- WAYPOINT DATA
 	local w = rt[M.sel]
 	out("MCD_W_ON", w and 1 or 0)
 	if w then
@@ -1456,7 +1430,6 @@ function M.update(out)
 		end
 	end
 
-	-- route for the map formats: the ACTIVE route
 	local mrt, mact = M.rt, M.active
 	out("FPL_WPT_COUNT", #mrt)
 	for i, p in ipairs(mrt) do
@@ -1466,8 +1439,8 @@ function M.update(out)
 		local h = M.name_h[i]
 		if not h then h = get_param_handle(q .. "NAME"); M.name_h[i] = h end
 		if M.name_set[i] ~= p.name then h:set(p.name); M.name_set[i] = p.name end
-		out(q .. "SYM", AD.symbol(p))                -- 0 star, 1 square (IP), 2 triangle (drop)
-		out(q .. "ALT", p.alt or 0); out(q .. "SPD", p.spd or 0)   -- its constraints (map: MFC DATA)
+		out(q .. "SYM", AD.symbol(p))
+		out(q .. "ALT", p.alt or 0); out(q .. "SPD", p.spd or 0)
 	end
 	out("FPL_ACTIVE", mact); out("MCD_FPL_ACTIVE", mact)
 	do
@@ -1499,7 +1472,6 @@ function M.update(out)
 		out("FPL_MOD_WPT_COUNT", 0)
 	end
 
-	-- lateral guidance
 	local A, B
 	if M.hold and M.hold.active and M.hold.pts then
 		A, B = M.hold.pts[(M.hold.leg - 2) % 4 + 1], M.hold.pts[M.hold.leg]
@@ -1535,10 +1507,9 @@ function M.update(out)
 	out("FD_LAT_VALID", (lnav and M.fd_on) and 1 or 0)
 	out("FD_ROLL_CMD", roll_cmd)
 
-	-- vertical guidance
-	local grad = math.tan(M.des_angle * D2R) * 6076.12          -- ft per NM
+	local grad = math.tan(M.des_angle * D2R) * 6076.12
 	local D = la and along(la, lo, M.rt, M.active) or {}
-	local nk                                                    -- next constraint
+	local nk
 	for i = M.active, #M.rt do if M.rt[i].alt > 0 then nk = i; break end end
 	local prev = M.rt[M.active - 1]
 	if M.past_end then prev = M.rt[M.active] end
@@ -1563,17 +1534,17 @@ function M.update(out)
 	if vnav_ok then
 		local nalt = M.rt[nk].alt
 		if M.past_end then
-			mode, target = 2, nalt                                                       -- hold it
+			mode, target = 2, nalt
 			vs_cmd = clamp(2 * (target - alt), -2000, 2500)
 		elseif nalt > alt + 150 then
-			mode, target = 1, math.min(nalt, crz > 0 and math.max(crz, nalt) or nalt)   -- CLB
+			mode, target = 1, math.min(nalt, crz > 0 and math.max(crz, nalt) or nalt)
 			vs_cmd = clamp(3 * (target - alt), 300, 2500)
 		elseif desc_limit < crz - 50 and desc_limit < alt + 300 then
-			mode, target = 3, math.max(desc_limit, nalt)                                -- PTH
+			mode, target = 3, math.max(desc_limit, nalt)
 			vs_cmd = clamp(-grad * gsf / 60 + 2 * (target - alt), -4000, 1500)
 			if target == nalt then vs_cmd = clamp(2 * (target - alt), -2000, 2000) end
 		else
-			mode, target = 2, math.min(crz, desc_limit)                                  -- CRZ
+			mode, target = 2, math.min(crz, desc_limit)
 			vs_cmd = clamp(2 * (target - alt), -2000, 2500)
 		end
 	end
@@ -1596,12 +1567,11 @@ function M.update(out)
 	end
 	out("FMS_SPD_TGT", spd_tgt)
 
-	-- constraint check: the next altitude
 	local unable = false
 	if vnav_ok and D[nk] and D[nk] > 0.5 and airborne then
 		local nalt = M.rt[nk].alt
 		if nalt > alt + 300 then
-			local gain = vs / (gsf / 60) * D[nk]                    -- ft gained by then at this VS
+			local gain = vs / (gsf / 60) * D[nk]
 			unable = (alt + gain < nalt - 300) and vs < 6000
 		elseif nalt < alt - 300 then
 			unable = (alt - nalt) / D[nk] > 1.5 * grad
@@ -1617,7 +1587,6 @@ function M.update(out)
 	if unable and not unable_said then M.msg = "UNABLE NEXT ALT"; unable_said = true end
 	if not unable then unable_said = false end
 
-	-- VNAV page
 	M.vnav_next_name = nk and M.rt[nk].name or nil
 	out("MCD_VNAV_CRZ", crz); out("MCD_VNAV_CRZ_SET", M.crz_alt and 1 or 0)
 	out("MCD_VNAV_ANGLE", M.des_angle)
@@ -1634,11 +1603,10 @@ function M.update(out)
 	out("MCD_VNAV_VDEV", alt - target)
 	out("MCD_VNAV_UNABLE", unable and 1 or 0)
 
-	-- PROGRESS page (active route)
 	local fuel = pnum("FUEL_TOTAL_LB")
 	local ff = 0
 	for e = 1, 4 do ff = ff + pnum("ENG_FF_PPH_" .. e) end
-	ff = ff * (1 + pnum("TOLD_FF_FACTOR") / 100)                 -- PERF FACTORS fuel flow factor (%)
+	ff = ff * (1 + pnum("TOLD_FF_FACTOR") / 100)
 	local function at(i, p)
 		local on = M.rt[i] ~= nil and D[i] ~= nil
 		out(p .. "_ON", on and 1 or 0)
@@ -1656,11 +1624,11 @@ function M.update(out)
 	local tas = (sensor("getTrueAirSpeed") or 0) * 1.943844
 	local hdg = sensor("getHeading")
 	if hdg and tas > 60 then
-		local h = (2 * math.pi - hdg)                        -- compass, radians (true)
+		local h = (2 * math.pi - hdg)
 		local an, ae = tas * math.cos(h), tas * math.sin(h)
-		local wn, we = vn * 1.943844 - an, ve * 1.943844 - ae   -- wind vector (toward)
+		local wn, we = vn * 1.943844 - an, ve * 1.943844 - ae
 		local ws = math.sqrt(wn * wn + we * we)
-		local wd = (atan2(-we, -wn) * R2D + mv + 360) % 360        -- from, magnetic
+		local wd = (atan2(-we, -wn) * R2D + mv + 360) % 360
 		out("MCD_PROG_WIND_ON", 1); out("MCD_PROG_WDIR", wd); out("MCD_PROG_WSPD", ws)
 	else
 		out("MCD_PROG_WIND_ON", 0)
@@ -1668,7 +1636,6 @@ function M.update(out)
 	out("MCD_PROG_TAS", tas)
 	out("MCD_PROG_FUEL", fuel / 1000); out("MCD_PROG_FF", ff)
 
-	-- FUEL PLAN (page 25)
 	local ff_ok = ff > 500
 	local nlast = #M.rt
 	local dd = (nlast > 0) and D[nlast] or nil
@@ -1690,17 +1657,15 @@ function M.update(out)
 		hm(eh, "MCD_FP_END", out); out("MCD_FP_RANGE", eh * gsf)
 	end
 
-	-- PERFORMANCE (page 50)
 	local gw = pnum("WB_GWT")
 	out("MCD_PF_GW", gw / 1000); out("MCD_PF_GW_OK", gw > 1000 and 1 or 0)
 	out("MCD_PF_CRZ_ON", M.crz_alt and 1 or 0); out("MCD_PF_CRZ", (M.crz_alt or 0) / 100)
-	local T = math.max(216.65, 288.15 - 0.0019812 * alt)       -- ISA temperature (K)
+	local T = math.max(216.65, 288.15 - 0.0019812 * alt)
 	out("MCD_PF_MACH", tas / (661.47 * math.sqrt(T / 288.15)))
 	out("MCD_PF_ALT", alt); out("MCD_PF_GS", gs)
 	out("MCD_PF_SR_OK", (ff_ok and gs > 60) and 1 or 0)
 	out("MCD_PF_SR", ff_ok and gs / ff * 1000 or 0)
 
-	-- APPROACH (page 28)
 	local aa, ar = M.arr_airport(), M.arr_runway()
 	out("MCD_AP_APT", aa and 1 or 0); out("MCD_AP_RWY", ar and 1 or 0)
 	if aa then
@@ -1716,7 +1681,6 @@ function M.update(out)
 	out("MCD_AP_MINS_ON", M.mins and 1 or 0); out("MCD_AP_MINS", M.mins or 0)
 	out("APP_MINS_FT", M.mins or -1)
 
-	-- SEC FLT PLN (page 45)
 	if M.sec_pg > M.sec_npages() then M.sec_pg = M.sec_npages() end
 	out("MCD_SEC_COUNT", #M.sec); out("MCD_SEC_PG", M.sec_pg); out("MCD_SEC_NPG", M.sec_npages())
 	for r = 1, 5 do
@@ -1731,7 +1695,6 @@ function M.update(out)
 		end
 	end
 
-	-- position check (DIAG: dcs.log C17_FPLDIAG, every 5 s)
 	if DIAG and log and log.write then
 		local now = os.clock()
 		if now - (M.diag_t or -99) >= 5 then
@@ -1764,7 +1727,6 @@ function M.update(out)
 		end
 	end
 
-	-- FIX page
 	out("MCD_FIX_ON", (M.fix and la) and 1 or 0)
 	if M.fix and la then
 		local d, c = dist_crs(M.fix.lat, M.fix.lon, la, lo)
@@ -1774,7 +1736,6 @@ function M.update(out)
 		out("MCD_FIX_ETE", d / gsf * 60)
 	end
 
-	-- HOLD page
 	local h = M.hold or (M.mod and M.mod.hold)
 	out("MCD_HOLD_STATE", M.hold and (M.hold.active and 2 or 1) or ((M.mod and M.mod.hold) and 3 or 0))
 	local hc = h and h.crs or M.hold_in.crs
@@ -1782,7 +1743,6 @@ function M.update(out)
 	out("MCD_HOLD_TURN", (h and h.turn or M.hold_in.turn) > 0 and 1 or 0)
 	out("MCD_HOLD_MINS", h and h.mins or M.hold_in.mins)
 
-	-- DEP ARR page
 	if not M.da_t or M.da_t > 1 then
 		M.da_t = 0
 		local da, aa, dr, ar = M.dep_airport(), M.arr_airport(), M.dep_runway(), M.arr_runway()

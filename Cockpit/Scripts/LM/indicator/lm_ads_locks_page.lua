@@ -1,4 +1,3 @@
--- LM FWD CONTR ADS LOCK STATUS window, as TO 1C-17A-1 Fig 1-303 item 13
 local PREFIX, ROOT, DARK = "lm_ads", "lm_ads_root", "lm_ads_dark"
 local POWER_PARAM, DIM_PARAM = "LM_W_POWER", "LM_W_DIM_STEP"
 local FIG_CX, FIG_CY, FIG_HALF = 540, 154, 370
@@ -24,7 +23,7 @@ local n_el = 0
 local function uname(s) n_el = n_el + 1; return PREFIX .. "_" .. s .. "_" .. n_el end
 local function size(cap_px, pitch_px)
 	local h, p = S(cap_px) / 0.70, S(pitch_px)
-	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}   -- {cell h, cell w, gap, line gap}
+	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}
 end
 
 local function text(str, px, py, sz, font, gate, align, parent)
@@ -61,7 +60,6 @@ local function number(param, fmt, px, py, sz, font, align, parent)
 	Add(t)
 end
 
--- a polygon , filled
 local function poly(pts, mat, gate, parent, additive)
 	local b = CreateElement "ceMeshPoly"
 	b.name           = uname("p")
@@ -81,7 +79,6 @@ local function poly(pts, mat, gate, parent, additive)
 	Add(b)
 end
 local function rect(x1, y1, x2, y2, mat, gate, parent) poly({{x1, y1}, {x1, y2}, {x2, y2}, {x2, y1}}, mat, gate, parent) end
--- a line , LINE_PX wide, horizontal or vertical
 local function line(x1, y1, x2, y2, mat, parent)
 	local w = LINE_PX / 2
 	if y1 == y2 then rect(x1 - w, y1 - w, x2 + w, y1 + w, mat, nil, parent)
@@ -118,10 +115,9 @@ local function ann_text(str, px, py, sz, param, align)
 	text(str, px, py, sz, "lm_anvis", lit(param), align)
 end
 
-local BIG = size(32, 26)   -- L / A
-local NUM = size(20, 13)   -- lock numbers
+local BIG = size(32, 26)
+local NUM = size(20, 13)
 
--- pair centres: index 1 = 2/1 .. 12 = 24/23
 local CX = {872, 810, 750, 688, 625, 565, 500, 440, 380, 320, 255, 193}
 local Y_L, Y_EVEN, Y_ODD, Y_R, Y_A = 90, 133, 152, 190, 245
 
@@ -129,7 +125,7 @@ print_line(286, 62, 286, 268); print_line(293, 62, 293, 268)
 print_line(178, 62, 902, 62)
 for i = 1, 12 do
 	local c = CX[i]
-	local l = c - 30   -- the cell's left edge
+	local l = c - 30
 	if i ~= 11 then
 		print_line(l, 62, l, 75); print_line(l, 115, l, 125); print_line(l, 168, l, 180); print_line(l, 220, l, 232)
 	end
@@ -140,7 +136,6 @@ for i = 1, 12 do
 	print_text(tostring(even), c - 8, Y_EVEN, NUM)
 	print_text(tostring(even - 1), c + 20, Y_ODD, NUM)
 end
--- R ARM 24 .. 21: hatched
 print_line(182, 266, 210, 238); print_line(228, 266, 286, 222)
 
 for i = 1, 12 do

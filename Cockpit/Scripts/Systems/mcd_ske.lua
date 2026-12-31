@@ -1,4 +1,3 @@
--- MCD SKE pages (loaded by Systems/mcd_device.lua)
 local M = {}
 M.LOOP = {4, 18, 19}
 M.last = 4
@@ -76,7 +75,6 @@ function M.lsk(page, k, s)
 	return nil
 end
 
--- what the pages need beyond the SKE's own SKE_* values
 function M.publish(out)
 	local function g(n) return tonumber(get_param_handle(n):get()) or 0 end
 	out("SKE_XTRK_ABS", math.abs(g("SKE_XTRK")))

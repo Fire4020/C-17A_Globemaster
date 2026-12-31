@@ -1,4 +1,3 @@
--- Copilot HUD: the pilot HUD's page (hud_page.lua) in copilot mode - same symbols, its own
 dofile(LockOn_Options.common_script_path .. "devices_defs.lua")
 
 indicator_type = indicator_types.COLLIMATOR

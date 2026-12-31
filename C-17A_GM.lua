@@ -22,7 +22,6 @@ local AM_FM_RANGES = {
 	{min = 225.0, max = 399.975, modulation = MODULATION_AM},
 }
 
--- mission editor properties
 local function keep(text) return text end
 local function text_default(v) return function() return v end end
 local function editbox(id, label, default, maxlen)
@@ -31,7 +30,6 @@ local function editbox(id, label, default, maxlen)
 	        playerOnly = true, maxLength = maxlen}
 end
 
--- stock light prototypes
 local LIGHT_LANDING = {
 									angle_change_rate = 0.039269908169872,
 									angle_max = 0.15707963267949,
@@ -61,7 +59,7 @@ C_17A_GM = {
 	Shape                = (C17_EXT and C17_EXT.shape) or "C-17A",
 	WorldID              = WSTYPE_PLACEHOLDER,
 	livery_entry         = (C17_EXT and C17_EXT.shape) and "C-17A_GM" or "C-17A",
-	input_profile_entry  = "c-17",           -- same key as entry.lua InputProfiles
+	input_profile_entry  = "c-17",
 	defFuelRatio         = 0.5,
 
 	shape_table_data = {
@@ -81,8 +79,7 @@ C_17A_GM = {
 	               "Transports", "Refuelable", "Datalink", "Link16"},
 	Categories  = {},
 
-	-- masses / performance (stock)
-	M_empty      = 128140,   -- USAF / Brassey's: 282,500 lb
+	M_empty      = 128140,
 	M_nominal    = 193000,
 	M_max        = 265350,
 	M_fuel_max   = 111233,
@@ -107,7 +104,6 @@ C_17A_GM = {
 	singleInFlight = false,
 	openRamp     = 1,
 
-	-- AI flight parameters (stock)
 	CAS_min        = 54,
 	V_opt          = 147.2,
 	V_take_off     = 60,
@@ -126,7 +122,6 @@ C_17A_GM = {
 	brakeshute_name = 0,
 	engines_count  = 4,
 
-	-- landing gear (sets the spawn height)
 	tand_gear_max            = 1.732,
 	nose_gear_pos            = {17.019, -3.712, 0},
 	nose_gear_wheel_diameter = 1.022,
@@ -139,7 +134,6 @@ C_17A_GM = {
 	main_gear_amortizer_reversal_stroke      = -0.45,
 	main_gear_amortizer_normal_weight_stroke = -0.15,
 
-	-- crew (stock)
 	crew_members = { {
 		bailout_arg = -1,
 		drop_canopy_name = 0,
@@ -157,7 +151,6 @@ C_17A_GM = {
 		role = "copilot",
 		role_display_name = "Copilot"
 	}, {
-		-- seat 3: cockpit Seat_Navigator connector (aircraft coords)
 		bailout_arg = -1,
 		drop_canopy_name = 0,
 		ejection_seat_name = 0,
@@ -166,7 +159,6 @@ C_17A_GM = {
 		role = "navigator",
 		role_display_name = "Navigator"
 	}, {
-		-- seat 4: cockpit Seat_LoadmasterSeat connector (aircraft coords)
 		bailout_arg = -1,
 		drop_canopy_name = 0,
 		ejection_seat_name = 0,
@@ -201,7 +193,6 @@ C_17A_GM = {
 	} },
 	crew_stations = "Hybrid",
 
-	-- sensors / radio / nav
 	detection_range_max  = 0,
 	radar_can_see_ground = false,
 	CanopyGeometry = { -0.34202014332567, -0.4924038765061, -0.64278760968654, 0.11161889704895, 0.86602540378444 },
@@ -237,7 +228,6 @@ C_17A_GM = {
 		{id = "ALERT", control = 'checkbox', label = _('Alert aircraft'), defValue = false},
 	},
 
-	-- countermeasures
 	passivCounterm = {
 		CMDS_Edit = true,
 		SingleChargeTotal = 360,
@@ -254,24 +244,23 @@ C_17A_GM = {
 	},
 
 	net_animation = {
-		0, 3, 5,            -- nose / right / left gear
-		2,                  -- nose wheel steering
-		9, 10,              -- flaps right / left
-		11, 12,             -- ailerons right / left
-		13, 14,             -- slats right / left
-		15, 16,             -- elevators
-		17, 18,             -- rudder upper / lower
-		21,                 -- spoilers / speedbrake
-		22,                 -- air refuelling slipway doors
+		0, 3, 5,
+		2,
+		9, 10,
+		11, 12,
+		13, 14,
+		15, 16,
+		17, 18,
+		21,
+		22,
 		24, 86, 27, 28,
 		38,
 		40, 499,
-		45, 46, 47, 48,     -- thrust reversers, engines 1-4
-		497,                -- IRCM lasers engaging  (Systems/ircm.lua)
-		-- lights (Systems/lights.lua)
-		1010, 1011, 1012, 1013, 1014, 1015,                      -- landing, taxi / runway turnoff
-		1016, 1017,                                              -- cockpit glow: white, NVG green
-		1021, 1022, 1023, 1024, 1025, 1026, 1027, 1029, 1030, 1031,   -- nav, beacons, strobes, formation, AR
+		45, 46, 47, 48,
+		497,
+		1010, 1011, 1012, 1013, 1014, 1015,
+		1016, 1017,
+		1021, 1022, 1023, 1024, 1025, 1026, 1027, 1029, 1030, 1031,
 		1214, 1215, 1216,
 		1217, 1218, 1219,
 		94, 95,
@@ -279,21 +268,20 @@ C_17A_GM = {
 	},
 
 	chaff_flare_dispenser = {
-		{dir = {0, -0.95, -0.3}, pos = {12.080, -4.533, -2.352}},   -- fuselage left 1
-		{dir = {0, -0.95, 0.3}, pos = {12.080, -3.579, 2.057}},   -- fuselage right 1
-		{dir = {0, -0.95, -0.3}, pos = {11.750, -4.533, -2.352}},   -- fuselage left 2
-		{dir = {0, -0.95, 0.3}, pos = {11.750, -3.579, 2.057}},   -- fuselage right 2
-		{dir = {0, -0.95, -0.3}, pos = {11.420, -4.533, -2.352}},   -- fuselage left 3
-		{dir = {0, -0.95, 0.3}, pos = {11.420, -3.579, 2.057}},   -- fuselage right 3
-		{dir = {0, -0.7, -0.7}, pos = {2.637, -4.191, -5.906}},   -- left gear pod 1
-		{dir = {0, -0.7, 0.7}, pos = {2.637, -3.484, 5.249}},   -- right gear pod 1
-		{dir = {0, -0.7, -0.7}, pos = {2.437, -4.191, -5.906}},   -- left gear pod 2
-		{dir = {0, -0.7, 0.7}, pos = {2.437, -3.484, 5.249}},   -- right gear pod 2
-		{dir = {0, -0.7, -0.7}, pos = {2.237, -4.191, -5.906}},   -- left gear pod 3
-		{dir = {0, -0.7, 0.7}, pos = {2.237, -3.484, 5.249}},   -- right gear pod 3
+		{dir = {0, -0.95, -0.3}, pos = {12.080, -4.533, -2.352}},
+		{dir = {0, -0.95, 0.3}, pos = {12.080, -3.579, 2.057}},
+		{dir = {0, -0.95, -0.3}, pos = {11.750, -4.533, -2.352}},
+		{dir = {0, -0.95, 0.3}, pos = {11.750, -3.579, 2.057}},
+		{dir = {0, -0.95, -0.3}, pos = {11.420, -4.533, -2.352}},
+		{dir = {0, -0.95, 0.3}, pos = {11.420, -3.579, 2.057}},
+		{dir = {0, -0.7, -0.7}, pos = {2.637, -4.191, -5.906}},
+		{dir = {0, -0.7, 0.7}, pos = {2.637, -3.484, 5.249}},
+		{dir = {0, -0.7, -0.7}, pos = {2.437, -4.191, -5.906}},
+		{dir = {0, -0.7, 0.7}, pos = {2.437, -3.484, 5.249}},
+		{dir = {0, -0.7, -0.7}, pos = {2.237, -4.191, -5.906}},
+		{dir = {0, -0.7, 0.7}, pos = {2.237, -3.484, 5.249}},
 	},
 
-	-- engines / fires (stock)
 	engines_nozzles = { {
 		diameter = 1.085,
 		elevation = 0,
@@ -325,7 +313,6 @@ C_17A_GM = {
 	} },
 	fires_pos = { { -1.503, 3.288, 0 }, { -1.503, 3.288, 4.191 }, { -1.503, 3.288, -4.191 }, { -0.82, 0.265, 2.774 }, { -0.82, 0.265, -2.774 }, { -0.82, 0.255, 4.274 }, { -0.82, 0.255, -4.274 }, { 2.538, 1.154, 7.93 }, { 2.538, 1.154, -7.93 }, { -0.868, 0.546, 14.527 }, { -0.868, 0.546, -14.527 } },
 
-	-- damage model
 	Damage      = {
 		[0]   = { critical_damage = 4 },
 		[99]  = { critical_damage = 12 },
@@ -340,12 +327,12 @@ C_17A_GM = {
 		[106] = { critical_damage = 6 },
 		[13]  = { critical_damage = 8 },
 		[14]  = { critical_damage = 8 },
-		[8]  = { critical_damage = 6 },      -- nose gear  (shell "GEAR_F")
-		[15] = { critical_damage = 6 },      -- left gear  (shell "GEAR_L")
-		[16] = { critical_damage = 6 },      -- right gear (shell "GEAR_R")
-		[83] = { critical_damage = 3 },      -- nose wheel  (line "WHEEL_F")
-		[84] = { critical_damage = 3 },      -- left wheel  (line "WHEEL_L")
-		[85] = { critical_damage = 3 },      -- right wheel (line "WHEEL_R")
+		[8]  = { critical_damage = 6 },
+		[15] = { critical_damage = 6 },
+		[16] = { critical_damage = 6 },
+		[83] = { critical_damage = 3 },
+		[84] = { critical_damage = 3 },
+		[85] = { critical_damage = 3 },
 		cell_indices = {
 			NoseCone    = 0,
 			Cockpit     = 99,
@@ -394,7 +381,6 @@ C_17A_GM = {
 		return t
 	end)(),
 
-	-- cargo ramp mechanism + internal cargo
 	mechanimations = CARGO_DOOR_MECHANISM and {
 		CargoBayGates = {
 			{ Transition = { "Close", "Open" }, Sequence = { { C = { { "Sleep", "for", 0.0 } } } }, Flags = { "Reversible" } },
@@ -402,7 +388,7 @@ C_17A_GM = {
 		},
 	} or nil,
 
-	cargo_radius_in_menu = 2000.0, -- Found this does nothing
+	cargo_radius_in_menu = 2000.0,
 	cargo_max_weight     = 77500.0,
 	InternalCargo  = {
 		nominalCapacity = 56245,
@@ -410,8 +396,8 @@ C_17A_GM = {
 		para_unit_point = 102,
 		unit_point      = 102,
 		unit_block      = { 0.59, 1.32 },
-		area            = { 19.72, 5.28, 3.96 },          -- length, width, height (m)
-		far_wall_pos    = { 13.456, -1.699, 0 },          -- floor / front wall corner, centreline
+		area            = { 19.72, 5.28, 3.96 },
+		far_wall_pos    = { 13.456, -1.699, 0 },
 		deck_connector  = "CARGO_VOLUME",
 		ramp_connector  = "RAMPA_PLATFORM",
 		seat_connector  = "SIT_POINT",
@@ -429,7 +415,6 @@ C_17A_GM = {
 		},
 	},
 
-	-- exterior lights (stock)
 	lights_data = {
 		lights = {
 			[WOLALIGHT_LANDING_LIGHTS or 2] = {
@@ -439,7 +424,6 @@ C_17A_GM = {
 					{ typename = "argumentlight", argument = 1012 },
 					{ typename = "argumentlight", argument = 1013 } }
 			},
-			-- nav lights (49: the stock arg, kept; 1021: ours)
 			[WOLALIGHT_NAVLIGHTS or 3] = {
 				typename = "collection",
 				lights = { { typename = "argumentlight", argument = 49 },
@@ -450,19 +434,16 @@ C_17A_GM = {
 				lights = { { typename = "argumentlight", argument = 1024 },
 					{ typename = "argumentlight", argument = 1025 } }
 			},
-			-- formation: side green strips, trail white
 			[WOLALIGHT_FORMATION_LIGHTS or 4] = {
 				typename = "collection",
 				lights = { { typename = "argumentlight", argument = 1026 },
 					{ typename = "argumentlight", argument = 1027 } }
 			},
-			-- anti-collision beacons, tail and lower
 			[WOLALIGHT_BEACONS or 7] = {
 				typename = "collection",
 				lights = { { typename = "argumentlight", argument = 1022 },
 					{ typename = "argumentlight", argument = 1023 } }
 			},
-			-- taxi lights: the runway turnoff lamps (L / R NOSE in TAXI)
 			[WOLALIGHT_TAXI_LIGHTS or 6] = {
 				typename = "collection",
 				lights = { { typename = "argumentlight", argument = 1014 },
@@ -472,13 +453,11 @@ C_17A_GM = {
 		typename = "collection"
 	},
 
-	-- tasks / countries
 	Tasks       = {aircraft_task(Transport), aircraft_task(Refueling)},
 	DefaultTask = aircraft_task(Transport),
 	Countries   = {"USA", "UK", "Australia", "Canada", "India", "Qatar", "Kuwait",
 	               "United Arab Emirates", "USAF Aggressors", "Combined Joint Task Forces Blue"},
 
-	-- AI flight model (stock)
 	SFM_Data = {
 		aerodynamics = {
 			Cy0 = 0,

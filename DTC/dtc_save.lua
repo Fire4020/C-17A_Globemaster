@@ -1,5 +1,3 @@
--- C-17A_GM DTC page helper ("SEND TO C-17" button): writes the cartridge being edited to
-
 local M = {}
 local lfs = lfs or (require and require("lfs"))
 
@@ -63,7 +61,6 @@ function M.c17_dir()
 	return dir
 end
 
--- save(cart, type_name) -> ok, file_name_or_error
 function M.save(cart, type_name)
 	if type(cart) ~= "table" then return false, "no cartridge data" end
 	local dir = M.c17_dir()

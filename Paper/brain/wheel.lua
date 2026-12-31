@@ -1,6 +1,3 @@
--- helpers (brain only)
-
--- helpers
 local function status()
 	local p = phase()
 	if p == "COLD AND DARK" then return "status_dark"
@@ -17,7 +14,6 @@ local function status()
 	return "online"
 end
 
--- the wheel
 page "MAIN MENU" {
 	item "STATUS"     { icon = "info",      select = status },
 	item "CHECKLISTS" { icon = "checklist", page = "CHECKLISTS" },
@@ -26,7 +22,7 @@ page "MAIN MENU" {
 	item "NAV"        { icon = "compass",   page = "NAV" },
 	item "CARGO"      { icon = "cargo",   page = "CARGO" },
 	item "ENGINES"    { icon = "engine",    select = "engines_report",
-	                    show = function() return on("BATTERY") and on("DC_POWER") end },   -- only with the battery and DC power on
+	                    show = function() return on("BATTERY") and on("DC_POWER") end },
 	item "GROUND CREW"       { icon = "chat",   page = "GROUND" },
 }
 
@@ -81,7 +77,6 @@ page "LIGHTS" {
 	back(),
 }
 
--- his NAV SELECT knob on the AFCS panel
 page "NAV" {
     title  = "MY NAV SELECT",
 	item "MSN"       { icon = "compass", select = "nav_to_msn" },

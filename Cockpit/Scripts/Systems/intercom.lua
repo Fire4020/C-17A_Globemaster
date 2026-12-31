@@ -1,4 +1,3 @@
--- Intercom (devices.INTERCOM, ED class avIntercom)
 dofile(LockOn_Options.script_path .. "devices.lua")
 
 local dev = GetSelf()

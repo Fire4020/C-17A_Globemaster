@@ -42,14 +42,13 @@ local BANK_LIM = 25
 local S = {
 	spd = 200, mach = 0.70, is_mach = false, thr = true,
 	hdg = 360, alt = 3500, path = 3.0, vs = 0,
-	nav_l = 4, nav_r = 4, ap = 0, ats = 0,          -- NAV SELECT: MSN
+	nav_l = 4, nav_r = 4, ap = 0, ats = 0,
 }
 local TOG = {[2] = "CAGE_L", [4] = "RABA_L", [6] = "AD", [8] = "CAGE_R", [9] = "RABA_R", [39] = "API"}
 local B = {DCLT_L = 0, DCLT_R = 0, TURB = 0, APPR = 0, FD_L = 1, FD_R = 1}
 local fd_pending, fd_click_t = false, 0
 for _n, name in pairs(TOG) do B[name] = 0 end
 
--- the AFCS
 local A = {
 	ap = false, ats = false,
 	lat = "", lat_arm = "", vert = "", vert_arm = "", spd = "",
@@ -67,8 +66,7 @@ local function wrap360(h)
 	return (h == 0) and 360 or h
 end
 
--- the aircraft (each update)
-local F = {}                         -- flight data
+local F = {}
 local ias_prev, acc = nil, 0
 local function read_flight(trend)
 	F.ias  = (sensor("getIndicatedAirSpeed", 0) or 0) * 1.943844
@@ -79,9 +77,9 @@ local function read_flight(trend)
 	F.bank = (sensor("getRoll", 0) or 0) * R2D
 	local hm = sensor("getMagneticHeading", nil)
 	local ht = sensor("getHeading", 0) or 0
-	ht = (360 - ht * R2D) % 360                       -- getHeading counts counter-clockwise
+	ht = (360 - ht * R2D) % 360
 	F.hdg = hm and (hm * R2D) % 360 or ht
-	local mv = wrap180(F.hdg - ht)                    -- magnetic - true
+	local mv = wrap180(F.hdg - ht)
 	local vx, _vy, vz = sensor("getSelfVelocity", nil)
 	if type(vx) == "table" then vx, vz = vx.x or vx[1], vx.z or vx[3] end
 	vx, vz = vx or 0, vz or 0
@@ -96,13 +94,12 @@ local function read_flight(trend)
 	F.acc = acc
 end
 
--- helpers
 local function alert(which)
 	if which == "ap" then A.ap_warn = true else A.ats_warn = true end
 	A.aural = A.aural + 1
 end
-local drop_switch, dropping = false, false           -- AP switch
-local drop_ats, ats_switch_to = false, nil           -- ATS switch: the same
+local drop_switch, dropping = false, false
+local drop_ats, ats_switch_to = false, nil
 local switch_to = nil
 local function ap_off(warn)
 	if not A.ap then return end
@@ -119,9 +116,9 @@ local function ats_off(warn)
 	A.ats = false
 	if A.spd == "THR CLB" or A.spd == "THR IDLE" then A.spd = base_spd() end
 	if warn ~= false then alert("ats") end
-	if S.ats == 1 then drop_ats = true end              -- the ATS switch springs back to OFF
+	if S.ats == 1 then drop_ats = true end
 end
-local function sync_vs()                             -- the VERT SPD wheel to the present rate
+local function sync_vs()
 	S.vs = clamp(math.floor(F.vs / 100 + 0.5) * 100, -6000, 6000)
 end
 local function spd_limits()
@@ -146,7 +143,6 @@ local function speed_target_raw()
 	return S.spd
 end
 local function speed_target() return protect(speed_target_raw()) end
--- the pitch / roll modes when the F/D or AP comes on with none
 local function default_modes()
 	if A.lat == "" then
 		A.lat = "ROLL"; A.bank_hold = (math.abs(F.bank) < 6) and 0 or clamp(F.bank, -30, 30)
@@ -170,13 +166,12 @@ local function nav_source()
 	if n == 5 then return (pnum("ILS_OK") > 0.5) and "LOC" or "VOR 1" end
 	if n == 6 then return "VOR 2" end
 	if n == 1 or n == 2 then return "TACAN" end
-	return nil                                             -- SKE: not modelled
+	return nil
 end
 local function vnav_ok() return pnum("FMS_VDEV_OK") > 0.5 and F.air end
 local function ils_ok() return pnum("ILS_OK") > 0.5 end
 
--- TOGA
-local fd_turn_on = false                             -- the F/D to come on (next update)
+local fd_turn_on = false
 local function toga_engage()
 	A.toga_pending = false
 	B.APPR = 0
@@ -196,35 +191,34 @@ local function toga()
 	else A.toga_gnd = not A.toga_gnd end
 end
 
--- buttons
 local function press(n)
 	local guide = A.ap or pnum("FD_ON") > 0.5
-	if TOG[n] then                                           -- CAGE / RA/BA / A/D: on / off
+	if TOG[n] then
 		B[TOG[n]] = 1 - B[TOG[n]]
-	elseif n == 1 or n == 7 then                                 -- F/D: this side's director display
+	elseif n == 1 or n == 7 then
 		local k = (n == 1) and "FD_L" or "FD_R"
 		B[k] = 1 - B[k]
 		fd_pending = true
 	elseif n == 5 then B.DCLT_L = (B.DCLT_L + 1) % 3
 	elseif n == 10 then B.DCLT_R = (B.DCLT_R + 1) % 3
 	elseif n == 18 then B.TURB = 1 - B.TURB
-	elseif n == 20 then A.ap_warn, A.ats_warn = false, false; AL.armed = false   -- ALERT RESET
-	elseif n == 21 then                                      -- MACH/IAS: same speed, other units
+	elseif n == 20 then A.ap_warn, A.ats_warn = false, false; AL.armed = false
+	elseif n == 21 then
 		if F.ias > 60 and F.mach > 0.1 then
 			if S.is_mach then S.spd = clamp(math.floor(S.mach * F.ias / F.mach + 0.5), 100, 450)
 			else S.mach = clamp(math.floor(S.spd * F.mach / F.ias * 100 + 0.5) / 100, 0.20, 0.90) end
 		end
 		S.is_mach = not S.is_mach
 		if A.spd == "SPD HOLD" or A.spd == "MACH HOLD" then A.spd = S.is_mach and "MACH HOLD" or "SPD HOLD" end
-	elseif n == 22 then S.thr = not S.thr                    -- THR/PITCH
-	elseif n == 11 or n == 12 or n == 13 then                -- EPR / SPD HOLD / SPD NAV: the speed mode
+	elseif n == 22 then S.thr = not S.thr
+	elseif n == 11 or n == 12 or n == 13 then
 		A.spd_sel = (n == 11) and "EPR" or ((n == 13) and "SPD NAV" or "HOLD")
 		A.spd = base_spd()
 		if n == 12 and not S.thr and guide and F.air and math.abs(S.alt - F.alt) > 250 then
 			default_modes()
 			A.vert = "SPD"; A.spd_vs = F.vs; A.vert_arm = "ALT SEL"
 		end
-	elseif n == 3 then                                       -- APPR
+	elseif n == 3 then
 		B.APPR = 1 - B.APPR
 		if B.APPR == 1 and guide then
 			default_modes()
@@ -238,12 +232,12 @@ local function press(n)
 		end
 	elseif guide then
 		default_modes()
-		if n == 14 then                                      -- HDG HOLD
+		if n == 14 then
 			if A.lat == "HDG HOLD" then A.lat = "ROLL"; A.bank_hold = 0 else A.lat = "HDG HOLD" end
 			if A.lat_arm == "LNAV" then A.lat_arm = "" end
-		elseif n == 15 then                                  -- LNAV: what NAV SELECT picks
+		elseif n == 15 then
 			local src = nav_source()
-			if src and (A.lat == src or A.lat_arm == src) then   -- again: off
+			if src and (A.lat == src or A.lat_arm == src) then
 				if A.lat == src then A.lat = "ROLL"; A.bank_hold = 0 end
 				A.lat_arm = ""
 			elseif src == "LNAV" then
@@ -255,7 +249,7 @@ local function press(n)
 				elseif navc_ok(src) and math.abs(navc(src, "XTK")) < 2 then A.lat = src; A.lat_arm = ""
 				else A.lat_arm = src end
 			end
-		elseif n == 16 then                                  -- ALT HOLD
+		elseif n == 16 then
 			if math.abs(S.alt - F.alt) > 250 then
 				local up = S.alt > F.alt
 				if S.vs == 0 or (S.vs > 0) ~= up then S.vs = up and 1500 or -1500 end
@@ -263,22 +257,21 @@ local function press(n)
 			else
 				A.vert = "ALT HOLD"; A.alt_tgt = F.alt; A.vert_arm = (A.vert_arm == "GS") and "GS" or ""
 			end
-		elseif n == 19 then                                  -- SPLIT AXIS: VERT SPD
+		elseif n == 19 then
 			A.vert = "VERT SPD"; A.split = true
 			if A.vert_arm ~= "GS" then A.vert_arm = "" end
-		elseif n == 17 then                                  -- VNAV
+		elseif n == 17 then
 			if vnav_ok() then A.vert = "VNAV"; if A.vert_arm ~= "GS" then A.vert_arm = "" end end
 		end
 	end
 end
 
--- knobs
 local t_now, t_last = 0, {}
 local t_run, knob_pos = {}, {}
 local t_dir = {}
 local function steps(n, value)
 	local dir = (value > 0) and 1 or -1
-	if t_last[n] == t_now then return 0 end              -- the rest of this update's burst
+	if t_last[n] == t_now then return 0 end
 	local fast = t_last[n] and (t_now - t_last[n]) < 0.15 and t_dir[n] == dir
 	t_last[n], t_dir[n] = t_now, dir
 	t_run[n] = fast and (t_run[n] or 0) + 1 or 0
@@ -301,7 +294,7 @@ local function publish_panel()
 	out("AFCS_NAV_L", S.nav_l)
 	out("AFCS_NAV_R", S.nav_r)
 	out("AFCS_NAV_L_ARG", (S.nav_l - 1) / (NAV_POS - 1))
-	out("AFCS_NAV_L_POS", S.nav_l - 1); out("AFCS_NAV_R_POS", S.nav_r - 1)   -- 0 TAC .. 5 VOR/ILS 2 (Paper)
+	out("AFCS_NAV_L_POS", S.nav_l - 1); out("AFCS_NAV_R_POS", S.nav_r - 1)
 	out("AFCS_NAV_R_ARG", (S.nav_r - 1) / (NAV_POS - 1))
 	out("AFCS_AP_SW", S.ap)
 	out("AFCS_ATS_SW", S.ats)
@@ -314,7 +307,7 @@ local function ap_engage()
 		A.ap = true; A.ap_warn = false
 		default_modes()
 	else
-		drop_switch = true                                   -- not allowed: the switch springs back
+		drop_switch = true
 	end
 end
 
@@ -328,35 +321,34 @@ function SetCommand(command, value)
 	elseif n == 23 or n == 24 then
 		local i = math.floor(clamp(value, 0, 1) * (NAV_POS - 1) + 0.5) + 1
 		if n == 23 then S.nav_l = i else S.nav_r = i end
-	elseif n == 29 then                                     -- AP switch
-		if value > 0 then A.eng_n = (A.eng_n or 0) + 1; out("AFCS_ENG_PRESS", A.eng_n) end   -- (FCC hydraulic preflight BIT: Systems/fcs_actr.lua)
+	elseif n == 29 then
+		if value > 0 then A.eng_n = (A.eng_n or 0) + 1; out("AFCS_ENG_PRESS", A.eng_n) end
 		if value > 0 then S.ap = 1; ap_engage()
 		else S.ap = 0; if not dropping then ap_off(true) end; drop_switch = false end
-	elseif n == 37 then                                     -- ATS switch
+	elseif n == 37 then
 		if value > 0 then
 			A.eng_n = (A.eng_n or 0) + 1; out("AFCS_ENG_PRESS", A.eng_n)
 			S.ats = 1
 			if F.air then
 				A.ats = true; A.ats_warn = false
 				if A.spd == "" then A.spd = base_spd() end
-			else drop_ats = true end                          -- only in the air: springs back
+			else drop_ats = true end
 		else
 			S.ats = 0; drop_ats = false
 			if not dropping then ats_off(true) end
 		end
-	elseif n == 38 then                                     -- TOGA (throttle button)
+	elseif n == 38 then
 		if value > 0 then toga() end
-	elseif n == 33 then                                     -- AP disconnect (stick): again silences
+	elseif n == 33 then
 		if value > 0 and pnum("TCAS_RA_ON") > 0.5 then A.tcas = true end
-		-- (also starts the FCC electric preflight BIT with its PREFLT switchlight held: Systems/fcs_actr.lua)
 		if value > 0 then A.ap_disc_n = (A.ap_disc_n or 0) + 1; out("AP_DISC_PRESS", A.ap_disc_n) end
 		if A.ap then ap_off(true) else A.ap_warn = false end
-	elseif n == 34 then                                     -- ATS disconnect (throttle)
+	elseif n == 34 then
 		A.ats_disc_n = (A.ats_disc_n or 0) + 1; out("ATS_DISC_PRESS", A.ats_disc_n)
 		if A.ats then ats_off(true) else A.ats_warn = false end
-	elseif n == 35 then                                     -- ATS on / off (key)
+	elseif n == 35 then
 		ats_switch_to = (S.ats == 1) and 0 or 1
-	elseif n == 36 then                                     -- AP on / off (key): moves the switch
+	elseif n == 36 then
 		switch_to = (S.ap == 1) and 0 or 1
 	else
 		if value == 0 then return end
@@ -374,12 +366,9 @@ function SetCommand(command, value)
 	publish_panel()
 end
 
--- the modes, each update
 local function lateral()
-	-- arms
 	if A.lat_arm == "LNAV" and lnav_ok() then A.lat = "LNAV"; A.lat_arm = "" end
 	if A.lat_arm == "LOC" and ils_ok() and math.abs(pnum("ILS_LOC_DEV")) < 2.5 then A.lat = "LOC"; A.lat_arm = "" end
-	-- VOR / TACAN course: captured within 2 NM of it
 	if CRS_SLOT[A.lat_arm] and navc_ok(A.lat_arm) and math.abs(navc(A.lat_arm, "XTK")) < 2 then
 		A.lat = A.lat_arm; A.lat_arm = ""
 	end
@@ -396,13 +385,13 @@ local function lateral()
 		local xtk = pnum("ILS_XTK")
 		local want = pnum("ILS_CRS") - clamp(xtk * 60, -30, 30)
 		b = clamp(1.6 * wrap180(want - F.trk), -BANK_LIM, BANK_LIM)
-	elseif aa then                                               -- A/A TACAN: at its bearing
+	elseif aa then
 		b = clamp(1.6 * wrap180(aa - F.trk), -BANK_LIM, BANK_LIM)
 	elseif CRS_SLOT[A.lat] then
 		local xtk = navc(A.lat, "XTK")
 		local want = navc(A.lat, "CRS") - clamp(xtk * 30, -45, 45)
 		b = clamp(1.6 * wrap180(want - F.trk), -BANK_LIM, BANK_LIM)
-	elseif A.lat == "TOGA" then                                   -- the track it had, gently
+	elseif A.lat == "TOGA" then
 		b = clamp(1.2 * wrap180((A.toga_trk or F.trk) - F.trk), -15, 15)
 	end
 	A.bank_cmd = b
@@ -414,7 +403,6 @@ local function capture_alt(vs_now)
 end
 
 local function vertical()
-	-- GS capture (armed by APPR, once on the localizer)
 	if A.vert_arm == "GS" and A.lat == "LOC" and pnum("ILS_GS_OK") > 0.5 and math.abs(pnum("ILS_GS_DEV")) < 0.2 then
 		A.vert = "GS"; A.vert_arm = ""
 	end
@@ -438,7 +426,6 @@ local function vertical()
 		local path = -math.tan(pnum("ILS_GS_ANGLE") / R2D) * math.max(F.gs, 80) * 101.27
 		v = path - clamp(4 * pnum("ILS_GS_HERR"), -800, 800)
 	elseif A.vert == "TOGA" then
-		-- go-around: climb, speed on pitch at the TOGA speed
 		local tgt = protect(A.toga_spd or F.ias)
 		A.spd_vs = clamp(A.spd_vs + (30 * (F.ias - tgt) + 300 * F.acc) * DT, 500, 3000)
 		v = A.spd_vs
@@ -454,7 +441,7 @@ local function vertical()
 		local vmin, vmax = spd_limits()
 		if v < 0 and F.ias > vmax - 8 then
 			v = v * clamp((vmax - 2 - F.ias) / 6, 0, 1); A.prot = true
-			if F.ias > vmax then v = math.max(v, 100 * (F.ias - vmax)) end   -- over: climb off it
+			if F.ias > vmax then v = math.max(v, 100 * (F.ias - vmax)) end
 		end
 		if vmin > 60 and v > 0 and F.ias < vmin + 10 then
 			v = v * clamp((F.ias - vmin - 3) / 7, 0, 1); A.prot = true
@@ -474,7 +461,6 @@ end
 
 local function thrust()
 	if not A.ats then return -1, 0 end
-	-- speed on pitch: full rating to climb, idle to descend
 	if A.vert == "SPD" and (A.ap or pnum("FD_ON") > 0.5) then
 		A.spd = (S.alt > F.alt) and "THR CLB" or "THR IDLE"
 		return (A.spd == "THR CLB") and 1.0 or 0.0, speed_target()
@@ -494,11 +480,10 @@ local function alt_alert()
 		return
 	end
 	local d = math.abs(F.alt - S.alt)
-	-- the inner zone grows with the rate of closing on it
 	local closing = (S.alt - F.alt) * F.vs > 0
 	local inner = 250 + (closing and math.abs(F.vs) * 0.05 or 0)
 	if AL.state == nil then AL.state = (d <= 250) and "in" or ((d <= 1000) and "mid" or "out") end
-	if AL.state == "out" then                        -- the tone crossing 1,000 ft inbound only
+	if AL.state == "out" then
 		if d <= 1000 and (AL.prev_d or 0) > 1000 then AL.state = "mid"; AL.tone = AL.tone + 1
 		elseif d <= inner then AL.state = "in" end
 	elseif AL.state == "mid" then
@@ -549,33 +534,33 @@ end
 function update()
 	t_now = t_now + DT
 	read_flight(true)
-	if drop_switch then                                     -- the AP switch back to OFF
+	if drop_switch then
 		drop_switch = false
 		dropping = true
 		S.ap = 0
 		pcall(function() dev:performClickableAction(device_commands.Button_29, 0, false) end)
 		dropping = false
 	end
-	if drop_ats then                                        -- the ATS switch back to OFF
+	if drop_ats then
 		drop_ats = false
 		dropping = true
 		S.ats = 0
 		pcall(function() dev:performClickableAction(device_commands.Button_37, 0, false) end)
 		dropping = false
 	end
-	if ats_switch_to then                                   -- ATS key: the switch moves (and acts)
+	if ats_switch_to then
 		local v = ats_switch_to
 		ats_switch_to = nil
 		pcall(function() dev:performClickableAction(device_commands.Button_37, v, false) end)
 	end
-	if switch_to then                                       -- AP key: the switch moves (and acts)
+	if switch_to then
 		local v = switch_to
 		switch_to = nil
 		pcall(function() dev:performClickableAction(device_commands.Button_29, v, false) end)
 	end
 	if not started then
 		started = true
-		S.hdg = wrap360(F.hdg)                              -- the heading bug on the heading
+		S.hdg = wrap360(F.hdg)
 		for _i, c in ipairs({device_commands.Button_23, device_commands.Button_24}) do
 			pcall(function() dev:performClickableAction(c, (4 - 1) / (NAV_POS - 1), false) end)
 		end
@@ -587,7 +572,7 @@ function update()
 			pcall(function() GetDevice(devices.MCD_1):performClickableAction(device_commands.Button_96, 1, false) end)
 		end
 	end
-	if A.toga_gnd and F.air then toga_air() end            -- takeoff TOGA: from liftoff
+	if A.toga_gnd and F.air then toga_air() end
 	if A.toga_pending and t_now - (A.toga_t or t_now) > 2 then A.toga_pending = false; A.toga_gnd = false end
 	if A.toga_pending and not A.toga_t then A.toga_t = t_now end
 	if not A.toga_pending then A.toga_t = nil end
@@ -608,7 +593,6 @@ function update()
 
 	if A.ap and (pnum("AP_OVR") > 0.5 or F.wow) then ap_off(true) end
 	if A.ats and (pnum("ATS_OVR") > 0.5 or F.wow) then ats_off(true) end
-	-- GS: the AP lets go at 50 ft (the pilot lands)
 	if A.ap and A.vert == "GS" and F.ra > 1 and F.ra < 50 then ap_off(true) end
 
 	local guide = (A.ap or fd_on) and F.air
@@ -637,7 +621,6 @@ function update()
 	out("ALT_ALERT_TONE", AL.tone)
 	out("ALT_ALERT_DEV", (AL.state == "dev") and 1 or 0)
 
-	-- to the flight model
 	out("AP_ENG", A.ap and 1 or 0)
 	out("AP_BANK_CMD", A.bank_cmd)
 	out("AP_VS_CMD", A.vs_cmd)
@@ -645,7 +628,6 @@ function update()
 	out("ATS_ENG", A.ats and 1 or 0)
 	out("ATS_IAS_CMD", ias_tgt)
 	out("ATS_LEVER_CMD", lever)
-	-- to the displays
 	out("AFCS_FD_LAT", (fd_on and A.lat ~= "") and 1 or 0)
 	out("AFCS_FD_VERT", ((fd_on and A.vert ~= "") or A.tcas) and 1 or 0)
 	out("TCAS_GUIDE", A.tcas and 1 or 0)
@@ -660,7 +642,7 @@ function update()
 	out("AFCS_TOGA", ((guide and (A.lat == "TOGA" or A.vert == "TOGA")) or A.toga_gnd) and 1 or 0)
 	out("AFCS_SPD_PROT", A.prot and 1 or 0)
 	if A.vert ~= "VERT SPD" then A.split = false end
-	out("AFCS_SPLIT", (guide and A.split) and 1 or 0)            -- SPLIT AXIS annunciator (arg 995)
+	out("AFCS_SPLIT", (guide and A.split) and 1 or 0)
 	out("AFCS_FMA_T", A.ats and 1 or 0)
 	out("AFCS_AP_BOX", A.ap and 1 or 0)
 	out("AFCS_ATS_BOX", A.ats and 1 or 0)

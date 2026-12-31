@@ -5,9 +5,9 @@ local A  = GetAspect()
 local sc = GetScale()
 
 local DIGITS_X = 0.80
-local ROW_Y    = -0.06            -- vertical centre (FOV units)
-local CAPS     = 0.42             -- character height (FOV units)
-local WIN      = {x1 = -0.96, x2 = 0.96, y1 = -0.61, y2 = 0.49}   -- the window (dimming layers)
+local ROW_Y    = -0.06
+local CAPS     = 0.42
+local WIN      = {x1 = -0.96, x2 = 0.96, y1 = -0.61, y2 = 0.49}
 local SEG      = {CAPS / 0.625 * sc, CAPS / 0.625 * 0.5 * sc, 0.06 * CAPS * sc, 0}
 local FONT     = "afcs_lcd"
 

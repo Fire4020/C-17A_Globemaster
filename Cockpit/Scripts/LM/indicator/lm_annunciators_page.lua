@@ -1,4 +1,3 @@
--- LM FWD CONTR annunciator window, as TO 1C-17A-1 Fig 1-17 (and Fig 1-152 for the hydraulic box)
 local PREFIX, ROOT, DARK = "lm_ann", "lm_ann_root", "lm_ann_dark"
 local POWER_PARAM, DIM_PARAM = "LM_W_POWER", "LM_W_DIM_STEP"
 local FIG_CX, FIG_CY, FIG_HALF = 615, 347, 585
@@ -24,7 +23,7 @@ local n_el = 0
 local function uname(s) n_el = n_el + 1; return PREFIX .. "_" .. s .. "_" .. n_el end
 local function size(cap_px, pitch_px)
 	local h, p = S(cap_px) / 0.70, S(pitch_px)
-	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}   -- {cell h, cell w, gap, line gap}
+	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}
 end
 
 local function text(str, px, py, sz, font, gate, align, parent)
@@ -61,7 +60,6 @@ local function number(param, fmt, px, py, sz, font, align, parent)
 	Add(t)
 end
 
--- a polygon , filled
 local function poly(pts, mat, gate, parent, additive)
 	local b = CreateElement "ceMeshPoly"
 	b.name           = uname("p")
@@ -81,7 +79,6 @@ local function poly(pts, mat, gate, parent, additive)
 	Add(b)
 end
 local function rect(x1, y1, x2, y2, mat, gate, parent) poly({{x1, y1}, {x1, y2}, {x2, y2}, {x2, y1}}, mat, gate, parent) end
--- a line , LINE_PX wide, horizontal or vertical
 local function line(x1, y1, x2, y2, mat, parent)
 	local w = LINE_PX / 2
 	if y1 == y2 then rect(x1 - w, y1 - w, x2 + w, y1 + w, mat, nil, parent)
@@ -118,7 +115,7 @@ local function ann_text(str, px, py, sz, param, align)
 	text(str, px, py, sz, "lm_anvis", lit(param), align)
 end
 
-local T = size(38, 19.6)   -- legend / heading letters
+local T = size(38, 19.6)
 
 local function box(x1, y1, x2, y2, head, hx, gap)
 	print_line(x1, y1, x1, y2); print_line(x2, y1, x2, y2); print_line(x1, y2, x2, y2)
@@ -126,7 +123,6 @@ local function box(x1, y1, x2, y2, head, hx, gap)
 	print_text(head, hx, y1, T)
 end
 
--- HYDRAULIC: "2  HYDRAULIC  3" in the top line
 print_line(97, 75, 97, 320); print_line(548, 75, 548, 320); print_line(97, 320, 548, 320)
 print_line(97, 75, 140, 75); print_line(500, 75, 548, 75)
 print_text("2", 160, 75, T); print_text("HYDRAULIC", 325, 75, T); print_text("3", 482, 75, T)
@@ -136,7 +132,6 @@ for _, l in ipairs({{"AUX", 130, "AUX"}, {"PRESS", 183, "PRESS"}, {"HOT", 235, "
 end
 ann_text("XFER", 330, 130, T, "LM_W_HYD_XFER")
 
--- CARGO DOOR/RAMP
 box(680, 75, 1103, 320, "CARGO DOOR/RAMP", 912, 195)
 ann_text("DOOR SYS ARMED", 905, 130, T, "LM_W_DOOR_SYS_ARMED")
 ann_text("DOOR NOT LKD", 727, 183, T, "LM_W_DOOR_NOT_LKD", "LeftCenter")
@@ -144,19 +139,16 @@ ann_text("UP/LKD", 1090, 183, T, "LM_W_DOOR_UP_LKD", "RightCenter")
 ann_text("RAMP NOT LOCKED", 905, 235, T, "LM_W_RAMP_NOT_LOCKED")
 ann_text("RAMP AIRDROP POS", 905, 288, T, "LM_W_RAMP_AIRDROP_POS")
 
--- ELECTRICAL
 box(95, 385, 405, 588, "ELECTRICAL", 252, 125)
 ann_text("AVAIL", 250, 437, T, "LM_W_ELEC_AVAIL")
 ann_text("ON", 250, 485, T, "LM_W_ELEC_ON")
 ann_text("AFT PNL ON", 250, 527, T, "LM_W_ELEC_AFT_PNL_ON")
 
--- TROOP DOOR
 box(428, 385, 775, 588, "TROOP DOOR", 600, 140)
 ann_text("NOT LOCKED", 605, 432, T, "LM_W_TROOP_NOT_LOCKED")
 ann_text("DFTR NOT STOWED", 605, 478, T, "LM_W_TROOP_DFTR_NOT_STOWED")
 ann_text("JUMP POS", 605, 525, T, "LM_W_TROOP_JUMP_POS")
 
--- ARMING
 box(795, 385, 1135, 612, "ARMING", 965, 115)
 ann_text("L CHUTE ARMED", 968, 437, T, "LM_W_ARM_L_CHUTE")
 ann_text("R CHUTE ARMED", 968, 487, T, "LM_W_ARM_R_CHUTE")

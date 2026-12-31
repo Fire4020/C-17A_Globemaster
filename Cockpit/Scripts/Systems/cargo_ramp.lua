@@ -1,4 +1,3 @@
--- C-17A cargo ramp and door (device CARGO_RAMP)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local DT = 0.02
@@ -6,7 +5,7 @@ make_default_activity(DT)
 local dev = GetSelf()
 
 local T_UPPER, T_LOWER = 8.0, 20.0
-local UPPER_LEAD = 0.50   -- lower ramp starts when the door is this far open
+local UPPER_LEAD = 0.50
 local LOWER_LEVEL = 0.475
 
 local ARG_UPPER, ARG_LOWER, ARG_TOES = 24, 86, 27
@@ -14,7 +13,7 @@ local ARG_DOOR = 38
 local ARG_TOES_SHOW = 28
 local LOWER_TAIL = 0.20
 
-local CMD_CANOPY = 71   -- iCommandPlaneFonar
+local CMD_CANOPY = 71
 local CMD_TOGGLE = device_commands.Button_1
 local CMD_OPEN   = device_commands.Button_2
 local CMD_CLOSE  = device_commands.Button_3
@@ -24,11 +23,11 @@ dev:listen_command(CMD_CANOPY)
 local p_upper, p_lower, p_toes = get_param_handle("RAMP_UPPER"), get_param_handle("RAMP_LOWER"), get_param_handle("RAMP_TOES")
 local p_state = get_param_handle("RAMP_STATE")
 local p_target = get_param_handle("RAMP_TARGET")
-local p_wow   = get_param_handle("WOW")   -- from the EFM: 1 = weight on wheels
+local p_wow   = get_param_handle("WOW")
 
-local up, lo = 0.0, 0.0   -- door / ramp position, 0 closed .. 1 open
-local up_tgt, lo_tgt = 0.0, 0.0   -- where each is heading
-local seq = false   -- moving in sequence (the one waits for the other)
+local up, lo = 0.0, 0.0
+local up_tgt, lo_tgt = 0.0, 0.0
+local seq = false
 local fall = false
 local FALL_S = 2.0
 local door0 = false
@@ -36,21 +35,21 @@ local p_lm_req, p_lm_n = get_param_handle("LM_RAMP_REQ"), get_param_handle("LM_R
 local p_door0, p_want = get_param_handle("RAMP_DOOR0"), get_param_handle("RAMP_WANT")
 local lm_n = p_lm_n:get()
 
-local function open_lo()   -- full open on the ground, level in the air
+local function open_lo()
 	return (p_wow:get() > 0.5) and 1.0 or LOWER_LEVEL
 end
 local function want_open() return lo_tgt > 0.001 end
 
 local toes_installed = true
 
-local function read_bool_option(id)   -- mission editor property; nil when not set
+local function read_bool_option(id)
 	local ok, v = pcall(get_aircraft_property, id)
 	if (not ok or v == nil) and get_aircraft_property_or_nil then ok, v = pcall(get_aircraft_property_or_nil, id) end
 	if ok and v ~= nil then return not (v == false or v == 0 or v == "false") end
 	return nil
 end
 
-local function read_toes_option()   -- mission editor property RAMP_TOES (default on)
+local function read_toes_option()
 	local v = read_bool_option("RAMP_TOES")
 	if v ~= nil then toes_installed = v end
 end
@@ -89,7 +88,7 @@ function post_initialize()
 	up, lo, up_tgt, lo_tgt = 0.0, 0.0, 0.0, 0.0
 	read_toes_option()
 	if read_bool_option("RAMP_DOWN_START") and ground_start() then
-		up, lo, up_tgt, lo_tgt = 1.0, 1.0, 1.0, 1.0   -- door open, ramp down, toes on
+		up, lo, up_tgt, lo_tgt = 1.0, 1.0, 1.0, 1.0
 	end
 	door0 = want_open()
 	apply()
@@ -139,7 +138,6 @@ function update()
 	if airborne and lo_tgt > LOWER_LEVEL then lo_tgt = LOWER_LEVEL end
 	local up0, lo0 = up, lo
 	local hyd = hyd_ok()
-	-- the ramp
 	if hyd and lo ~= lo_tgt and not (seq and lo_tgt > lo and up < UPPER_LEAD) then
 		lo = step(lo, lo_tgt, DT / T_LOWER)
 	end

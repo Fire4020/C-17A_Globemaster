@@ -1,4 +1,3 @@
--- C-17A loadmaster, walking (Systems/walk.lua): the mouse
 local cscripts = folder .. "../../../Cockpit/Scripts/"
 dofile(cscripts .. "devices.lua")
 dofile(cscripts .. "command_defs.lua")

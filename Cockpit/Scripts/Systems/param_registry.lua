@@ -1,4 +1,3 @@
--- Every cockpit parameter the display pages use, created up front
 local INDICATOR_INITS = {
 	"MFD/indicator/init_mfd1.lua", "MFD/indicator/init_mfd2.lua", "MFD/indicator/init_mfd3.lua", "MFD/indicator/init_mfd4.lua",
 	"CNC/indicator/init_cnc_left.lua", "CNC/indicator/init_cnc_right.lua",
@@ -343,7 +342,7 @@ local function collect()
 		}
 		for k, v in pairs(stubs) do env[k] = v end
 		env.dofile = function(path)
-			if CP ~= "" and path:sub(1, #CP) == CP then return end   -- DCS's common scripts: stubbed above
+			if CP ~= "" and path:sub(1, #CP) == CP then return end
 			local f, err = loadfile(path)
 			if not f then error(err) end
 			setfenv(f, env)

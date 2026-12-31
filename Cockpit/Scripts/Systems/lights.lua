@@ -1,4 +1,3 @@
--- Cockpit lighting: the pilot's overhead light controls (device LIGHTS)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -60,7 +59,7 @@ local EXT_ARGS = {ldg_wing_l = 1010, ldg_wing_r = 1011, ldg_nose_l = 1012, ldg_n
 local BEACON_T, BEACON_ON = 20, 5
 local STROBE_T, FLASH = 24, 2
 local tick = 0
-local FLOOD_SPILL = 0.5      -- ESTIMATE
+local FLOOD_SPILL = 0.5
 local NOSE_TAXI = 0.4
 local ext_drawn = {}
 local function ext(name, v)
@@ -122,7 +121,6 @@ crew.channel(7,
 
 function post_initialize()
 	s.pnl, s.flow, s.digit, s.flood, s.mode, s.altn, s.dome = LIGHT_START, FLOW_START, DIGIT_START, LIGHT_START, 0, false, 0
-	-- put the model's knobs where the lights are
 	s.pnl_l, s.flood_l, s.pnl_r, s.flood_r = LIGHT_START, 0, LIGHT_START, 0
 	s.g_pnl, s.g_digit, s.g_flood = LIGHT_START, DIGIT_START, 0
 	for k, c in pairs({pnl = CMD.PNL, flow = CMD.FLOW, digit = CMD.DIGIT, flood = CMD.FLOOD, dome = CMD.DOME,
@@ -137,7 +135,6 @@ function post_initialize()
 	s.wing_l, s.wing_r, s.nose_l, s.nose_r = false, false, -1, -1
 	dev:performClickableAction(CMD.WING_L, 0, false); dev:performClickableAction(CMD.WING_R, 0, false)
 	dev:performClickableAction(CMD.NOSE_L, -1, false); dev:performClickableAction(CMD.NOSE_R, -1, false)
-	-- exterior lights: all OFF at start
 	for k, c in pairs(EXT_KNOBS) do s[k] = 0; dev:performClickableAction(CMD[c], 0, false) end
 	s.acol = 0; dev:performClickableAction(CMD.ACOL, 0, false)
 	s.ped_pnl, s.ped_digit = LIGHT_START, DIGIT_START
@@ -162,7 +159,6 @@ function update()
 	o.digit_step:set(step)
 	o.nvg:set(s.mode)
 
-	-- overhead floods
 	local ac1, bl, br = p_ac1:get() > 0.5, p_batt:get() > 0.5, p_dc4:get() > 0.5
 	local fl, fr, fg = 0, 0, 0
 	if tstorm then
@@ -216,7 +212,6 @@ function update()
 	ext("cockpit_white", q(math.max(dome, FLOOD_SPILL * floods, ((s.epc and ac1 and s.mode ~= -1) and 0.3 or 0))))
 	ext("cockpit_nvg", q(fg))
 
-	-- exterior lights panel
 	tick = (tick + 1) % 120
 	local ac4n = p_ac4:get() > 0.5
 	local function on(t, start, len) return (t >= start and t < start + len) and 1 or 0 end
@@ -236,7 +231,6 @@ function update()
 	ext("leadin",       ar and q(s.leadin) or 0)
 	ext("ar_flood",     ar and q(s.ar_flood) or 0)
 
-	-- instrument and pedestal light panel
 	o.ped_pnl:set(ac1 and s.ped_pnl or 0)
 	local pd, pstep = 0, 5
 	if emer and s.ped_digit > 0.02 then

@@ -1,4 +1,3 @@
--- Hydraulic panel readouts (TEMP degC, QTY GAL, PRESS PSI for systems 1-4), placed by
 dofile(LockOn_Options.common_script_path .. "devices_defs.lua")
 
 indicator_type = indicator_types.COMMON

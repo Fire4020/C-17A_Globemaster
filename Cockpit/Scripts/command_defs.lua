@@ -1,4 +1,3 @@
--- Commands that clickables send to devices (device_commands.Button_N)
 local count = 3000
 local function counter()
 	count = count + 1
@@ -12,21 +11,21 @@ end
 
 global_commands = {
 	CHOCKS_PLACE  = 10301,
-	CHOCKS_REMOVE = 10302,   -- Ground Crew > Wheel chocks > Remove
+	CHOCKS_REMOVE = 10302,
 	COVERS_PLACE  = 10303,
-	COVERS_REMOVE = 10304,   -- Ground Crew > Engine covers > Remove
+	COVERS_REMOVE = 10304,
 	EXTPWR_CONNECT    = 10305,
 	EXTPWR_DISCONNECT = 10306,
 	GNDAIR_CONNECT    = 10307,
 	GNDAIR_DISCONNECT = 10308,
-	GNDAIR_APPLY      = 10309,   -- Ground Crew > Ground Air Supply > Apply
+	GNDAIR_APPLY      = 10309,
 	PAPER_TOGGLE  = 10311,
 	PAPER_NEXT    = 10312,
 	PAPER_PREV    = 10313,
 	PAPER_SELECT  = 10314,
 	PAPER_BACK    = 10315,
-	PAPER_HEAD    = 10316,   -- head (look) selection on / off
-	PAPER_RELEASE = 10317,   -- the open key released: choose and close
+	PAPER_HEAD    = 10316,
+	PAPER_RELEASE = 10317,
 	PAPER_RELOAD  = 10318,
 	PAPER_HEAD_YAW   = 10331,
 	PAPER_HEAD_PITCH = 10332,

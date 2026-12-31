@@ -1,4 +1,3 @@
--- Air-to-air TACAN receiver (the CNC's TACAN in A/REC / AT/R): range and bearing to a tanker
 local DT = 0.1
 make_default_activity(DT)
 
@@ -24,7 +23,6 @@ local function sensor(fn)
 	return nil
 end
 
--- the flight model's file
 local DIR
 do
 	local ok, w = pcall(function() return lfs and lfs.writedir() end)
@@ -68,7 +66,6 @@ local function read_file()
 	data.bcn = bcn
 end
 
--- the mission's beacons
 local function clean(v) return (tostring(v or ""):gsub("[\t\r\n]", " ")) end
 local function mission_beacons()
 	if type(load_mission_file) ~= "function" then return nil, "no load_mission_file here" end
@@ -123,7 +120,6 @@ local function publish_beacons()
 	out("C17_TACAN_N", list and #list or -1)
 end
 
--- outputs
 local function clear(aa_on)
 	out("TAC_AA_ON", aa_on and 1 or 0)
 	out("TAC_AA_LOCK", 0)
@@ -134,7 +130,7 @@ local function clear(aa_on)
 	end
 end
 
-local function magvar()                       -- magnetic - true (deg)
+local function magvar()
 	local t, m = sensor("getHeading"), sensor("getMagneticHeading")
 	if not t or not m then return 0 end
 	t = 2 * math.pi - t
@@ -148,7 +144,7 @@ local function nd_place(n, rel, rng_nm)
 	local ry = (pnum("MFCP_" .. n .. "_NDREF") - 1) * 0.44
 	local function inside(x, y) return math.abs(x) < 0.92 and ry + y > -0.84 and ry + y < 0.84 end
 	local f = 1
-	while not inside(nx * f, ny * f) and f > 0.02 do f = f * 0.95 end   -- beyond: on the edge, at its bearing
+	while not inside(nx * f, ny * f) and f > 0.02 do f = f * 0.95 end
 	return nx * f, ny * f
 end
 
@@ -185,9 +181,9 @@ function update()
 	if not best then clear(true); return end
 
 	out("TAC_AA_LOCK", 1)
-	local dme_ok = mode >= 3.5                                  -- AT/R
+	local dme_ok = mode >= 3.5
 	local brg_ok = best.brg
-	local brg_true = math.atan2(best_dz, best_dx)              -- x north, z east
+	local brg_true = math.atan2(best_dz, best_dx)
 	local brg_mag = ((brg_true * R2D + magvar()) % 360 + 360) % 360
 	if brg_mag < 0.5 then brg_mag = 360 end
 	out("TAC_AA_DME_OK", dme_ok and 1 or 0); out("TAC_AA_DME", best_rng / NM)

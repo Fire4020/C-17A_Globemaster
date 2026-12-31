@@ -1,6 +1,3 @@
--- C-17A: the "Desert_winter" paint of the M1A2C_SEP_V3 for its cargo twin (Database/db_C17_Cargos.lua), so a packed tank keeps its
--- camouflage. DCS's own CoreMods/tech/HeavyMetalCore/Liveries/M1A2C_SEP_V3/Desert_winter/description.lua, unchanged under this line
--- (its textures are in that pack's texture archives, which DCS has mounted).
 livery = {
 	{"M2", 0, "M2_D", true},
 	{"M2", 1, "M2_N", true},

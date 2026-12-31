@@ -1,6 +1,6 @@
-MFD_ROUTE_ENABLED = true             -- false: no route at all
-MFD_ROUTE_LEGS    = true             -- false: waypoints only (if it misbehaves)
-MFD_ROUTE_WPTS    = true             -- false: legs only
+MFD_ROUTE_ENABLED = true
+MFD_ROUTE_LEGS    = true
+MFD_ROUTE_WPTS    = true
 local SC = MFD_SC
 local STEP, NSEG = 0.16, 23
 local LW = 0.007
@@ -45,7 +45,6 @@ function mfd_route(P, parent, clip, numfont, mod, opts)
 			for s = 0, NSEG - 1 do
 				leg_line(s * STEP, (s + 1) * STEP, mat, g, clip, p .. "LEN", (s + 1) * STEP - 0.0005)
 			end
-			-- from the end, pointing back along the leg: the last STEP
 			local at2 = mfd_group(0, 0, {parent_element = on, element_params = {p .. "EX", p .. "EY", p .. "ON"},
 				controllers = {{"move_left_right_using_parameter", 0, SC}, {"move_up_down_using_parameter", 1, SC},
 				               {"parameter_in_range", 2, 0.5, 1.5}}}).name
@@ -64,7 +63,6 @@ function mfd_route(P, parent, clip, numfont, mod, opts)
 			local g = mfd_group(0, 0, {parent_element = on, element_params = {p .. "X", p .. "Y", p .. "ON"},
 				controllers = {{"move_left_right_using_parameter", 0, SC}, {"move_up_down_using_parameter", 1, SC},
 				               {"parameter_in_range", 2, 0.5, 1.5}}}).name
-			-- 4-point star: two thin diamonds, one mesh
 			local s, t = 0.030, 0.008
 			mfd_mesh({{0, s}, {-t, 0}, {0, -s}, {t, 0}, {-s, 0}, {0, t}, {s, 0}, {0, -t}},
 			         {0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7}, mat, 0, 0, clip(g))

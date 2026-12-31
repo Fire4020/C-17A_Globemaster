@@ -1,4 +1,3 @@
--- The walking loadmaster's commands (Cockpit/Scripts/Systems/walk.lua): one list for the
 return function(E)
 local _, gc = E._, E.gc
 local function key(k, mods) return {{key = k, reformers = mods}} end

@@ -1,4 +1,3 @@
--- WACS (Warning And Caution System): two Warning and Caution Computers (WCC) driving the
 dofile(LockOn_Options.script_path .. "WACS/wacs_messages.lua")
 dofile(LockOn_Options.script_path .. "annunciators.lua")
 dofile(LockOn_Options.script_path .. "command_defs.lua")
@@ -37,25 +36,23 @@ local p_ack = {[1] = {}, [3] = {}}
 for _, w in ipairs({1, 3}) do
 	for r = 0, WACS_CAUTION_ROWS - 1 do p_ack[w][r] = P("WACS_ACK_" .. w .. "_" .. r) end
 end
--- annunciator lights: name -> {source, LT_ copy, panel}
 local LAMPS = {}
 for name, panel in pairs(ANNUNCIATORS) do LAMPS[#LAMPS + 1] = {P(name), P("LT_" .. name), panel} end
 local p_sweep = P("WACS_SWEEP")
-local SWEEP_STEP_S = 0.1                      -- s per bar position (36 positions: 3.6 s)
-local CUE_LIT_S    = 1.0                      -- then the cue display, lit for this long
+local SWEEP_STEP_S = 0.1
+local CUE_LIT_S    = 1.0
 local SWEEP_END    = 3 * WACS_SWEEP_STEPS
 local p_wtri = {}
 for r = WACS_WARN_FIRST, WACS_WARN_FIRST + WACS_WARN_ROWS - 1 do p_wtri[r] = P("WACS_WTRI_" .. r) end
 
--- state
-local st = {}                     -- [n] = {active, mask, raw_since, unacked}
+local st = {}
 local order = {L = {}, R = {}}
 local adv, warn, cues = {}, {}, {}
 local cue_acked = {}
 local mc_lit, mw_lit = false, false
 local silenced = false
 local test_held = false
-local test_t = 0                  -- s the test button has been held
+local test_t = 0
 local sweep_t = nil
 local was_running = false
 
@@ -258,7 +255,6 @@ local function refresh()
 	end
 	was_running = true
 
-	-- conditions (with their time delays)
 	for _, n in ipairs(LIVE) do
 		local m = WACS_MESSAGES[n]
 		local s = st[n]
@@ -287,12 +283,11 @@ local function refresh()
 		end
 	end
 
-	-- layout
 	for _, n in ipairs(LIVE) do p_pos[n]:set(-1) end
 	local function show(n, row) p_pos[n]:set(math.max(1, math.floor(st[n].mask + 0.5)) * 100 + row) end
 	for _, z in ipairs({"L", "R"}) do
 		local o, w = order[z], SCREEN[z]
-		local first = math.max(1, #o - WACS_CAUTION_ROWS + 1)     -- auto-scroll: newest stay on screen
+		local first = math.max(1, #o - WACS_CAUTION_ROWS + 1)
 		for r = 0, WACS_CAUTION_ROWS - 1 do
 			local n = o[first + r]
 			if n then show(n, r) end
@@ -340,16 +335,16 @@ for c in pairs(CMD_MW) do dev:listen_command(c) end
 function SetCommand(command, value)
 	if command == CMD_TEST then
 		local held = value > 0
-		if test_held and not held then reorder(); sweep_t = 0 end   -- released: compress + re-sort, LED sweep
+		if test_held and not held then reorder(); sweep_t = 0 end
 		if held then sweep_t = nil; test_t = 0 end
 		test_held = held
 		p_test:set(held and 1 or 0)
 	elseif CMD_MC[command] and value > 0 then
-		mc_lit = false                                   -- acknowledge every caution showing
+		mc_lit = false
 		for n = 1, #WACS_MESSAGES do st[n].unacked = false end
 	elseif CMD_MW[command] and value > 0 then
 		mw_lit = false
-	elseif command == CMD_CUE and value > 0 then         -- acknowledge the cue on display
+	elseif command == CMD_CUE and value > 0 then
 		for _, n in ipairs(cues) do
 			if not cue_acked[n] then cue_acked[n] = true; break end
 		end
@@ -357,7 +352,7 @@ function SetCommand(command, value)
 		for _, n in ipairs(cues) do if not cue_acked[n] then pending = true end end
 		for n = 1, #WACS_MESSAGES do if st[n].unacked then pending = true end end
 		if not pending then mc_lit = false end
-	elseif command == CMD_SILENCE and value > 0 then     -- AURAL SILENCE: stops the WACS FAIL aural
+	elseif command == CMD_SILENCE and value > 0 then
 		if p_fail:get() > 0.5 then silenced = true end
 		p_sil_n:set((tonumber(p_sil_n:get()) or 0) + 1)
 		local ske = GetDevice and devices and devices.SKE and GetDevice(devices.SKE)

@@ -18,7 +18,7 @@ local S = {
 	gpws_tac = 0, gpws_alt = 500, taws_mch = 300, flap_ovrd = 0, gpws_off = 0, warn_off = 0,
 	iff_c = 1, iff_s = 1, rz_calls = 1,
 }
-local tac_test, adf_test = 0, 0                 -- s left (not shared)
+local tac_test, adf_test = 0, 0
 M.S = S
 
 local function dev_cmd(devname, n, v)
@@ -54,10 +54,10 @@ function M.lsk(page, k, s)
 		local key = ({[1] = "iff", [2] = "tcas", [3] = "bcn", [4] = "troop", [5] = "auto", [7] = "mics"})[k]
 		if key then flip(key) end
 	elseif page == M.TACADF then
-		if k == 1 then S.tac_mode = (S.tac_mode + 1) % 5; cnc_tac()          -- R T/R AR AT/R OFF
-		elseif k == 2 then S.tac_ant = S.tac_ant % 3 + 1                    -- A U L
+		if k == 1 then S.tac_mode = (S.tac_mode + 1) % 5; cnc_tac()
+		elseif k == 2 then S.tac_ant = S.tac_ant % 3 + 1
 		elseif k == 3 then flip("tac_agc")
-		elseif k == 4 then S.adf_mode = (S.adf_mode + 1) % 3; cnc_adf()      -- ANT ADF OFF
+		elseif k == 4 then S.adf_mode = (S.adf_mode + 1) % 3; cnc_adf()
 		elseif k == 5 then flip("adf_tone")
 		elseif k == 8 then if S.tac_mode > 0 then tac_test = 8 end
 		elseif k == 10 then if S.adf_mode > 0 then adf_test = 8 end
@@ -88,14 +88,14 @@ function M.lsk(page, k, s)
 		elseif k == 5 then flip("gpws_off")
 		elseif k == 7 then flip("warn_off") end
 	elseif page == M.IFF then
-		if k == 1 then dev_cmd("CNC_LEFT", 203, (M.iff_stb and 0) or 1)    -- NORM <-> STBY
+		if k == 1 then dev_cmd("CNC_LEFT", 203, (M.iff_stb and 0) or 1)
 		elseif k == 2 then
 			if s == "" then return nil end
 			if not s:match("^[0-7][0-7][0-7][0-7]$") then return "bad" end
 			dev_cmd("CNC_LEFT", 204, tonumber(s)); return "ok"
 		elseif k == 3 then flip("iff_c")
 		elseif k == 4 then flip("iff_s")
-		elseif k == 5 then dev_cmd("CNC_LEFT", 205, 1) end                 -- EMERG toggle
+		elseif k == 5 then dev_cmd("CNC_LEFT", 205, 1) end
 	elseif page == M.COMM2 then
 		if k == 1 then return M.IFF elseif k == 2 then return M.CEMIT elseif k == 3 then return M.EMIT1 end
 		if k == 12 then return "back" end
@@ -109,7 +109,7 @@ function M.lsk(page, k, s)
 			if not ch or ch < 1 or ch > 126 then return "bad" end
 			dev_cmd("CNC_LEFT", 206, ch + ((xy == "Y") and 1000 or 0)); return "ok"
 		elseif k == 2 then
-			S.tac_mode = (S.tac_mode == 4) and 3 or 4; cnc_tac()           -- AT/R <-> AR
+			S.tac_mode = (S.tac_mode == 4) and 3 or 4; cnc_tac()
 		elseif k == 7 then flip("rz_calls") end
 	end
 	return nil
@@ -143,7 +143,6 @@ function M.publish(out)
 	local all = 1
 	for _i, k in ipairs({"ra1", "ra2", "dme1", "dme2", "wx", "tac", "aero", "ske"}) do if S[k] == 0 then all = 0 end end
 	out("EMCON_ACTIVE", all)
-	-- the TACAN / ADF page follows the CNC (both set them)
 	local cm = g("CNC_TAC_SEL")
 	S.tac_mode = math.floor(cm + 0.5)
 	local am = g("CNC_ADF_MODE")
@@ -160,7 +159,7 @@ function M.publish(out)
 	local rng = g("TAC_AA_DME")
 	local ok = g("TAC_AA_DME_OK") > 0.5
 	if ok and M.rng_prev then
-		local c = (M.rng_prev - rng) / 0.1 * 3600            -- NM per hour (update every 0.1 s)
+		local c = (M.rng_prev - rng) / 0.1 * 3600
 		M.clos = (M.clos or 0) + (c - (M.clos or 0)) * 0.05
 	else
 		M.clos = 0
@@ -186,8 +185,8 @@ function M.prog2(out, g)
 	if bd then vx, _vy, vz = sens("getSelfVelocity") end
 	vx, vz = vx or 0, vz or 0
 	local th = bd and sens("getHeading") or 0
-	th = (2 * math.pi - (th or 0)) % (2 * math.pi)          -- compass, true
-	local wn, we = vx - tas * math.cos(th), vz - tas * math.sin(th)   -- wind blowing toward (m/s)
+	th = (2 * math.pi - (th or 0)) % (2 * math.pi)
+	local wn, we = vx - tas * math.cos(th), vz - tas * math.sin(th)
 	local wkt = math.sqrt(wn * wn + we * we) * 1.943844
 	local wfrom = (math.deg(math.atan2(-we, -wn)) + 360) % 360
 	out("PG2_TAS", tas * 1.943844); out("PG2_GS", math.sqrt(vx * vx + vz * vz) * 1.943844)

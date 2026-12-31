@@ -1,4 +1,3 @@
--- Fuel tank quantity readouts (1-4 TANK), one display across all four windows
 dofile(LockOn_Options.common_script_path .. "devices_defs.lua")
 
 indicator_type = indicator_types.COMMON

@@ -1,4 +1,3 @@
--- OBIGGS - On Board Inert Gas Generating System, and the Fuel Inert panel (device OBIGGS)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -10,7 +9,7 @@ local C = device_commands
 local BOTTLE_MAX      = 3000
 local CHARGE_PSI_S    = BOTTLE_MAX / (3 * 3600)
 local DESC_PSI_PER_FT = 0.06
-local BURN_PSI_PER_KG = 0.01                       -- ESTIMATE
+local BURN_PSI_PER_KG = 0.01
 local INERT_MIN_PSI   = 100
 local REINERT_FT      = 20000
 local STEEP_FPM       = 9000
@@ -28,7 +27,6 @@ local o = {
 	neg_t = 0, last_alt = nil, last_fuel = nil,
 }
 
--- inputs
 local p_n2   = {P("ENG_N2_2"), P("ENG_N2_3")}
 local p_hyd  = {P("HYD_PRESS_2"), P("HYD_PRESS_3")}
 local p_ac   = {P("BUS_AC_2"), P("BUS_AC_3")}
@@ -39,7 +37,6 @@ local p_caps = {}
 for n = 1, 4 do p_caps[#p_caps + 1] = P("FUEL_TANK_" .. n .. "_CAP_KG") end
 p_caps[#p_caps + 1] = P("FUEL_ER_2_CAP_KG"); p_caps[#p_caps + 1] = P("FUEL_ER_3_CAP_KG")
 local p_apu_bleed = P("APU_BLEED_PSI")
--- outputs
 local l_off  = {P("OBIGGS_L_OFF"), P("OBIGGS_R_OFF")}
 local l_fail = {P("OBIGGS_L_FAIL"), P("OBIGGS_R_FAIL")}
 local p_gen  = {P("OBIGGS_L_GEN"), P("OBIGGS_R_GEN")}
@@ -78,7 +75,6 @@ function update()
 	for _, c in ipairs(p_caps) do cap = cap + c:get() end
 	local ullage = (cap > 1) and math.max(0, math.min(1, 1 - fuel / cap)) or 0.5
 
-	-- generation
 	for s = 1, 2 do
 		local air = p_n2[s]:get() >= ENG_N2_MIN or (ground and p_apu_bleed:get() > 5)
 		local gen = ctrl and not o.off[s] and air and p_hyd[s]:get() >= HYD_MIN_PSI
@@ -100,12 +96,11 @@ function update()
 
 	local negative = (not ground) and vs_fpm < -STEEP_FPM and not nea and not vents_open
 	o.neg_t = negative and (o.neg_t + DT) or 0
-	if negative and ctrl then o.vents_ctrl = true end                  -- the controller opens the vents
+	if negative and ctrl then o.vents_ctrl = true end
 	if o.vents_sw then o.vents_ctrl = false end
 	if ground and not negative then o.vents_ctrl = false end
 	local tank_press = o.neg_t >= TANK_PRESS_S
 
-	-- inert status
 	if d_alt < 0 and nea and not o.inert then
 		o.desc_ft = o.desc_ft + (-d_alt)
 		if o.desc_ft >= REINERT_FT then o.inert = true; o.desc_ft = 0 end
@@ -115,9 +110,8 @@ function update()
 		if o.inert then o.inert = false; o.desc_ft = 0 end
 		if ctrl then o.not_inert_msg = true end
 	end
-	if ground and both_ok and not vents_open then o.inert = true; o.not_inert_msg = false end   -- re-inerted on the ground
+	if ground and both_ok and not vents_open then o.inert = true; o.not_inert_msg = false end
 
-	-- lights / outputs
 	for s = 1, 2 do
 		l_off[s]:set((lamp and o.off[s]) and 1 or 0)
 		l_fail[s]:set(0)

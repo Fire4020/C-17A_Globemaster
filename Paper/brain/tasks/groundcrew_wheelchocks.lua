@@ -1,7 +1,6 @@
--- GROUND CREW, from the wheel's GROUND page (wheel.lua): wheel chocks, engine covers and the
-local function moving() return (get("GS") or 0) > 1 end                    -- kt
+local function moving() return (get("GS") or 0) > 1 end
 local function engines_turning()
-	for i = 1, 4 do if (get("N2_" .. i) or 0) > 5 then return true end end   -- % N2 (starting or running down too)
+	for i = 1, 4 do if (get("N2_" .. i) or 0) > 5 then return true end end
 	return false
 end
 local function on_the_ground_stopped()
@@ -12,7 +11,7 @@ end
 local function crew_job(name, j)
 	local function there() return on(j.state) == (j.want == 1) end
 	task(name, function()
-		if there() then return j.done end                       -- already so
+		if there() then return j.done end
 		local no = j.refuse and j.refuse()
 		if no then return no end
 		say(j.start)

@@ -1,5 +1,3 @@
--- Helpers that build clickable entries for clickabledata.lua
-
 anim_speed_default = 16
 
 function default_button(hint_, device_, command_, arg_, arg_val_, arg_lim_)
@@ -36,7 +34,6 @@ function default_2_position_tumb(hint_, device_, command_, arg_, animation_speed
 	}
 end
 
--- 3-position switch (-1 / 0 / 1).
 function default_3_position_tumb(hint_, device_, command_, arg_, animation_speed_)
 	animation_speed_ = animation_speed_ or anim_speed_default
 	return {
@@ -142,7 +139,7 @@ function latched_momentary_3pos(hint_, device_, tumb_cmd_, tumb_val_, btn_cmd_, 
 		arg_value           = {L.val, R.val},
 		arg_lim             = {L.lim, R.lim},
 		use_release_message = {L.rel, R.rel},
-		cycle               = true,          -- latched side toggles back to the middle
+		cycle               = true,
 		updatable           = true,
 		use_OBB             = true,
 		animated            = {true, true},

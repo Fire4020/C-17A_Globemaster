@@ -1,4 +1,3 @@
--- LM FWD CONTR LOGISTIC PALLET POS window, as TO 1C-17A-1 Fig 1-303 / Fig 1-312 item 5
 local PREFIX, ROOT, DARK = "lm_pal", "lm_pal_root", "lm_pal_dark"
 local POWER_PARAM, DIM_PARAM = "LM_W_POWER", "LM_W_DIM_STEP"
 local FIG_CX, FIG_CY, FIG_HALF = 286, 281, 254
@@ -24,7 +23,7 @@ local n_el = 0
 local function uname(s) n_el = n_el + 1; return PREFIX .. "_" .. s .. "_" .. n_el end
 local function size(cap_px, pitch_px)
 	local h, p = S(cap_px) / 0.70, S(pitch_px)
-	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}   -- {cell h, cell w, gap, line gap}
+	return {h * sc, p * 0.88 * sc, p * 0.12 * sc, 0}
 end
 
 local function text(str, px, py, sz, font, gate, align, parent)
@@ -61,7 +60,6 @@ local function number(param, fmt, px, py, sz, font, align, parent)
 	Add(t)
 end
 
--- a polygon , filled
 local function poly(pts, mat, gate, parent, additive)
 	local b = CreateElement "ceMeshPoly"
 	b.name           = uname("p")
@@ -81,7 +79,6 @@ local function poly(pts, mat, gate, parent, additive)
 	Add(b)
 end
 local function rect(x1, y1, x2, y2, mat, gate, parent) poly({{x1, y1}, {x1, y2}, {x2, y2}, {x2, y1}}, mat, gate, parent) end
--- a line , LINE_PX wide, horizontal or vertical
 local function line(x1, y1, x2, y2, mat, parent)
 	local w = LINE_PX / 2
 	if y1 == y2 then rect(x1 - w, y1 - w, x2 + w, y1 + w, mat, nil, parent)
@@ -122,14 +119,11 @@ local NUM = size(24, 22)
 local LK  = size(22, 20)
 local CX  = {[9] = 83, [8] = 133, [7] = 198, [6] = 248, [5] = 300, [4] = 350, [3] = 400, [2] = 452, [1] = 502}
 
--- printed grid and numbers
 for pos = 1, 9 do
 	local c = CX[pos]
 	local l = c - 28
-	-- left half
 	print_line(l, 150, l, 185); print_line(l, 185, l + 26, 185)
 	print_line(l, 212, l, 236); print_line(l, 236, l + 26, 236)
-	-- right half
 	print_line(l, 345, l + 26, 345); print_line(l, 345, l, 376)
 	print_line(l, 396, l + 26, 396); print_line(l, 396, l, 424)
 	if pos <= 6 then print_line(l, 134, l + 24, 134); print_line(l, 445, l + 24, 445) end
@@ -139,15 +133,13 @@ end
 print_line(525, 135, 525, 160); print_line(525, 185, 525, 210)
 print_line(525, 345, 525, 375); print_line(525, 395, 525, 425)
 
--- lock marks
 for pos = 1, 9 do
 	ann_text("L", CX[pos], 212, LK, "LM_W_LOG_L_" .. pos)
 	ann_text("L", CX[pos], 420, LK, "LM_W_LOG_R_" .. pos)
 end
 
--- arrows : tip point, direction
 local function arrow(tx, ty, dir, param, lo, hi)
-	local L, Wh, Hd = 24, 6, 10   -- length, head half-width, head length
+	local L, Wh, Hd = 24, 6, 10
 	local shaft, head
 	if dir == "down" then
 		shaft = {{tx - 1.5, ty - L}, {tx - 1.5, ty - Hd}, {tx + 1.5, ty - Hd}, {tx + 1.5, ty - L}}
@@ -162,19 +154,15 @@ local function arrow(tx, ty, dir, param, lo, hi)
 	end
 	for _, pts in ipairs({shaft, head}) do
 		poly(pts, "lm_mat_off", nil, DARK)
-		poly(pts, "lm_mat_anvis", {param, lo, hi})   -- lips: "illuminated (green)"
+		poly(pts, "lm_mat_anvis", {param, lo, hi})
 	end
 end
 for pos = 7, 9 do
 	local c = CX[pos]
 	local pl, pr = "LM_W_LIP_L_" .. pos, "LM_W_LIP_R_" .. pos
-	-- L OUTBD LIPS: left arrow over a down arrow
 	arrow(c - 15, 86, "left", pl, 0.5, 2.5);  arrow(c - 3, 124, "down", pl, 1.5, 3.5)
-	-- L INBD LIPS: up arrow over a left arrow
 	arrow(c - 3, 238, "up", pl, 1.5, 3.5);    arrow(c - 15, 272, "left", pl, 0.5, 2.5)
-	-- R INBD LIPS: left arrow over a down arrow
 	arrow(c - 15, 302, "left", pr, 0.5, 2.5); arrow(c - 3, 336, "down", pr, 1.5, 3.5)
-	-- R OUTBD LIPS: up arrow over a left arrow
 	arrow(c - 3, 450, "up", pr, 1.5, 3.5);    arrow(c - 15, 485, "left", pr, 0.5, 2.5)
 end
 

@@ -1,4 +1,3 @@
--- C-17A ground crew items (device GROUND_CREW)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -38,7 +37,7 @@ end
 
 local ARG_COVERS, ARG_CHOCKS, ARG_CHOCKS_R = 40, 499, 498
 local covers, drawn, chocks_drawn, chocks_r_drawn = false, nil, nil, nil
-local p_chocks_l, p_chocks_r = get_param_handle("C17_CHOCKS_L"), get_param_handle("C17_CHOCKS_R")   -- from the EFM: each side's chock
+local p_chocks_l, p_chocks_r = get_param_handle("C17_CHOCKS_L"), get_param_handle("C17_CHOCKS_R")
 
 local function draw()
 	p_covers:set(covers and 1 or 0)
@@ -57,7 +56,6 @@ function post_initialize()
 	extpwr = (birth == "GROUND_COLD")
 	p_extpwr:set(extpwr and 1 or 0)
 	p_covers:set(covers and 1 or 0)
-	-- the crew chief's two settings
 	local off = false
 	if get_plugin_option_value then
 		local ok, v = pcall(get_plugin_option_value, "C17A", "CrewChief", "local")
@@ -95,7 +93,7 @@ function SetCommand(command, value)
 end
 
 function update()
-	if extpwr and p_wow:get() < 0.5 then extpwr = false end   -- airborne: the cord is gone
+	if extpwr and p_wow:get() < 0.5 then extpwr = false end
 	p_extpwr:set(extpwr and 1 or 0)
 	if p_wow:get() < 0.5 then gnd_air.connected = false; gnd_air.flowing = false end
 	p_gnd_air_conn:set(gnd_air.connected and 1 or 0)

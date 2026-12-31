@@ -23,9 +23,9 @@ PAPER_COLORS = {
 }
 
 PAPER_BAR = {TXT = 0.0040, Y = 0.80, H = 0.072, PAD = 0.035, GAP = 0.022, BOX_STEP = 0.20}
-PAPER_BAR.CHAR_W = 0.0210 * PAPER_BAR.TXT / 0.004      -- a character's width on screen
+PAPER_BAR.CHAR_W = 0.0210 * PAPER_BAR.TXT / 0.004
 PAPER_BAR.W_SPK  = PAPER_BAR.CHAR_W * 0.98
-PAPER_BAR.W_TXT  = PAPER_BAR.CHAR_W * 1.04             -- per character: the text
+PAPER_BAR.W_TXT  = PAPER_BAR.CHAR_W * 1.04
 PAPER_BAR.SPK_CHARS = 0
 for _id, m in pairs(PAPER_REPLY) do PAPER_BAR.SPK_CHARS = math.max(PAPER_BAR.SPK_CHARS, #m[1]) end
 function PAPER_BAR_BOX(id)
@@ -41,5 +41,5 @@ end
 PAPER_SUBTITLES = false
 
 PAPER_SLOTS = 8
-PAPER_R_HUB = 0.19                       -- the centre disc (name, page)
+PAPER_R_HUB = 0.19
 PAPER_R_IN, PAPER_R_OUT = 0.29, 0.64

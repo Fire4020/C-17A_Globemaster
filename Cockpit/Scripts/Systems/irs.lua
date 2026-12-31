@@ -1,4 +1,3 @@
--- Inertial Reference System: four IRUs (device IRS)
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 
 local dev = GetSelf()
@@ -25,13 +24,12 @@ end
 local OFF, PRE, ALIGN, DNAV, NAV, ATT = 0, 1, 2, 3, 4, 5
 local BUS = {"BUS_DC_1", "BUS_AV_DC_2", "BUS_AV_DC_3", "BUS_DC_4"}
 local PILOT_IRU = 1
-local BATT_LIFE = 30 * 60          -- s (para 1-1536: at least 30 minutes)
-local MOVE_KT   = 1.0              -- ground speed that counts as moving
+local BATT_LIFE = 30 * 60
+local MOVE_KT   = 1.0
 
 local iru = {}
 for n = 1, 4 do iru[n] = {sw = false, mode = OFF, t = 0, batt = 0, realign = false} end
 
--- aircraft state
 local S = get_base_data and get_base_data()
 local function sensor(fn)
 	if not S or not S[fn] then return nil end
@@ -58,7 +56,6 @@ local function latitude()
 	if ok and type(g) == "table" then return g.lat or g[1] or 30 end
 	return 30
 end
--- GC alignment time and when DNAV becomes available, by latitude
 local function align_times(lat)
 	lat = math.abs(lat)
 	local full = (lat <= 45) and 240 or (240 + math.min(1, (lat - 45) / 33) * 240)
@@ -66,7 +63,6 @@ local function align_times(lat)
 	return full, dnav
 end
 
--- mode logic
 local function available(u, lat)
 	if u.mode ~= ALIGN then return nil end
 	local full, dnav = align_times(lat)
@@ -81,7 +77,7 @@ local function confirm(n)
 		u.mode, u.t, u.realign = ALIGN, 0, false
 	end
 end
-local function select_mode(n, lat)              -- MCD: enter the available nav mode
+local function select_mode(n, lat)
 	local u = iru[n]
 	local m = available(u, lat)
 	if m then u.mode = m end
@@ -94,7 +90,7 @@ function SetCommand(command, value)
 		local u = iru[n]
 		if value < -0.5 then
 			u.sw = not u.sw
-			pcall(function() dev:performClickableAction(command, u.sw and 1 or 0, false) end)   -- move the knob
+			pcall(function() dev:performClickableAction(command, u.sw and 1 or 0, false) end)
 		else
 			u.sw = value > 0.5
 		end
@@ -127,13 +123,12 @@ function update()
 	local gnd  = on_ground()
 	local gs   = ground_kt()
 	local lat  = latitude()
-	local brakes_set = pget("BRAKE") >= 0.5 or pget("PARK_BRAKE") > 0.5   -- pedal or parking brake
+	local brakes_set = pget("BRAKE") >= 0.5 or pget("PARK_BRAKE") > 0.5
 	local select_all, first_realign, no_taxi = 0, 0, false
 
 	for n = 1, 4 do
 		local u = iru[n]
 		local bus = pget(BUS[n]) > 0.5
-		-- power
 		local powered = bus
 		if u.sw and not bus and (u.mode == NAV or u.mode == DNAV or u.mode == ATT) then
 			u.batt = u.batt + DT
@@ -143,19 +138,17 @@ function update()
 		end
 		if not u.sw or not powered then
 			u.mode, u.t, u.realign = OFF, 0, false
-		elseif u.mode == OFF then                    -- switched on / power back
+		elseif u.mode == OFF then
 			u.mode = gnd and PRE or ATT
 			u.t = 0
 		end
-		-- alignment
 		if u.mode == ALIGN then u.t = u.t + DT end
 		if (u.mode == PRE or u.mode == ALIGN) and (gs > MOVE_KT or not gnd) then
-			local m = available(u, lat)               -- moved before a mode was selected
+			local m = available(u, lat)
 			if m then u.mode = m
 			else u.mode, u.realign = ATT, true end
 		end
 		if u.mode == ATT and not gnd then u.realign = false end
-		-- outputs
 		local m_av = available(u, lat)
 		local stat = STAT_OF[u.mode] or 0
 		if u.mode == ALIGN then
@@ -193,7 +186,7 @@ function update()
 		out("IRS_FULL_M", math.floor(full / 60)); out("IRS_FULL_S", math.floor(full % 60))
 		out("IRS_DNAV_M", math.floor(dnav / 60)); out("IRS_DNAV_S", math.floor(dnav % 60))
 	end
-	out("IRS_ACTIVE", 1)                           -- Systems/hud.lua gates the displays on us
+	out("IRS_ACTIVE", 1)
 	out("IRS_SELECT_ALL", select_all)
 	out("IRS_REALIGN", first_realign)
 	out("IRS_NO_TAXI", no_taxi and 1 or 0)

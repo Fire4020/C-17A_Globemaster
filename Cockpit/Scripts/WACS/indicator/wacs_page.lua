@@ -1,4 +1,3 @@
--- One WACS window
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 dofile(LockOn_Options.script_path .. "WACS/wacs_messages.lua")
 SetScale(FOV)
@@ -6,11 +5,10 @@ SetScale(FOV)
 local A  = GetAspect()
 local sc = GetScale()
 
--- layout
 local SIZE  = 0.85
-local LEFT  = -0.78               -- x of the start of each line
-local TOP   = A - 0.095           -- y of the top of the first line
-local PITCH = 0.109 * SIZE        -- line spacing
+local LEFT  = -0.78
+local TOP   = A - 0.095
+local PITCH = 0.109 * SIZE
 local ROWS = (WACS_SCREEN == 2) and WACS_MID_ROWS or ((WACS_SCREEN == 4) and 1 or WACS_CAUTION_ROWS)
 local room = (2 * A - 0.095 - 0.04) / ROWS
 local K = SIZE
@@ -29,7 +27,6 @@ local MIPFILTER = true
 
 local FONT = {red = "wacs_red", amber = "wacs_amber", green = "wacs_green", white = "wacs_white"}
 
--- power gate + panel
 local root = CreateElement "ceSimple"
 root.name           = "wacs_root"
 root.element_params = {"WACS_POWER"}
@@ -46,7 +43,6 @@ bg.isvisible      = false
 bg.parent_element = "wacs_root"
 Add(bg)
 
--- messages
 local CHAR = 0.0836 * L
 local TEXT_X = LEFT + CHAR
 local function rows_for(zone)
@@ -65,7 +61,7 @@ local ZONE_SCREEN = {L = 1, R = 3, ADV = 2, WARN = 2, CUE = 4}
 local ZONE_FONT   = {L = "amber", R = "amber", ADV = "green", WARN = "red", CUE = "amber"}
 
 for n, m in ipairs(WACS_MESSAGES) do
-	if ZONE_SCREEN[m.zone] == WACS_SCREEN and not wacs_pending(m) then   -- placeholders: no elements
+	if ZONE_SCREEN[m.zone] == WACS_SCREEN and not wacs_pending(m) then
 		local font = FONT[ZONE_FONT[m.zone]]
 		for v = 1, wacs_variants(m) do
 			local text = wacs_text(m, v)
@@ -90,7 +86,6 @@ for n, m in ipairs(WACS_MESSAGES) do
 	end
 end
 
--- triangles
 local TRI_RIGHT, TRI_LEFT = "`", "~"
 local function triangle(name, x, row, glyph, font, param)
 	local t = CreateElement "ceStringPoly"
@@ -112,13 +107,12 @@ if WACS_SCREEN == 1 or WACS_SCREEN == 3 then
 		triangle("wacs_ack_r" .. r, LEFT, r, TRI_RIGHT, FONT.amber, "WACS_ACK_" .. WACS_SCREEN .. "_" .. r)
 	end
 elseif WACS_SCREEN == 2 then
-	for r = WACS_WARN_FIRST, WACS_WARN_FIRST + WACS_WARN_ROWS - 1 do   -- warnings: both ends
+	for r = WACS_WARN_FIRST, WACS_WARN_FIRST + WACS_WARN_ROWS - 1 do
 		triangle("wacs_wtri_l_r" .. r, LEFT, r, TRI_RIGHT, FONT.red, "WACS_WTRI_" .. r)
 		triangle("wacs_wtri_r_r" .. r, -LEFT - CHAR, r, TRI_LEFT, FONT.red, "WACS_WTRI_" .. r)
 	end
 end
 
--- ANN/DIGT TEST sweep
 local function block(name, x1, y1, x2, y2, mat, code)
 	local b = CreateElement "ceMeshPoly"
 	b.name           = name
@@ -131,7 +125,7 @@ local function block(name, x1, y1, x2, y2, mat, code)
 	b.parent_element = "wacs_root"
 	Add(b)
 end
-local SWEEP_ORDER = {[1] = 0, [2] = 1, [3] = 2}           -- screen -> which third of the sweep
+local SWEEP_ORDER = {[1] = 0, [2] = 1, [3] = 2}
 if SWEEP_ORDER[WACS_SCREEN] then
 	local N  = WACS_SWEEP_STEPS
 	local BW = 2 / N

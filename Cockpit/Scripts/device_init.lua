@@ -1,4 +1,3 @@
--- Cockpit setup: which devices exist, which scripts run them, where displays go
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.common_script_path .. "tools.lua")
 dofile(LockOn_Options.script_path .. "materials.lua")
@@ -10,21 +9,20 @@ local MFD_CONNECTORS = {
 	[4] = {"MFD_4_Center", "MFD_4_Bottom", "MFD_4_Right"},
 }
 
--- false = run without your cockpit EDM
 local CUSTOM_COCKPIT = true
 
 local DISPLAY_ON = {
-	MFD  = true,   -- MFDs 1-4 (MFD/indicator)
-	CNC  = true,   -- pilot + copilot CNC's
-	WACS = true,   -- WACS windows + cue display
-	HUD  = true,   -- pilot HUD
+	MFD  = true,
+	CNC  = true,
+	WACS = true,
+	HUD  = true,
 	HUD_CP = true,
-	MCD  = true,   -- MCDs 1-4
-	READOUTS = true,   -- APU, ESD, air, hydraulic, fuel readouts
+	MCD  = true,
+	READOUTS = true,
 	TOTAL_FUEL = true,
 	AFCS_PANEL = true,
 	MWS = true,
-	CMDS = true,   -- CMDS Control Display Unit (CMDS_* connectors)
+	CMDS = true,
 	LDG_ALT = true,
 	LM = true,
 }
@@ -85,7 +83,6 @@ creators[devices.MFD_2]       = {"avLuaDevice", LockOn_Options.script_path .. "S
 creators[devices.MFD_3]       = {"avLuaDevice", LockOn_Options.script_path .. "Systems/mfd3_device.lua"}
 creators[devices.MFD_4]       = {"avLuaDevice", LockOn_Options.script_path .. "Systems/mfd4_device.lua"}
 
--- Kneeboard
 dofile(LockOn_Options.common_script_path .. "KNEEBOARD/declare_kneeboard_device.lua")
 
 local CREW_SYNC_ON = true
@@ -109,7 +106,6 @@ if CUSTOM_COCKPIT and DISPLAY_ON.MFD then
 			},
 		}
 	end
-	-- each MFD has its own device
 	local devs = {devices.MFD_1, devices.MFD_2, devices.MFD_3, devices.MFD_4}
 	for n = 1, 4 do
 		if MFD_CONNECTORS[n] then mfd(n, devs[n]) end
@@ -135,7 +131,7 @@ if CUSTOM_COCKPIT and DISPLAY_ON.WACS then
 		{"WACS_LEFT_CENTER",   "WACS_LEFT_BOTTOM",   "WACS_LEFT_RIGHT"},
 		{"WACS_MIDDLE_CENTER", "WACS_MIDDLE_BOTTOM", "WACS_MIDDLE_RIGHT"},
 		{"WACS_RIGHT_CENTER",  "WACS_RIGHT_BOTTOM",  "WACS_RIGHT_RIGHT"},
-		{"WAP_QUEUE_CENTER",   "WAP_QUEUE_BOTTOM",   "WAP_QUEUE_RIGHT"},   -- 4: cue display
+		{"WAP_QUEUE_CENTER",   "WAP_QUEUE_BOTTOM",   "WAP_QUEUE_RIGHT"},
 	}
 	for i, connectors in ipairs(WACS_WINDOWS) do
 		indicators[#indicators + 1] = {
