@@ -13,8 +13,6 @@ For any questions https://discord.gg/dthYXHNr7Q
 Some features are required to have the Hooks installed into the users game and some require the Hooks to also be installed on the server.
 These includes Cargo Loading.
 
-Server needs the hooks for IRCM and Cargo.
-
 ## Features
 * Full Exterior and Cockpit Models
 * Clickable Cockpit
